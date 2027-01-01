@@ -1,4 +1,4 @@
-import type { GameEvent, GameId, Tables } from "../games/registry.ts";
+import type { Events, GameId, Tables } from "../games/registry.ts";
 import type { Track } from "../games/songs.ts";
 import type { Options, Refusal } from "./module.ts";
 
@@ -64,7 +64,8 @@ export interface RoomView {
   deadline: number | null;
 }
 
-export type TimedEvent = GameEvent & { at: number };
+/** What happens on stage, and the server time it does. */
+export type TimedEvent<Id extends GameId = GameId> = Events[Id] & { at: number };
 
 /** One phone's turn to chirp for the listener. */
 export interface TuningSlot {

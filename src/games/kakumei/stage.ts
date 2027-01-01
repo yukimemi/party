@@ -3,7 +3,7 @@ import type { Audio } from "../../audio/engine.ts";
 import { hiss, tone } from "../../audio/synth.ts";
 import { type Banner, banner, buzz, CRIMSON, flash, GOLD, middleOf, PARTY, shake, VIOLET } from "../../fx/director.ts";
 import { particles } from "../../fx/particles.ts";
-import type { RoomView, TableOf } from "../../game/protocol.ts";
+import type { RoomView, TableOf, TimedEvent } from "../../game/protocol.ts";
 import { SUIT_MARKS } from "./cards.ts";
 import { type KakumeiEvent, titleFor } from "./engine.ts";
 
@@ -305,7 +305,7 @@ export function soundKakumei(audio: Audio, event: KakumeiEvent, at: number, posi
 /** Cards land the moment they are played, long before the rest of the chain is over. */
 export function reduceKakumei(
   table: TableOf<"kakumei">,
-  event: KakumeiEvent & { at: number },
+  event: TimedEvent<"kakumei">,
   you: string,
 ): TableOf<"kakumei"> {
   if (event.type !== "play") return table;

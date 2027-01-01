@@ -17,7 +17,7 @@ export const GAMES = {
 export type GameId = keyof typeof GAMES;
 export const GAME_IDS = Object.keys(GAMES) as GameId[];
 
-/** What each game puts on the table, and what it announces. */
+/** What each game puts on the table. */
 export interface Tables {
   draw: DrawView;
   wolf: WolfView;
@@ -25,12 +25,16 @@ export interface Tables {
   rasuichi: RasuichiView;
   ippatsu: IppatsuView;
 }
-export type GameEvent =
-  | DrawEvent
-  | WolfEvent
-  | KakumeiEvent
-  | RasuichiEvent
-  | IppatsuEvent;
+
+/** Two games may well give the same name to different events. */
+export interface Events {
+  draw: DrawEvent;
+  wolf: WolfEvent;
+  kakumei: KakumeiEvent;
+  rasuichi: RasuichiEvent;
+  ippatsu: IppatsuEvent;
+}
+export type GameEvent = Events[GameId];
 
 /** A game whose state only it can read. */
 export type AnyGame = GameRules<unknown, object, GameEvent>;

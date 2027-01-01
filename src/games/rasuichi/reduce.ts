@@ -2,10 +2,8 @@ import { colorOf } from "./cards.ts";
 import { RECENT } from "./engine.ts";
 import type { RasuichiEvent, RasuichiView } from "./rules.ts";
 
-type TimedRasuichi = RasuichiEvent & { at: number };
-
 /** Moves a play from its player's hand to the pile, ahead of the new state. */
-export function reduceRasuichi<Table extends RasuichiView>(table: Table, event: TimedRasuichi, you: string): Table {
+export function reduceRasuichi<Table extends RasuichiView>(table: Table, event: RasuichiEvent, you: string): Table {
   if (event.type === "wild") return { ...table, color: event.color };
   if (event.type !== "play") return table;
   const { by, cards } = event;

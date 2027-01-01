@@ -11,11 +11,12 @@ import { KAKUMEI_SHOUTS, placeKakumei, reduceKakumei, soundKakumei, stageKakumei
 import { reduceRasuichi } from "./rasuichi/reduce.ts";
 import { RasuichiScreen } from "./rasuichi/Screen.tsx";
 import { RASUICHI_SHOUTS, soundRasuichi, stageRasuichi } from "./rasuichi/stage.ts";
+import { IppatsuRecap } from "./ippatsu/Recap.tsx";
 import { IppatsuScreen } from "./ippatsu/Screen.tsx";
 import { IppatsuSettings } from "./ippatsu/Settings.tsx";
 import { IPPATSU_REFUSALS, IPPATSU_SHOUTS, reduceIppatsu, scoreIppatsu, soundIppatsu, stageIppatsu } from "./ippatsu/stage.ts";
 import { YakuGuide } from "./ippatsu/YakuGuide.tsx";
-import type { GameEvent, GameId } from "./registry.ts";
+import type { Events, GameId } from "./registry.ts";
 import { WolfRecap, WolfScreen } from "./wolf/Screen.tsx";
 import { soundWolf, stageWolf, WOLF_SHOUTS } from "./wolf/stage.ts";
 
@@ -37,14 +38,14 @@ export interface GameScreen<Id extends GameId> {
   /** What to look back on above the standings. */
   Recap?: ComponentType<Pick<ScreenProps<Id>, "view" | "table">>;
   /** Fires the visuals of one event and returns what to shout about it. */
-  stage(event: GameEvent, view: RoomView): Banner | null;
+  stage(event: Events[Id], view: RoomView): Banner | null;
   /** Places the sounds of one event; returns how long the music should make room, in seconds. */
-  sound(audio: Audio, event: GameEvent, at: number, position: Position, you: string): number;
+  sound(audio: Audio, event: Events[Id], at: number, position: Position, you: string): number;
   /**
    * The table once `event` has played, for what should move before the new
    * state arrives. Left out, the table waits for that.
    */
-  reduce?(table: TableOf<Id>, event: TimedEvent, you: string): TableOf<Id>;
+  reduce?(table: TableOf<Id>, event: TimedEvent<Id>, you: string): TableOf<Id>;
   /** Writes a score the way this game counts. Plain points, when left out. */
   score?(points: number): string;
   /** What a 1-based place is called in the standings. 1位, 2位 and so on, when left out. */
@@ -83,6 +84,7 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
   },
   ippatsu: {
     Screen: IppatsuScreen,
+    Recap: IppatsuRecap,
     stage: stageIppatsu,
     sound: soundIppatsu,
     reduce: reduceIppatsu,

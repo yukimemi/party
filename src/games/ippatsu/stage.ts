@@ -260,7 +260,7 @@ export function soundIppatsu(audio: Audio, event: IppatsuEvent, at: number, posi
 }
 
 /** Moves a thrown tile from its player's hand to their river. */
-export function reduceIppatsu(table: TableOf<"ippatsu">, event: TimedEvent, you: string): TableOf<"ippatsu"> {
+export function reduceIppatsu(table: TableOf<"ippatsu">, event: TimedEvent<"ippatsu">, you: string): TableOf<"ippatsu"> {
   if (event.type !== "discard") return table;
   const { by, tile, drawn, riichi } = event;
   if (table.seats.some((s) => s.river.some((d) => d.tile === tile))) return table;
