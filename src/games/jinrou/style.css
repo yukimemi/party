@@ -1,0 +1,974 @@
+/* Nested, so that no two games can restyle each other. The guide also opens in the lobby. */
+.room[data-game="jinrou"] {
+  --bg: #070a1c;
+  --bg-2: #141d4d;
+  --glow: #2c3b8f;
+
+  .jinrou {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    position: relative;
+    color: var(--ink);
+  }
+
+  /* By day the page is light, and so is the bar above it. Everything else over it stays dark. */
+  &:has(.jinrou[data-sky="day"]) :is(.bar, .jinrou) {
+    --ink: #38220f;
+    --muted: #6f4f33;
+    --line: rgb(90 50 10 / 0.25);
+    --panel: rgb(255 255 255 / 0.6);
+    --gold: #8a4b00;
+    color: var(--ink);
+  }
+
+  /* ---------- sky ---------- */
+
+  /* Behind the whole phone, header included. */
+  .sky,
+  .sky > * {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .sky > * {
+    position: absolute;
+    z-index: auto;
+  }
+
+  .sky {
+    overflow: hidden;
+    background: radial-gradient(70% 40% at 78% 12%, #3a4da8, transparent 100%), linear-gradient(180deg, #101a4a, #070a1c 85%);
+  }
+
+  .sky-day,
+  .sky-dusk {
+    opacity: 0;
+    transition: opacity 1.8s;
+  }
+
+  .sky-day {
+    background: linear-gradient(180deg, #a9dcf7 0%, #ffeccb 48%, #ffd79b 100%);
+  }
+
+  .sky-dusk {
+    background: linear-gradient(180deg, #2b1b57 0%, #7a2d5c 55%, #c9573f 100%);
+  }
+
+  .sky[data-sky="day"] .sky-day,
+  .sky[data-sky="dusk"] .sky-dusk {
+    opacity: 1;
+  }
+
+  .stars {
+    background:
+      radial-gradient(1.5px 1.5px at 30px 40px, #fff, transparent),
+      radial-gradient(1px 1px at 110px 90px, #dfe6ff, transparent),
+      radial-gradient(1.5px 1.5px at 170px 30px, #fff6d0, transparent),
+      radial-gradient(1px 1px at 75px 150px, #fff, transparent),
+      radial-gradient(1px 1px at 200px 170px, #cfd8ff, transparent);
+    background-size: 220px 200px;
+    opacity: 0.75;
+    transition: opacity 1.2s;
+  }
+
+  .sky[data-sky="day"] .stars {
+    opacity: 0;
+  }
+
+  .sky[data-sky="dusk"] .stars {
+    opacity: 0.25;
+  }
+
+  .sky .moon,
+  .sky .sun {
+    inset: auto;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    transition: transform 2.4s cubic-bezier(0.3, 0.9, 0.4, 1);
+  }
+
+  .sky .moon {
+    top: 52px;
+    right: 18px;
+    background:
+      radial-gradient(circle at 32% 34%, rgb(190 170 110 / 0.55) 0 11%, transparent 12%),
+      radial-gradient(circle at 62% 58%, rgb(190 170 110 / 0.45) 0 15%, transparent 16%),
+      radial-gradient(circle at 40% 76%, rgb(190 170 110 / 0.4) 0 8%, transparent 9%),
+      #fdf3c8;
+    box-shadow: 0 0 60px 12px rgb(253 243 200 / 0.35);
+    opacity: 0.85;
+  }
+
+  .sky:not([data-sky="night"]) .moon {
+    transform: translateY(-190px);
+  }
+
+  .sky .sun {
+    top: 54px;
+    left: 18px;
+    background: radial-gradient(circle, #fffbe6 0 35%, #ffd45e 70%);
+    box-shadow: 0 0 80px 30px rgb(255 214 110 / 0.65);
+    opacity: 0.9;
+    transform: translateY(100vh);
+  }
+
+  .sky[data-sky="day"] .sun {
+    transform: none;
+  }
+
+  .sky[data-sky="dusk"] .sun {
+    background: radial-gradient(circle, #ffe9b0 0 35%, #ff9a4d 75%);
+    opacity: 0.8;
+    transform: translateY(calc(100vh - 240px));
+  }
+
+  .sky svg {
+    top: auto;
+    width: 100%;
+    height: 200px;
+  }
+
+  .hill {
+    fill: #0b1030;
+  }
+
+  .house {
+    fill: #060919;
+  }
+
+  .hill,
+  .house,
+  .window {
+    transition: fill 1.8s;
+  }
+
+  .window {
+    fill: #10163a;
+  }
+
+  .window[data-lit="true"] {
+    fill: #ffd97a;
+  }
+
+  .sky[data-sky="day"] {
+    .hill {
+      fill: #a8cf86;
+    }
+
+    .house {
+      fill: #c98a5b;
+    }
+
+    .window {
+      fill: #7d5237;
+    }
+
+    .window[data-lit="true"] {
+      fill: #fff3c4;
+    }
+  }
+
+  .sky[data-sky="dusk"] {
+    .hill {
+      fill: #43204a;
+    }
+
+    .house {
+      fill: #2a1338;
+    }
+  }
+
+  .jinrou[data-phase="finale"][data-winner="wolves"] .moon {
+    background-color: #ff8a75;
+    box-shadow: 0 0 90px 26px rgb(255 70 60 / 0.55);
+    transform: translate(calc(-50vw + 64px), 20vh) scale(1.9);
+  }
+
+  /* ---------- page ---------- */
+
+  .scroll {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-height: 0;
+    padding: 0.8rem 1rem 0.4rem;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    width: min(100%, 440px);
+    margin-inline: auto;
+  }
+
+  .scroll > :first-child {
+    margin-top: auto;
+  }
+
+  .scroll > :last-child {
+    margin-bottom: auto;
+  }
+
+  .foot {
+    width: min(100%, 472px);
+    margin-inline: auto;
+    padding: 0.5rem 1rem max(0.9rem, env(safe-area-inset-bottom));
+  }
+
+  .foot .btn:disabled {
+    opacity: 1;
+    background: rgb(92 98 140 / 0.92);
+    box-shadow: 0 4px 0 rgb(0 0 0 / 0.35);
+    color: #e6e9ff;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--display);
+    font-size: 1.45rem;
+    font-weight: 400;
+    text-align: center;
+  }
+
+  h3 {
+    font-size: 0.95rem;
+    font-weight: 800;
+  }
+
+  .ask {
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .hint {
+    margin: 0;
+    text-align: center;
+  }
+
+  .hint,
+  .ask,
+  .topic b,
+  .hush {
+    text-wrap: balance;
+  }
+
+  /* Legible across the moon. */
+  .jinrou[data-sky="night"] :is(h2, .ask, .hint, .moment) {
+    text-shadow:
+      0 0 3px #070a1c,
+      0 0 8px #070a1c;
+  }
+
+  .countdown {
+    font-family: var(--display);
+    font-size: clamp(2.4rem, 8vh, 4.4rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    text-align: center;
+  }
+
+  .countdown[data-urgent="true"] {
+    color: #c4002b;
+  }
+
+  /* ---------- private card ---------- */
+
+  .card {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    width: 100%;
+    /* Never changes, whatever is written on it. */
+    height: 116px;
+    padding: 0.5rem 0.8rem;
+    border: 2px dashed rgb(255 255 255 / 0.4);
+    border-radius: 18px;
+    background: rgb(20 26 66 / 0.88);
+    color: #f6f2ff;
+    text-align: left;
+  }
+
+  .card[data-full="true"] {
+    flex-direction: column;
+    gap: 0.5rem;
+    justify-content: center;
+    height: 272px;
+    text-align: center;
+  }
+
+  .card[data-open="true"] {
+    border: 2px solid #d9b45a;
+    background: #fff6dc;
+    color: #2b1500;
+  }
+
+  .card[data-open="false"][data-fresh="true"] {
+    border-style: solid;
+    border-color: #ffd75e;
+    animation: jinrou-beckon 1.6s ease-in-out infinite;
+  }
+
+  .card-back {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.3rem;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .card-back b {
+    font-size: 1.1rem;
+  }
+
+  .card-back small {
+    color: #c3c9ee;
+    font-size: 0.78rem;
+  }
+
+  .card-role {
+    display: flex;
+    flex: 0 0 74px;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.2;
+  }
+
+  .card-role i {
+    font-size: 2.1rem;
+    font-style: normal;
+  }
+
+  .card-role small {
+    font-size: 0.66rem;
+  }
+
+  .card-role b {
+    font-family: var(--display);
+    font-size: 1.05rem;
+    font-weight: 400;
+  }
+
+  .card-notes {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .card[data-full="true"] {
+    .card-role {
+      flex: none;
+    }
+
+    .card-role i {
+      font-size: 3.2rem;
+    }
+
+    .card-role small {
+      font-size: 0.8rem;
+    }
+
+    .card-role b {
+      font-size: 1.9rem;
+    }
+
+    .card-notes {
+      flex: none;
+      max-height: 130px;
+      font-size: 0.95rem;
+    }
+  }
+
+  .card-side {
+    color: #9a3412;
+  }
+
+  .cast {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    justify-content: center;
+  }
+
+  .cast li {
+    padding: 0.2rem 0.6rem;
+    border-radius: 99px;
+    background: var(--panel);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .cast b {
+    margin-left: 0.15rem;
+  }
+
+  /* ---------- picker ---------- */
+
+  .picker {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .picker button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: clamp(66px, 11.5vh, 100px);
+    border: 3px solid transparent;
+    border-radius: 16px;
+    background: rgb(255 255 255 / 0.1);
+    line-height: 1.15;
+  }
+
+  .picker button[aria-checked="true"] {
+    border-color: #ffd75e;
+    background: rgb(255 215 94 / 0.24);
+  }
+
+  .picker span {
+    font-size: 1.9rem;
+    line-height: 1.2;
+  }
+
+  .picker b {
+    max-width: 100%;
+    padding-inline: 0.2rem;
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+  }
+
+  .picker i {
+    position: absolute;
+    top: 2px;
+    right: 5px;
+    font-size: 1rem;
+    font-style: normal;
+  }
+
+  .picker i:not(:empty) {
+    padding: 0.1rem 0.25rem;
+    border-radius: 99px;
+    background: #fff6dc;
+    font-size: 0.85rem;
+  }
+
+  .jinrou[data-sky="dusk"] :is(.picker button, .chronicle li, .souls li:not([data-wolf="true"])) {
+    background: rgb(35 14 58 / 0.62);
+  }
+
+  .jinrou[data-sky="dusk"] .picker button[aria-checked="true"] {
+    background: rgb(92 58 48 / 0.85);
+  }
+
+  /* ---------- people ---------- */
+
+  .roster {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.4rem 0.2rem;
+  }
+
+  .roster li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .roster span {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    border: 3px solid var(--line);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.65);
+    font-size: 1.45rem;
+    place-items: center;
+  }
+
+  .roster small {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .roster li[data-done="true"] span {
+    border-color: #1f9d63;
+  }
+
+  .roster li[data-away="true"] {
+    opacity: 0.55;
+  }
+
+  .roster li[data-gone="true"] span {
+    filter: grayscale(1);
+    opacity: 0.4;
+  }
+
+  .roster em {
+    position: absolute;
+    top: 12px;
+    padding: 0 0.35rem;
+    border-radius: 6px;
+    background: #4b3a2d;
+    color: #fff;
+    font-size: 0.66rem;
+    font-style: normal;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .topic {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    justify-content: center;
+    min-height: 62px;
+    padding: 0.4rem 1rem;
+    border-radius: 14px;
+    background: var(--panel);
+    text-align: center;
+  }
+
+  .topic small {
+    color: var(--muted);
+    font-size: 0.74rem;
+  }
+
+  .tally {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .tally li {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    min-height: 52px;
+    padding: 0.3rem 0.9rem;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    background: rgb(35 14 58 / 0.62);
+    text-align: left;
+  }
+
+  .tally li[data-top="true"] {
+    border-color: #ffd75e;
+    background: rgb(92 58 48 / 0.85);
+  }
+
+  .tally[data-drum="true"] li {
+    animation: jinrou-knock 0.35s calc(0.9s + var(--i) * 0.45s) cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  }
+
+  .tally span {
+    font-size: 1.6rem;
+  }
+
+  .tally p {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .tally small {
+    display: block;
+    color: rgb(255 255 255 / 0.85);
+    font-size: 0.78rem;
+  }
+
+  .tally strong {
+    font-family: var(--display);
+    font-size: 1.3rem;
+    font-weight: 400;
+  }
+
+  .outcome {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+
+  .outcome span {
+    font-size: 2.8rem;
+    line-height: 1.1;
+  }
+
+  [data-gone="true"]:is(.outcome span, .scene-face) {
+    filter: grayscale(0.85);
+  }
+
+  /* ---------- scenes ---------- */
+
+  .scene {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.8rem;
+    justify-content: center;
+    width: min(100%, 440px);
+    min-height: 0;
+    margin: auto;
+    padding: 1rem;
+    overflow-y: auto;
+    text-align: center;
+  }
+
+  .scene-face {
+    font-size: clamp(4rem, 20vh, 8rem);
+    line-height: 1.15;
+    animation: pop 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  }
+
+  .scene-text {
+    font-family: var(--display);
+    font-size: clamp(1.3rem, 6vw, 1.9rem);
+  }
+
+  /* ---------- spirits ---------- */
+
+  .moment {
+    text-align: center;
+  }
+
+  .souls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .souls li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 60px;
+    padding: 0.3rem 0.6rem;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    background: var(--panel);
+    line-height: 1.25;
+  }
+
+  .souls li[data-wolf="true"] {
+    background: rgb(255 70 90 / 0.28);
+  }
+
+  .souls li[data-gone="true"] {
+    opacity: 0.5;
+  }
+
+  .souls span {
+    font-size: 1.6rem;
+  }
+
+  .souls p {
+    min-width: 0;
+  }
+
+  .souls b {
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+  }
+
+  .souls small {
+    display: block;
+    font-size: 0.78rem;
+  }
+
+  .jinrou[data-phase="night"] .souls li[data-done="true"]:not([data-gone="true"]) {
+    border-color: #5fe3a1;
+  }
+
+  .hush {
+    padding: 0.6rem 1rem;
+    border-radius: 14px;
+    background: rgb(7 10 28 / 0.82);
+    color: #f6f2ff;
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-align: center;
+  }
+}
+
+@keyframes jinrou-beckon {
+  50% {
+    box-shadow: 0 0 0 5px rgb(255 215 94 / 0.28);
+  }
+}
+
+@keyframes jinrou-knock {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.9);
+  }
+}
+
+:is(.room[data-game="jinrou"], .recap-jinrou) .chronicle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  text-align: left;
+
+  li {
+    display: block;
+    min-height: 0;
+    padding: 0.6rem 0.8rem;
+    border-radius: 14px;
+    background: var(--panel);
+    animation: none;
+  }
+
+  h3 {
+    color: var(--gold);
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+
+  p {
+    display: flex;
+    gap: 0.45rem;
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  p span {
+    flex: none;
+  }
+}
+
+/* On the result screen, which wears no game's colours. */
+.recap-jinrou {
+  h2 {
+    font-family: var(--display);
+    font-size: 1.5rem;
+    font-weight: 400;
+    text-align: center;
+  }
+
+  .recap-roles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .recap-roles li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 0;
+    padding: 0.45rem 0.6rem;
+    border-radius: 14px;
+    background: rgb(95 227 161 / 0.16);
+    animation: none;
+  }
+
+  .recap-roles li[data-side="wolves"] {
+    background: rgb(255 70 90 / 0.28);
+  }
+
+  .recap-roles li > span {
+    font-size: 1.8rem;
+  }
+
+  .recap-roles li[data-gone="true"] > span {
+    filter: grayscale(0.85);
+  }
+
+  .recap-roles p {
+    min-width: 0;
+    line-height: 1.3;
+  }
+
+  .recap-roles b {
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+
+  .recap-roles small {
+    display: block;
+    font-size: 0.78rem;
+  }
+
+  .recap-roles small:last-child {
+    color: var(--muted);
+  }
+}
+
+.guide[data-game="jinrou"] {
+  --ink: #f6f2ff;
+  --muted: #b3bbe0;
+  --line: rgb(255 255 255 / 0.14);
+  --panel: rgb(255 255 255 / 0.08);
+  --gold: #ffd75e;
+  --bg: #121a42;
+  background: var(--bg);
+
+  h3 {
+    margin: 1rem 0 0.4rem;
+    color: var(--gold);
+    font-weight: 800;
+  }
+
+  .guide-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .guide-roles,
+  .guide-sizes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .guide-roles li {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .guide-roles span {
+    font-size: 1.7rem;
+  }
+
+  .guide-roles b {
+    font-size: 1rem;
+  }
+
+  .guide-roles small {
+    color: var(--muted);
+  }
+
+  .guide-sizes > li {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.4rem 0.6rem;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: var(--panel);
+    font-size: 0.82rem;
+  }
+
+  .guide-sizes > li[data-now="true"] {
+    border-color: var(--gold);
+  }
+
+  .guide-sizes > li > b {
+    flex: 0 0 2.6rem;
+  }
+
+  .cast {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.7rem;
+  }
+
+  .dock {
+    margin-inline: 0;
+    padding: 1.2rem 0 0;
+  }
+}
+
+/* Out of the way of the heading. */
+@media (max-height: 720px) {
+  .room[data-game="jinrou"] .sky :is(.moon, .sun) {
+    width: 54px;
+    height: 54px;
+  }
+
+  .room[data-game="jinrou"] .sky svg {
+    height: 150px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .room[data-game="jinrou"] {
+    /* Too close behind the text. */
+    .jinrou:not([data-phase="dawn"], [data-phase="finale"]) :is(.house, .window) {
+      display: none;
+    }
+
+    .scroll:has(> .column + .column) {
+      flex-direction: row;
+      gap: 1.2rem;
+      justify-content: center;
+    }
+
+    .scroll:has(> .column + .column) > .column {
+      flex: 1;
+      max-width: 400px;
+      height: max-content;
+      margin: auto 0;
+    }
+
+    .picker {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .picker b {
+      font-size: 0.68rem;
+    }
+
+    .card[data-full="true"] {
+      height: 190px;
+      flex-direction: row;
+    }
+
+    .card[data-full="true"] .card-role {
+      flex: 0 0 120px;
+    }
+
+    .card[data-full="true"] .card-notes {
+      flex: 1;
+      max-height: 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room[data-game="jinrou"] {
+    .sky *,
+    .card,
+    .scene-face {
+      animation: none;
+      transition-duration: 1ms;
+    }
+
+    .tally[data-drum="true"] li {
+      animation-duration: 1ms;
+    }
+  }
+}

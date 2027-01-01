@@ -18,6 +18,10 @@ import { IppatsuScreen } from "./ippatsu/Screen.tsx";
 import { IppatsuSettings } from "./ippatsu/Settings.tsx";
 import { IPPATSU_REFUSALS, IPPATSU_SHOUTS, reduceIppatsu, scoreIppatsu, soundIppatsu, stageIppatsu } from "./ippatsu/stage.ts";
 import { YakuGuide } from "./ippatsu/YakuGuide.tsx";
+import { RoleGuide } from "./jinrou/Guide.tsx";
+import { JinrouRecap } from "./jinrou/Recap.tsx";
+import { JinrouScreen } from "./jinrou/Screen.tsx";
+import { JINROU_SHOUTS, reduceJinrou, soundJinrou, stageJinrou } from "./jinrou/stage.ts";
 import type { Events, GameId } from "./registry.ts";
 import { WolfRecap, WolfScreen } from "./wolf/Screen.tsx";
 import { soundWolf, stageWolf, WOLF_SHOUTS } from "./wolf/stage.ts";
@@ -98,4 +102,13 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
     Settings: IppatsuSettings,
   },
   quiz: { Screen: QuizScreen, Recap: QuizRecap, stage: stageQuiz, sound: soundQuiz, shouts: QUIZ_SHOUTS },
+  jinrou: {
+    Screen: JinrouScreen,
+    Recap: JinrouRecap,
+    stage: stageJinrou,
+    sound: soundJinrou,
+    reduce: reduceJinrou,
+    shouts: JINROU_SHOUTS,
+    help: { label: "役", Page: RoleGuide },
+  },
 };
