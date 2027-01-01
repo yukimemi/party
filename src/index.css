@@ -671,6 +671,7 @@ body:has(.home) {
 
 .segments {
   display: inline-flex;
+  flex-wrap: wrap;
   padding: 3px;
   border-radius: 13px;
   background: rgb(0 0 0 / 0.35);

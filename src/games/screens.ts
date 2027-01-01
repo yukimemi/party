@@ -8,6 +8,8 @@ import { DrawScreen } from "./draw/Screen.tsx";
 import { DRAW_SHOUTS, soundDraw, stageDraw } from "./draw/stage.ts";
 import { KakumeiScreen } from "./kakumei/Screen.tsx";
 import { KAKUMEI_SHOUTS, placeKakumei, reduceKakumei, soundKakumei, stageKakumei } from "./kakumei/stage.ts";
+import { QuizRecap, QuizScreen } from "./quiz/Screen.tsx";
+import { QUIZ_SHOUTS, soundQuiz, stageQuiz } from "./quiz/stage.ts";
 import { reduceRasuichi } from "./rasuichi/reduce.ts";
 import { RasuichiScreen } from "./rasuichi/Screen.tsx";
 import { RASUICHI_SHOUTS, soundRasuichi, stageRasuichi } from "./rasuichi/stage.ts";
@@ -95,4 +97,5 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
     help: { label: "役", Page: YakuGuide },
     Settings: IppatsuSettings,
   },
+  quiz: { Screen: QuizScreen, Recap: QuizRecap, stage: stageQuiz, sound: soundQuiz, shouts: QUIZ_SHOUTS },
 };
