@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ClientMessage } from "../src/game/protocol.ts";
 import { gameOf } from "../src/games/registry.ts";
+import { describe, expect, it } from "vitest";
+import type { ClientMessage, TableOf } from "../src/game/protocol.ts";
 import {
   createRoom,
   drop,
@@ -268,6 +270,22 @@ describe("room", () => {
     expect(viewFor(room, a)).toMatchObject({ phase: "lobby", paused: null, round: 0 });
     must(room, a, { t: "start" });
     expect(viewFor(room, a)).toMatchObject({ phase: "play", round: 1 });
+  });
+
+  it("passes on a move that only shows, without storing it or moving the clock", () => {
+    const { room, ids } = roomOf("a", "b");
+    must(room, ids[0], { t: "settings", game: "baba", options: { seconds: 15 } });
+    must(room, ids[0], { t: "start" });
+    for (const id of ids) must(room, id, { t: "move", move: { t: "throw" } }, room.busyUntil);
+    const [picker] = viewFor(room, ids[0]).waitingFor;
+    const due = nextAction(room)!.at;
+    const touch = { t: "move", move: { t: "touch", nth: 0 } } as const;
+    expect(must(room, picker, touch, due - 1000)).toEqual({ events: [], applyAt: due - 1000, fleeting: true });
+    expect(viewFor(room, ids[0]).table).toMatchObject({ touch: 0 });
+    expect(nextAction(room)!.at).toBe(due);
+    // A real choice is kept, as ever.
+    const { mix } = viewFor(room, picker).table as TableOf<"baba">;
+    expect(must(room, picker, { t: "move", move: { t: "pick", nth: 0, mix } }, due - 1).fleeting).toBeUndefined();
   });
 
   it("tunes phones one at a time, and never over a live round", () => {

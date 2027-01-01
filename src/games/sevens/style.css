@@ -1,0 +1,159 @@
+.room[data-game="sevens"] {
+  --bg-2: #06342c;
+  --glow: #11805c;
+
+  .btn-pass[data-stuck="true"] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .passes {
+    display: inline-flex;
+    gap: 1px;
+    align-items: center;
+    height: 1.35em;
+  }
+
+  .passes i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  .passes i[data-used="true"] {
+    background: rgb(255 255 255 / 0.2);
+  }
+
+  /* Room for two rows of cards from the start, so that laying one moves nothing. */
+  .hand {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: calc(var(--lift) + var(--card-h) * 1.66);
+  }
+
+  /* ---------- the four rows ---------- */
+
+  .rows {
+    --slot-w: min((100vw - 1rem - 24px) / 13, 46px);
+    --slot-h: min(var(--slot-w) * 2.1, 7.2vh, 68px);
+    display: grid;
+    grid-template-columns: repeat(13, var(--slot-w));
+    gap: 4px 2px;
+  }
+
+  .slot {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: var(--slot-w);
+    height: var(--slot-h);
+    border-radius: 5px;
+    background: rgb(0 0 0 / 0.3);
+    color: rgb(255 255 255 / 0.42);
+    font-size: calc(var(--slot-w) * 0.52);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .slot i {
+    font-style: normal;
+  }
+
+  .slot b {
+    letter-spacing: -0.06em;
+  }
+
+  .suit-1,
+  .suit-2 {
+    color: rgb(255 150 150 / 0.6);
+  }
+
+  .laid {
+    background: linear-gradient(160deg, #fff, #e6e9f2);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+    color: #171226;
+    font-size: calc(var(--slot-w) * 0.62);
+  }
+
+  /* Later than `.laid`, which paints them all black. */
+  .laid.card-suit-1 {
+    color: #e0143c;
+  }
+
+  .laid.card-suit-2 {
+    color: #d9620a;
+  }
+
+  .laid.card-suit-3 {
+    color: #0b6b4f;
+  }
+
+  .laid[data-fresh="true"] {
+    animation: slot-fresh 1.6s ease-out;
+  }
+
+  .slot[data-spot="open"] {
+    box-shadow: inset 0 0 0 2px rgb(125 255 155 / 0.6);
+    color: #b9ffd0;
+  }
+
+  .slot[data-spot="mine"] {
+    background: rgb(255 215 94 / 0.25);
+    box-shadow: inset 0 0 0 2px var(--gold);
+    color: #fff3c4;
+    animation: slot-call 0.8s ease-in-out infinite alternate;
+  }
+
+  /* A thumb is wider than a card. */
+  .slot[data-spot="mine"]::after {
+    position: absolute;
+    inset: -4px -9px;
+    content: "";
+  }
+
+  .slot[aria-pressed="true"] {
+    z-index: 1;
+    background: var(--gold);
+    color: #2b1500;
+    scale: 1.18;
+  }
+
+  @media (orientation: landscape) and (max-height: 540px) {
+    .rows {
+      --slot-h: min((100dvh - 200px) / 4 - 3px, 46px);
+      --slot-w: 42px;
+      gap: 3px;
+    }
+
+    .slot {
+      flex-direction: row;
+      gap: 1px;
+      font-size: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slot {
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes slot-call {
+  to {
+    box-shadow:
+      inset 0 0 0 2px var(--gold),
+      0 0 16px 3px rgb(255 215 94 / 0.75);
+  }
+}
+
+@keyframes slot-fresh {
+  0%,
+  40% {
+    box-shadow: 0 0 0 3px #7dff9b, 0 0 20px #7dff9b;
+  }
+}

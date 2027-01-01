@@ -88,6 +88,8 @@ export interface RoomState {
 export interface Update {
   events: TimedEvent[];
   applyAt: number;
+  /** Need not survive the room going to sleep. */
+  fleeting?: boolean;
 }
 
 export const createRoom = (code: string, now: number): RoomState => ({
@@ -377,6 +379,11 @@ export function handle(
       const before = game.turn(play.state);
       const events = game.move(play.state, id, message.move, companyOf(room, rng, now, play.openedAt));
       return typeof events === "string" ? events : advance(room, play, events, now, rng, before);
+      const events = game.move(play.state, id, message.move, companyOf(room, rng));
+      if (typeof events === "string") return events;
+      const fleeting = !events.length && before === game.turn(play.state) && game.isFleeting?.(message.move);
+      const update = advance(room, play, events, now, rng, before);
+      return fleeting ? { ...update, fleeting } : update;
     }
     default:
       return "badMessage";

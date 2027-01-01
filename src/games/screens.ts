@@ -8,6 +8,9 @@ import { reduceDice } from "./dice/reduce.ts";
 import { DiceScreen } from "./dice/Screen.tsx";
 import { DiceRecap } from "./dice/Showdown.tsx";
 import { DICE_SHOUTS, soundDice, stageDice } from "./dice/stage.ts";
+import { reduceBaba } from "./baba/reduce.ts";
+import { BabaRecap, BabaScreen } from "./baba/Screen.tsx";
+import { BABA_SHOUTS, placeBaba, soundBaba, stageBaba } from "./baba/stage.ts";
 import { DrawScreen } from "./draw/Screen.tsx";
 import { DRAW_SHOUTS, soundDraw, stageDraw } from "./draw/stage.ts";
 import { KakumeiScreen } from "./kakumei/Screen.tsx";
@@ -27,6 +30,9 @@ import { JinrouRecap } from "./jinrou/Recap.tsx";
 import { JinrouScreen } from "./jinrou/Screen.tsx";
 import { JINROU_SHOUTS, reduceJinrou, soundJinrou, stageJinrou } from "./jinrou/stage.ts";
 import type { Events, GameId } from "./registry.ts";
+import { reduceSevens } from "./sevens/reduce.ts";
+import { SevensScreen } from "./sevens/Screen.tsx";
+import { SEVENS_REFUSALS, SEVENS_SHOUTS, soundSevens, stageSevens } from "./sevens/stage.ts";
 import { WolfRecap, WolfScreen } from "./wolf/Screen.tsx";
 import { soundWolf, stageWolf, WOLF_SHOUTS } from "./wolf/stage.ts";
 
@@ -123,5 +129,23 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
     reduce: reduceDice,
     refusals: { tooLate: "ひと足遅かった!" },
     shouts: DICE_SHOUTS,
+  },
+  baba: {
+    Screen: BabaScreen,
+    Recap: BabaRecap,
+    stage: stageBaba,
+    sound: soundBaba,
+    reduce: reduceBaba,
+    placeName: placeBaba,
+    refusals: { mixed: "シャッフルされた! 選びなおそう" },
+    shouts: BABA_SHOUTS,
+  },
+  sevens: {
+    Screen: SevensScreen,
+    stage: stageSevens,
+    sound: soundSevens,
+    reduce: reduceSevens,
+    refusals: SEVENS_REFUSALS,
+    shouts: SEVENS_SHOUTS,
   },
 };
