@@ -1,4 +1,5 @@
 import type { GameRules } from "../game/module.ts";
+import { dice, type DiceEvent, type DiceView } from "./dice/rules.ts";
 import { draw, type DrawEvent, type DrawView } from "./draw/rules.ts";
 import { ippatsu, type IppatsuEvent, type IppatsuView } from "./ippatsu/rules.ts";
 import { jinrou, type JinrouEvent, type JinrouView } from "./jinrou/rules.ts";
@@ -16,6 +17,7 @@ export const GAMES = {
   ippatsu,
   quiz,
   jinrou,
+  dice,
 } as const;
 
 export type GameId = keyof typeof GAMES;
@@ -30,6 +32,7 @@ export interface Tables {
   ippatsu: IppatsuView;
   quiz: QuizView;
   jinrou: JinrouView;
+  dice: DiceView;
 }
 
 /** Two games may well give the same name to different events. */
@@ -41,6 +44,7 @@ export interface Events {
   ippatsu: IppatsuEvent;
   quiz: QuizEvent;
   jinrou: JinrouEvent;
+  dice: DiceEvent;
 }
 export type GameEvent = Events[GameId];
 

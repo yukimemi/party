@@ -4,6 +4,10 @@ import type { Audio } from "../audio/engine.ts";
 import type { Banner } from "../fx/director.ts";
 import type { RoomView, TableOf, TimedEvent } from "../game/protocol.ts";
 import type { RoomClient, Snapshot } from "../net/roomClient.ts";
+import { reduceDice } from "./dice/reduce.ts";
+import { DiceScreen } from "./dice/Screen.tsx";
+import { DiceRecap } from "./dice/Showdown.tsx";
+import { DICE_SHOUTS, soundDice, stageDice } from "./dice/stage.ts";
 import { DrawScreen } from "./draw/Screen.tsx";
 import { DRAW_SHOUTS, soundDraw, stageDraw } from "./draw/stage.ts";
 import { KakumeiScreen } from "./kakumei/Screen.tsx";
@@ -110,5 +114,14 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
     reduce: reduceJinrou,
     shouts: JINROU_SHOUTS,
     help: { label: "役", Page: RoleGuide },
+  },
+  dice: {
+    Screen: DiceScreen,
+    Recap: DiceRecap,
+    stage: stageDice,
+    sound: soundDice,
+    reduce: reduceDice,
+    refusals: { tooLate: "ひと足遅かった!" },
+    shouts: DICE_SHOUTS,
   },
 };
