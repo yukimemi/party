@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ClientMessage } from "../src/game/protocol.ts";
+import { gameOf } from "../src/games/registry.ts";
 import {
   createRoom,
   drop,
@@ -242,6 +243,20 @@ describe("room", () => {
     must(room, a, { t: "resume" }, 90_005_000);
     expect(viewFor(room, a).paused).toBeNull();
     expect(nextAction(room)!.at).toBe(due + 90_000_000);
+  });
+
+  it("tells a game how long its choice has been open, time on hold left out", () => {
+    const { room, ids: [a] } = roomOf("a", "b");
+    must(room, a, { t: "start" });
+    const open = room.busyUntil;
+    const { turnAt } = viewFor(room, a);
+    must(room, a, { t: "pause" }, open + 1000);
+    must(room, a, { t: "resume" }, open + 61_000);
+    expect(viewFor(room, a).turnAt).toBe(turnAt! + 60_000);
+    const move = vi.spyOn(gameOf("draw"), "move");
+    must(room, a, write(0, "犬"), open + 62_000);
+    expect(move.mock.lastCall![3]).toMatchObject({ now: open + 62_000, openedAt: open + 60_000 });
+    move.mockRestore();
   });
 
   it("lets only the host abandon a round, which then never counted", () => {

@@ -29,6 +29,13 @@ export interface Standing {
 /** What a game may ask about the room it is played in. */
 export interface Company {
   rng: () => number;
+  /** Server time of this call. */
+  now: number;
+  /**
+   * When the choice on the table opened, time on hold left out. Still to come
+   * while events play out.
+   */
+  openedAt: number;
   /** Nobody is holding this seat's phone: a CPU, or one covering for somebody. */
   isCpu(id: string): boolean;
   /** As above, or the phone has only just dropped off. */
