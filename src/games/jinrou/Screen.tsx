@@ -67,7 +67,7 @@ function Scene({ self, truth, ...page }: PageProps & { self: Self | null; truth:
       return <Finale table={table} />;
   }
   if (table.counting) return <Count view={view} table={table} />;
-  if (!self) return truth && <Spirits {...page} truth={truth} />;
+  if (!self) return truth ? <Spirits {...page} truth={truth} /> : <Audience {...page} />;
   switch (table.phase) {
     case "role":
       return <Reading {...page} self={self} />;
@@ -333,17 +333,44 @@ const MOMENTS: Partial<Record<Table["phase"], (day: number) => string>> = {
   night: (day) => `${day}日目の夜`,
 };
 
+const SIGHTS: Partial<Record<Table["phase"], string>> = {
+  role: "みんなが、自分の正体をたしかめている",
+  vote: "追放する人を決めている",
+  night: "村は、しずかにねむっている",
+};
+
+/** What anybody looking over from outside the village could see. */
+function Audience({ view, table, seated }: PageProps) {
+  const { phase, day, cast, fallen, done, ballots } = table;
+  const votes = ballots.at(-1);
+  return (
+    <Page
+      aside={
+        <>
+          <Roster players={seated} fallen={fallen} done={done} />
+          {votes && (phase === "vote" || phase === "verdict") && <Tally view={view} votes={votes} />}
+        </>
+      }
+      foot={<p className="hush">👀 観戦中。つぎから入れます</p>}
+    >
+      <h2>{MOMENTS[phase]?.(day)}</h2>
+      {phase === "talk" ? <LastNight view={view} table={table} /> : phase === "verdict" ? <Outcome view={view} table={table} /> : <p className="ask">{SIGHTS[phase]}</p>}
+      <p className="hint">この村にいるのは</p>
+      <Cast cast={cast} />
+    </Page>
+  );
+}
+
 /** Everything, for those who can no longer do anything with it. */
 function Spirits({ view, table, seated, truth }: PageProps & { truth: Truth }) {
   const { phase, day, fallen, ballots } = table;
-  const mine = fallen.some((f) => f.id === view.you);
   return (
     <Page
       aside={<Chronicle view={view} truth={truth} />}
       foot={<p className="hush">🤫 見えたことは、ひみつ。声にも顔にも出さないで</p>}
     >
       <h2>👻 霊界</h2>
-      <p className="ask">{mine ? "あなたは村を出た。みんなの正体が見える" : "つぎのゲームから参加できます"}</p>
+      <p className="ask">あなたは村を出た。みんなの正体が見える</p>
       <h3 className="moment">{MOMENTS[phase]?.(day)}</h3>
       <ul className="souls">
         {seated.map((p) => {

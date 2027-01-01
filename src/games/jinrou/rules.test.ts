@@ -209,16 +209,39 @@ describe("secrets", () => {
     for (const id of ids) expect(see(id).truth).toBeNull();
   });
 
-  it("opens the other world to the dead and the left-out, live", () => {
+  it("opens the other world to the dead, live", () => {
     const { toVote, exile, all, move, see } = village(EIGHT);
     toVote();
     exile("p7");
     all("verdict");
     move("p0", { t: "aim", who: "p3" });
-    for (const id of ["p7", "stranger"]) {
-      expect(see(id).self).toBeNull();
-      expect(see(id).truth).toMatchObject({ roles: { p0: "wolf" }, aims: { p0: "p3" } });
+    expect(see("p7").self).toBeNull();
+    expect(see("p7").truth).toMatchObject({ roles: { p0: "wolf" }, aims: { p0: "p3" } });
+  });
+
+  it("shows somebody without a seat only what the whole room knows", () => {
+    const { toVote, exile, all, move, moon, see, state } = village(EIGHT);
+    const outside = () => JSON.stringify(see("stranger"));
+    toVote();
+    exile("p7");
+    all("verdict");
+    const before = outside();
+    expect(see("stranger")).toMatchObject({ phase: "night", day: 1, self: null, truth: null, done: [], pick: null, fallen: [{ id: "p7" }] });
+    for (const [id, who] of [["p0", "p6"], ["p1", "p6"], ["p2", "p0"], ["p3", "p0"], ["p4", "p2"], ["p5", "p1"]]) {
+      move(id, { t: "aim", who });
+      move(id, { t: "settle" });
     }
+    expect(outside()).toBe(before);
+    move("p6", { t: "aim", who: "p0" });
+    move("p6", { t: "settle" });
+    moon();
+    // Whoever has which role, it looks no different from out there.
+    const morning = outside();
+    const swapped = { ...state.roles, p0: state.roles.p2, p2: state.roles.p0 };
+    state.roles = swapped;
+    expect(outside()).toBe(morning);
+    expect(see("stranger").alive).not.toContain("p6");
+    expect(see("stranger")).toMatchObject({ phase: "talk", self: null, truth: null });
   });
 
   it("refuses junk, the dead and forbidden picks, and leaves the village as it was", () => {
@@ -311,7 +334,12 @@ describe("in the room", () => {
     drop(room, seer, room.busyUntil);
     seat(`n${ids.indexOf(seer)}`);
     expect(tableOf(room, seer)).toEqual(card);
-    expect(tableOf(room, seat("late")).truth).not.toBeNull();
+    // Leaving and coming back in is no way into the other world.
+    expect(tableOf(room, gone).truth).not.toBeNull();
+    handle(room, gone, { t: "leave" }, room.busyUntil, rng);
+    const back = seat(`n${ids.indexOf(gone)}`);
+    expect(back).not.toBe(gone);
+    expect(tableOf(room, back)).toMatchObject({ self: null, truth: null });
   });
 
   it("keeps the talk's clock in sight of those who are ready", () => {
@@ -326,7 +354,7 @@ describe("in the room", () => {
     for (let players = 4; players <= 10; players++)
       for (const lot of ["idle", "gone", "random", "random", "mixed"]) {
         const { room, ids, state, send, seat } = roomOf(players);
-        const spectator = players < 10 ? seat("watcher") : ids[0];
+        const spectator = players < 10 ? seat("watcher") : null;
         if (lot === "gone") for (const id of ids.slice(1)) handle(room, id, { t: "leave" }, 0, rng);
         let last = 0;
         const check = (events: readonly TimedEvent[]) => {
@@ -335,7 +363,7 @@ describe("in the room", () => {
             last = event.at;
           }
           for (const id of state.alive) if (!state.winner) expect(tableOf(room, id).truth).toBeNull();
-          viewFor(room, spectator);
+          if (spectator && !state.winner) expect(tableOf(room, spectator)).toMatchObject({ self: null, truth: null });
         };
         for (let steps = 0; !state.winner; steps++) {
           expect(steps).toBeLessThan(3000);

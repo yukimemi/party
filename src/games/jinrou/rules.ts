@@ -92,7 +92,7 @@ export interface Self {
   barred: string | null;
 }
 
-/** For those out of the game, and for everybody once it is over. */
+/** For those this game has done away with, and for everybody once it is over. */
 export interface Truth {
   roles: Record<string, Role>;
   days: Day[];
@@ -422,6 +422,8 @@ export const jinrou: GameRules<JinrouState, JinrouView, JinrouEvent> = {
   view(state, id) {
     const { phase, day, roles, alive, fallen, done, aims, votes, runoff, days, cleared, winner } = state;
     const living = alive.includes(id);
+    // Never for somebody without a seat, or a second browser would tell a player everything.
+    const initiated = phase === "over" || (state.ids.includes(id) && !living);
     return {
       phase,
       day,
@@ -433,7 +435,7 @@ export const jinrou: GameRules<JinrouState, JinrouView, JinrouEvent> = {
       runoff,
       ballots: days.at(-1)?.ballots ?? [],
       self: living ? selfOf(state, id) : null,
-      truth: living && phase !== "over" ? null : { roles, days, cleared, aims: phase === "night" ? aims : {}, settled: done },
+      truth: initiated ? { roles, days, cleared, aims: phase === "night" ? aims : {}, settled: done } : null,
       winner,
     };
   },
