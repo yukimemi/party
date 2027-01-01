@@ -72,6 +72,7 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
     sound: soundKakumei,
     reduce: reduceKakumei,
     placeName: placeKakumei,
+    refusals: { tooLate: "時間切れです" },
     shouts: KAKUMEI_SHOUTS,
   },
   rasuichi: {
