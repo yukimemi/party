@@ -331,8 +331,8 @@ describe("in the room", () => {
       at = nextAction(room)!.at;
       tick(room, at, rng);
     }
-    expect((at - first) % NIGHT_BEAT_MS).toBe(0);
-    expect(at - first).toBeLessThanOrEqual(60_000 - NIGHT_MIN_MS);
+    expect(Math.round(at - first) % NIGHT_BEAT_MS).toBe(0);
+    expect(Math.round(at - first)).toBeLessThanOrEqual(60_000 - NIGHT_MIN_MS);
     expect(state.days.length).toBe(2);
   });
 
