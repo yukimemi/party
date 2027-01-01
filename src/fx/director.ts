@@ -4,7 +4,7 @@ export interface Banner {
   key: number;
   text: string;
   sub?: string;
-  tone: "crimson" | "gold" | "cyan" | "violet" | "steel" | "green";
+  tone: "crimson" | "gold" | "cyan" | "violet" | "steel" | "green" | "red" | "yellow" | "blue";
   /** `slam` owns the screen; `strip` is a passing remark. */
   size: "slam" | "strip";
   ms: number;
