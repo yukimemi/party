@@ -4,7 +4,7 @@ import { hiss, tone } from "../../audio/synth.ts";
 import { type Banner, banner, buzz, CRIMSON, flash, GOLD, middleOf, PARTY, shake, VIOLET } from "../../fx/director.ts";
 import { particles } from "../../fx/particles.ts";
 import type { RoomView, TableOf, TimedEvent } from "../../game/protocol.ts";
-import { SUIT_MARKS } from "./cards.ts";
+import { SUIT_MARKS } from "../../cards/cards.ts";
 import { type KakumeiEvent, titleFor } from "./engine.ts";
 
 const CYAN = ["#38e8ff", "#c9fbff", "#5a8bff"];

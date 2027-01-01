@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
-import { playTap } from "../../audio/effects.ts";
-import { getAudio } from "../../audio/engine.ts";
+import { playTap } from "../audio/effects.ts";
+import { getAudio } from "../audio/engine.ts";
 import { CardFace } from "./CardFace.tsx";
 import { type Card, cardName } from "./cards.ts";
 
@@ -11,7 +11,7 @@ export function Hand({
   cards,
   selected,
   usable,
-  gifts,
+  gifts = [],
   round,
   onToggle,
 }: {
@@ -19,7 +19,8 @@ export function Hand({
   selected: ReadonlySet<Card>;
   /** Cards worth tapping right now; null when it is nobody's business yet. */
   usable: ReadonlySet<Card> | null;
-  gifts: readonly Card[];
+  /** Fresh from somebody else. */
+  gifts?: readonly Card[];
   round: number;
   onToggle: (card: Card) => void;
 }) {

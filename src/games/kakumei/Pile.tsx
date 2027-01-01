@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { CardFace } from "./CardFace.tsx";
+import { CardFace } from "../../cards/CardFace.tsx";
 import type { TrickPlay } from "./engine.ts";
 
 /** Older plays are buried anyway. */

@@ -1,6 +1,7 @@
 import type { GameRules } from "../../game/module.ts";
+import { type Card, type Suit } from "../../cards/cards.ts";
 import { actForSeat } from "./bot.ts";
-import { type Card, sortHand, type Suit } from "./cards.ts";
+import { sortHand } from "./cards.ts";
 import {
   finalOrder,
   type Game,

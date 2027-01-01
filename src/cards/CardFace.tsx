@@ -1,4 +1,5 @@
 import { type Card, isJoker, rankLabel, rankOf, SUIT_MARKS, suitOf } from "./cards.ts";
+import "./style.css";
 
 export function CardFace({ card }: { card: Card }) {
   if (isJoker(card))

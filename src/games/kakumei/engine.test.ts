@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { type Card, JOKER, makeCard, type Suit } from "../../cards/cards.ts";
 import { actForSeat } from "./bot.ts";
-import { type Card, JOKER, makeCard, type Suit } from "./cards.ts";
 import {
   finalOrder,
   type Game,

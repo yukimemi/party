@@ -11,7 +11,7 @@ import {
   viewFor,
 } from "../../../worker/room.ts";
 import type { ClientMessage, TableOf } from "../../game/protocol.ts";
-import { type Card, makeCard } from "./cards.ts";
+import { type Card, makeCard } from "../../cards/cards.ts";
 import type { Game } from "./engine.ts";
 import type { KakumeiMove } from "./rules.ts";
 

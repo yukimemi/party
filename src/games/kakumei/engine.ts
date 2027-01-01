@@ -1,14 +1,5 @@
-import {
-  type Card,
-  DIAMOND_3,
-  isJoker,
-  shuffledDeck,
-  sortHand,
-  SPADE_3,
-  type Suit,
-  strength,
-  TOP_RANK,
-} from "./cards.ts";
+import { type Card, isJoker, shuffledDeck, type Suit, TOP_RANK } from "../../cards/cards.ts";
+import { DIAMOND_3, sortHand, SPADE_3, strength } from "./cards.ts";
 import {
   type Field,
   type Illegal,
