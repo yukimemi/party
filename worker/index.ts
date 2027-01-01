@@ -223,7 +223,8 @@ export class Room extends DurableObject<Env> {
   private async commit(update: Update, joining?: { ws: WebSocket; now: number }, retryAt?: number) {
     const { room } = this;
     if (!room) return;
-    if (update.events.length) room.pending = update;
+    const { events, applyAt, fleeting } = update;
+    if (events.length) room.pending = update;
     const seated = new Set(room.players.map((p) => p.id));
     for (const ws of this.ctx.getWebSockets()) {
       const id = seatedOn(ws)?.id;
@@ -233,7 +234,7 @@ export class Room extends DurableObject<Env> {
         const timing = joining?.ws === ws && pending ? {
           events: pending.events.filter((event) => event.at >= joining.now),
           applyAt: pending.applyAt > joining.now ? pending.applyAt : 0,
-        } : update;
+        } : { events, applyAt };
         send(ws, { t: "state", view: viewFor(room, id), ...timing });
       } else {
         ws.serializeAttachment(null);
@@ -241,7 +242,8 @@ export class Room extends DurableObject<Env> {
         ws.close(4001, "removed");
       }
     }
-    await this.save(retryAt);
+    // The clock has not moved either, so the alarm stands.
+    if (!fleeting) await this.save(retryAt);
   }
 
   /** Persists the room and arms the one alarm for whatever comes next. */

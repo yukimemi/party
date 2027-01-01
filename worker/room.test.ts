@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import type { ClientMessage } from "../src/game/protocol.ts";
+import { describe, expect, it, vi } from "vitest";
+import type { ClientMessage, TableOf } from "../src/game/protocol.ts";
+import { gameOf } from "../src/games/registry.ts";
 import {
   createRoom,
   drop,
@@ -244,6 +245,20 @@ describe("room", () => {
     expect(nextAction(room)!.at).toBe(due + 90_000_000);
   });
 
+  it("tells a game how long its choice has been open, time on hold left out", () => {
+    const { room, ids: [a] } = roomOf("a", "b");
+    must(room, a, { t: "start" });
+    const open = room.busyUntil;
+    const { turnAt } = viewFor(room, a);
+    must(room, a, { t: "pause" }, open + 1000);
+    must(room, a, { t: "resume" }, open + 61_000);
+    expect(viewFor(room, a).turnAt).toBe(turnAt! + 60_000);
+    const move = vi.spyOn(gameOf("draw"), "move");
+    must(room, a, write(0, "犬"), open + 62_000);
+    expect(move.mock.lastCall![3]).toMatchObject({ now: open + 62_000, openedAt: open + 60_000 });
+    move.mockRestore();
+  });
+
   it("lets only the host abandon a round, which then never counted", () => {
     const { room, ids: [a, b] } = roomOf("a", "b");
     must(room, a, { t: "start" });
@@ -253,6 +268,21 @@ describe("room", () => {
     expect(viewFor(room, a)).toMatchObject({ phase: "lobby", paused: null, round: 0 });
     must(room, a, { t: "start" });
     expect(viewFor(room, a)).toMatchObject({ phase: "play", round: 1 });
+  });
+
+  it("passes on a move that only shows, without storing it", () => {
+    const { room, ids } = roomOf("a", "b");
+    must(room, ids[0], { t: "settings", game: "baba", options: { seconds: 0 } });
+    must(room, ids[0], { t: "start" });
+    for (const id of ids) must(room, id, { t: "move", move: { t: "throw" } }, room.busyUntil);
+    const [picker] = viewFor(room, ids[0]).waitingFor;
+    const now = room.busyUntil + 1000;
+    const touch = { t: "move", move: { t: "touch", nth: 0 } } as const;
+    expect(must(room, picker, touch, now)).toEqual({ events: [], applyAt: now, fleeting: true });
+    expect(viewFor(room, ids[0]).table).toMatchObject({ touch: 0 });
+    // A real choice is kept, as ever.
+    const { mix } = viewFor(room, picker).table as TableOf<"baba">;
+    expect(must(room, picker, { t: "move", move: { t: "pick", nth: 0, mix } }, now + 1).fleeting).toBeUndefined();
   });
 
   it("tunes phones one at a time, and never over a live round", () => {

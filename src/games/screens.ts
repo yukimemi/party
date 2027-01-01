@@ -4,10 +4,19 @@ import type { Audio } from "../audio/engine.ts";
 import type { Banner } from "../fx/director.ts";
 import type { RoomView, TableOf, TimedEvent } from "../game/protocol.ts";
 import type { RoomClient, Snapshot } from "../net/roomClient.ts";
+import { reduceDice } from "./dice/reduce.ts";
+import { DiceScreen } from "./dice/Screen.tsx";
+import { DiceRecap } from "./dice/Showdown.tsx";
+import { DICE_SHOUTS, soundDice, stageDice } from "./dice/stage.ts";
+import { reduceBaba } from "./baba/reduce.ts";
+import { BabaRecap, BabaScreen } from "./baba/Screen.tsx";
+import { BABA_SHOUTS, placeBaba, soundBaba, stageBaba } from "./baba/stage.ts";
 import { DrawScreen } from "./draw/Screen.tsx";
 import { DRAW_SHOUTS, soundDraw, stageDraw } from "./draw/stage.ts";
 import { KakumeiScreen } from "./kakumei/Screen.tsx";
 import { KAKUMEI_SHOUTS, placeKakumei, reduceKakumei, soundKakumei, stageKakumei } from "./kakumei/stage.ts";
+import { QuizRecap, QuizScreen } from "./quiz/Screen.tsx";
+import { QUIZ_SHOUTS, soundQuiz, stageQuiz } from "./quiz/stage.ts";
 import { reduceRasuichi } from "./rasuichi/reduce.ts";
 import { RasuichiScreen } from "./rasuichi/Screen.tsx";
 import { RASUICHI_SHOUTS, soundRasuichi, stageRasuichi } from "./rasuichi/stage.ts";
@@ -16,7 +25,14 @@ import { IppatsuScreen } from "./ippatsu/Screen.tsx";
 import { IppatsuSettings } from "./ippatsu/Settings.tsx";
 import { IPPATSU_REFUSALS, IPPATSU_SHOUTS, reduceIppatsu, scoreIppatsu, soundIppatsu, stageIppatsu } from "./ippatsu/stage.ts";
 import { YakuGuide } from "./ippatsu/YakuGuide.tsx";
+import { RoleGuide } from "./jinrou/Guide.tsx";
+import { JinrouRecap } from "./jinrou/Recap.tsx";
+import { JinrouScreen } from "./jinrou/Screen.tsx";
+import { JINROU_SHOUTS, reduceJinrou, soundJinrou, stageJinrou } from "./jinrou/stage.ts";
 import type { Events, GameId } from "./registry.ts";
+import { reduceSevens } from "./sevens/reduce.ts";
+import { SevensScreen } from "./sevens/Screen.tsx";
+import { SEVENS_REFUSALS, SEVENS_SHOUTS, soundSevens, stageSevens } from "./sevens/stage.ts";
 import { WolfRecap, WolfScreen } from "./wolf/Screen.tsx";
 import { soundWolf, stageWolf, WOLF_SHOUTS } from "./wolf/stage.ts";
 
@@ -94,5 +110,42 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
     shouts: IPPATSU_SHOUTS,
     help: { label: "役", Page: YakuGuide },
     Settings: IppatsuSettings,
+  },
+  quiz: { Screen: QuizScreen, Recap: QuizRecap, stage: stageQuiz, sound: soundQuiz, shouts: QUIZ_SHOUTS },
+  jinrou: {
+    Screen: JinrouScreen,
+    Recap: JinrouRecap,
+    stage: stageJinrou,
+    sound: soundJinrou,
+    reduce: reduceJinrou,
+    shouts: JINROU_SHOUTS,
+    help: { label: "役", Page: RoleGuide },
+  },
+  dice: {
+    Screen: DiceScreen,
+    Recap: DiceRecap,
+    stage: stageDice,
+    sound: soundDice,
+    reduce: reduceDice,
+    refusals: { tooLate: "ひと足遅かった!" },
+    shouts: DICE_SHOUTS,
+  },
+  baba: {
+    Screen: BabaScreen,
+    Recap: BabaRecap,
+    stage: stageBaba,
+    sound: soundBaba,
+    reduce: reduceBaba,
+    placeName: placeBaba,
+    refusals: { mixed: "シャッフルされた! 選びなおそう" },
+    shouts: BABA_SHOUTS,
+  },
+  sevens: {
+    Screen: SevensScreen,
+    stage: stageSevens,
+    sound: soundSevens,
+    reduce: reduceSevens,
+    refusals: SEVENS_REFUSALS,
+    shouts: SEVENS_SHOUTS,
   },
 };

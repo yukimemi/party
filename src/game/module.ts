@@ -29,6 +29,13 @@ export interface Standing {
 /** What a game may ask about the room it is played in. */
 export interface Company {
   rng: () => number;
+  /** Server time of this call. */
+  now: number;
+  /**
+   * When the choice on the table opened, time on hold left out. Still to come
+   * while events play out.
+   */
+  openedAt: number;
   /** Nobody is holding this seat's phone: a CPU, or one covering for somebody. */
   isCpu(id: string): boolean;
   /** As above, or the phone has only just dropped off. */
@@ -70,6 +77,12 @@ export interface GameRules<State, View extends object, Event extends { type: str
   ): { state: State; events: Event[] };
   /** `move` comes straight off the wire. Must leave `state` alone when it refuses. */
   move(state: State, id: string, move: unknown, company: Company): Event[] | Refusal;
+  /**
+   * Whether an accepted move only shows something for the moment, like a finger
+   * resting on a card. Phones see it at once, but it is not worth a write to
+   * storage, so nothing may depend on it having lasted.
+   */
+  isFleeting?(state: State, move: unknown): boolean;
   /** A move for somebody the CPU plays for, or who ran `late`. */
   act(state: State, id: string, company: Company, late: boolean): Event[];
 

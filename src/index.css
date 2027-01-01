@@ -565,20 +565,19 @@ body:has(.home) {
 
 .shelf {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
 }
 
 .shelf button {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.1rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
   align-items: center;
-  padding: 0.7rem 0.8rem;
+  padding: 0.6rem 0.2rem;
   border: 2px solid transparent;
   border-radius: 16px;
   background: var(--panel);
-  text-align: left;
 }
 
 .shelf button[aria-checked="true"] {
@@ -587,14 +586,19 @@ body:has(.home) {
 }
 
 .shelf span {
-  font-size: 1.7rem;
+  font-size: 1.8rem;
+  line-height: 1.25;
 }
 
-.shelf small {
-  grid-column: 1 / -1;
-  color: var(--muted);
-  font-size: 0.78rem;
-  line-height: 1.4;
+.shelf b {
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.shelf-about {
+  margin-top: 0.7rem;
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 .rules {
@@ -671,6 +675,7 @@ body:has(.home) {
 
 .segments {
   display: inline-flex;
+  flex-wrap: wrap;
   padding: 3px;
   border-radius: 13px;
   background: rgb(0 0 0 / 0.35);

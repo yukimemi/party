@@ -1,4 +1,5 @@
-import { type Card, isJoker, rankOf, sortHand, strength } from "./cards.ts";
+import { type Card, isJoker, rankOf } from "../../cards/cards.ts";
+import { sortHand, strength } from "./cards.ts";
 import {
   fieldOf,
   type Game,

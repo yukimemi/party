@@ -6,11 +6,10 @@ import {
   LOW_RANK,
   makeCard,
   rankOf,
-  SPADE_3,
-  strength,
   suitOf,
   TOP_RANK,
-} from "./cards.ts";
+} from "../../cards/cards.ts";
+import { SPADE_3, strength } from "./cards.ts";
 import type { Rules } from "./options.ts";
 
 export interface Play {

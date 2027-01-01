@@ -420,7 +420,8 @@ when starting a new repo.
   under `.room[data-game="<id>"]`, since games reuse class names. What shows outside
   a round has no such parent: a recap is styled as `.recap-<id>`, and a help page
   carries `data-game` on its own root. Its songs go into
-  `src/games/songs.ts` as `<id>.<song>`.
+  `src/games/songs.ts` as `<id>.<song>`. Only playing cards are shared, from
+  `src/cards/`: its styles list the games that use them.
 - **`GameRules.view` is the secrecy boundary.** Every event is broadcast to the whole
   room, so nothing secret may travel in one either.
 - **`move` is untrusted** and must leave `state` alone when it refuses.

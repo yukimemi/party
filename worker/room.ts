@@ -52,7 +52,7 @@ interface Play {
   ids: string[];
   /** Only its game can read it. */
   state: unknown;
-  /** When the current turn appears on stage, before any input delay. */
+  /** When the current turn appears on stage, before any input delay. Time on hold moves it along. */
   turnAt?: number;
   /** When the current choice opened, and how long a CPU mulls it over. */
   openedAt: number;
@@ -88,6 +88,8 @@ export interface RoomState {
 export interface Update {
   events: TimedEvent[];
   applyAt: number;
+  /** Need not survive the room going to sleep. */
+  fleeting?: boolean;
 }
 
 export const createRoom = (code: string, now: number): RoomState => ({
@@ -125,12 +127,12 @@ const actingHost = (room: RoomState) =>
   room.players.find((p) => p.id === room.host && p.connected) ??
   room.players.find((p) => p.connected);
 
-function companyOf(room: RoomState, rng: () => number): Company {
+function companyOf(room: RoomState, rng: () => number, now: number, openedAt: number): Company {
   const isCpu = (id: string) => {
     const player = room.players.find((p) => p.id === id);
     return !player || player.token === null || player.auto;
   };
-  return { rng, isCpu, isAway: (id) => isCpu(id) || !room.players.find((p) => p.id === id)!.connected };
+  return { rng, now, openedAt, isCpu, isAway: (id) => isCpu(id) || !room.players.find((p) => p.id === id)!.connected };
 }
 
 /** Puts events on the shared clock, one after another. */
@@ -253,7 +255,7 @@ function start(room: RoomState, now: number, rng: () => number): Update | Denial
   const options = optionsFor(room, room.game);
   const ids = seatPlayers(room, game, options);
   if (typeof ids === "string") return ids;
-  const { state, events } = game.start(ids, options, companyOf(room, rng), room.orders[room.game] ?? null);
+  const { state, events } = game.start(ids, options, companyOf(room, rng, now, now), room.orders[room.game] ?? null);
   room.round++;
   room.rounds[room.game] = (room.rounds[room.game] ?? 0) + 1;
   for (const player of room.players) if (ids.includes(player.id)) player.seatedIn = room.round;
@@ -359,7 +361,11 @@ export function handle(
     case "resume":
       if (room.paused) {
         // Nobody's clock ran while the table was on hold.
-        if (play) play.openedAt += now - room.paused.at;
+        const held = now - room.paused.at;
+        if (play) {
+          play.openedAt += held;
+          if (play.turnAt !== undefined) play.turnAt += held;
+        }
         for (const player of room.players) if (!player.connected) player.droppedAt = now;
         room.paused = null;
       }
@@ -371,8 +377,11 @@ export function handle(
       const limit = game.limit(play.state, id);
       if (limit && now >= dueAt(play, limit) && game.waiting(play.state).includes(id)) return "tooLate";
       const before = game.turn(play.state);
-      const events = game.move(play.state, id, message.move, companyOf(room, rng));
-      return typeof events === "string" ? events : advance(room, play, events, now, rng, before);
+      const events = game.move(play.state, id, message.move, companyOf(room, rng, now, play.openedAt));
+      if (typeof events === "string") return events;
+      const fleeting = !events.length && before === game.turn(play.state) && game.isFleeting?.(play.state, message.move);
+      const update = advance(room, play, events, now, rng, before);
+      return fleeting ? { ...update, fleeting } : update;
     }
     default:
       return "badMessage";
@@ -423,7 +432,8 @@ export function tick(room: RoomState, now: number, rng: () => number): Update | 
   if (why === "dropped" && player) player.auto = true;
   const game = gameOf(play.game);
   const before = game.turn(play.state);
-  return advance(room, play, game.act(play.state, id, companyOf(room, rng), why === "late"), now, rng, before);
+  const events = game.act(play.state, id, companyOf(room, rng, now, play.openedAt), why === "late");
+  return advance(room, play, events, now, rng, before);
 }
 
 /** Has every connected phone chirp alone, in rounds, while `listener` records. */
