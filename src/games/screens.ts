@@ -6,6 +6,8 @@ import type { RoomView, TableOf, TimedEvent } from "../game/protocol.ts";
 import type { RoomClient, Snapshot } from "../net/roomClient.ts";
 import { DrawScreen } from "./draw/Screen.tsx";
 import { DRAW_SHOUTS, soundDraw, stageDraw } from "./draw/stage.ts";
+import { KakumeiScreen } from "./kakumei/Screen.tsx";
+import { KAKUMEI_SHOUTS, placeKakumei, reduceKakumei, soundKakumei, stageKakumei } from "./kakumei/stage.ts";
 import type { GameEvent, GameId } from "./registry.ts";
 import { WolfRecap, WolfScreen } from "./wolf/Screen.tsx";
 import { soundWolf, stageWolf, WOLF_SHOUTS } from "./wolf/stage.ts";
@@ -33,6 +35,8 @@ export interface GameScreen<Id extends GameId> {
   reduce?(table: TableOf<Id>, event: TimedEvent, you: string): TableOf<Id>;
   /** Writes a score the way this game counts. Plain points, when left out. */
   score?(points: number): string;
+  /** What a 1-based place is called in the standings. 1位, 2位 and so on, when left out. */
+  placeName?(place: number, table: TableOf<Id>): string;
   /** What to say about a refused move, by reason. */
   refusals?: Partial<Record<string, string>>;
   /** What its banners say. The display font arrives in pieces, too late for a first shout. */
@@ -42,4 +46,12 @@ export interface GameScreen<Id extends GameId> {
 export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
   draw: { Screen: DrawScreen, stage: stageDraw, sound: soundDraw, shouts: DRAW_SHOUTS },
   wolf: { Screen: WolfScreen, Recap: WolfRecap, stage: stageWolf, sound: soundWolf, shouts: WOLF_SHOUTS },
+  kakumei: {
+    Screen: KakumeiScreen,
+    stage: stageKakumei,
+    sound: soundKakumei,
+    reduce: reduceKakumei,
+    placeName: placeKakumei,
+    shouts: KAKUMEI_SHOUTS,
+  },
 };

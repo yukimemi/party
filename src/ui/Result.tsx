@@ -9,7 +9,11 @@ export function Result({ client, view }: { client: RoomClient; view: RoomView })
     .filter((p) => p.place !== null)
     .sort((a, b) => (a.place ?? 0) - (b.place ?? 0));
   const isHost = view.host === view.you;
-  const { score = (points: number) => `${points}点`, Recap } = SCREENS[view.game] as GameScreen<GameId>;
+  const {
+    score = (points: number) => `${points}点`,
+    placeName = (place: number) => `${place}位`,
+    Recap,
+  } = SCREENS[view.game] as GameScreen<GameId>;
   return (
     <div className="result">
       <h1>{gameOf(view.game).name} 結果</h1>
@@ -23,7 +27,7 @@ export function Result({ client, view }: { client: RoomClient; view: RoomView })
             // Bottom of the table first, the crown last.
             style={{ "--i": ranked.length - 1 - i } as CSSProperties}
           >
-            <span className="result-title">{p.place}位</span>
+            <span className="result-title">{placeName(p.place!, view.table!)}</span>
             <span className="result-face">{p.avatar}</span>
             <span className="result-name">{p.name}</span>
             <span className="result-points">

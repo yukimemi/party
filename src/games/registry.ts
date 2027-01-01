@@ -1,10 +1,13 @@
 import type { GameRules } from "../game/module.ts";
 import { draw, type DrawEvent, type DrawView } from "./draw/rules.ts";
+import type { KakumeiEvent } from "./kakumei/engine.ts";
+import { kakumei, type KakumeiView } from "./kakumei/rules.ts";
 import { wolf, type WolfEvent, type WolfView } from "./wolf/rules.ts";
 
 export const GAMES = {
   draw,
   wolf,
+  kakumei,
 } as const;
 
 export type GameId = keyof typeof GAMES;
@@ -14,10 +17,12 @@ export const GAME_IDS = Object.keys(GAMES) as GameId[];
 export interface Tables {
   draw: DrawView;
   wolf: WolfView;
+  kakumei: KakumeiView;
 }
 export type GameEvent =
   | DrawEvent
-  | WolfEvent;
+  | WolfEvent
+  | KakumeiEvent;
 
 /** A game whose state only it can read. */
 export type AnyGame = GameRules<unknown, object, GameEvent>;
