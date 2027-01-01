@@ -49,6 +49,7 @@ export class RoomClient {
   private pingTimer = 0;
   private pongTimer = 0;
   private cues: Cue[] = [];
+  private lastSound: { context: AudioContext; at: number } | null = null;
   private cueTimer = 0;
   private bannerTimer = 0;
   private tuningTimer = 0;
@@ -324,23 +325,22 @@ export class RoomClient {
       this.send({ t: "sound", on: true });
     // Music follows the clock, not the cue sheet: it already knows its start.
     this.bgm.update(view);
-    if (!this.snapshot.view) {
-      this.apply(view);
-      this.set({ status: "online" });
-      if (!events.length) return;
-    } else if (this.snapshot.status !== "online") {
-      // Whatever was missed while offline is history; start from the truth.
+    if (this.snapshot.status !== "online") {
+      // The first state on this socket carries the cues still to come.
       this.cues = [];
       this.set({ status: "online" });
     }
 
     const audio = getAudio();
     const now = this.clock.now();
+    const lastSound = this.lastSound;
+    const soundedThrough = lastSound && lastSound.context === audio?.ctx ? lastSound.at : -Infinity;
     for (const event of events) {
-      if (audio && event.at > now - TOO_LATE_MS) {
+      if (audio && event.at > Math.max(soundedThrough, now - TOO_LATE_MS)) {
         const at = contextTimeAt(audio, this.clock.toLocal(event.at));
         const hush = SCREENS[view.game].sound(audio, event, Math.max(at, audio.ctx.currentTime), view.orchestra);
         if (hush) this.bgm.duck(at, hush);
+        this.lastSound = { context: audio.ctx, at: event.at };
       }
     }
     // A quiet update must not overtake events that are still playing out.

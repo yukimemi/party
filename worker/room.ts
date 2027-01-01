@@ -73,6 +73,8 @@ export interface RoomState {
   orders: Partial<Record<GameId, string[]>>;
   /** When the last scheduled event finishes on every phone. */
   busyUntil: number;
+  /** The latest staged update, for phones joining before its cues have played. */
+  pending?: Update;
   paused: { by: string; at: number } | null;
   /** The tuning run in progress; only its listener may report a result. */
   tuning: { listener: string; phones: string[]; endsAt: number } | null;
@@ -342,6 +344,8 @@ export function handle(
       if (room.paused) return "paused";
       if (!play || !isPlaying(room, id) || !isRunning(room)) return "notYourTurn";
       const game = gameOf(play.game);
+      const limit = game.limit(play.state, id);
+      if (limit && now >= dueAt(play, limit) && game.waiting(play.state).includes(id)) return "tooLate";
       const before = game.turn(play.state);
       const events = game.move(play.state, id, message.move, companyOf(room, rng));
       return typeof events === "string" ? events : advance(room, play, events, now, rng, before);

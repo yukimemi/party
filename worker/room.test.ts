@@ -74,6 +74,20 @@ describe("room", () => {
     expect(tick(room, deadline, rng)).toBeNull();
   });
 
+  it("accepts a response during grace but refuses it at and after the CPU deadline, even without an alarm", () => {
+    const { room, ids: [a, b, c] } = roomOf("a", "b", "c");
+    must(room, a, { t: "start" });
+    const due = nextAction(room)!.at;
+    must(room, a, write(0, "犬"), due - 1);
+    expect(tick(room, due - 1, rng)).toBeNull();
+    const before = structuredClone(room);
+    expect(handle(room, b, write(0, "猫"), due, rng)).toBe("tooLate");
+    expect(handle(room, c, write(0, "鳥"), due + 1000, rng)).toBe("tooLate");
+    expect(room).toEqual(before);
+    expect(tick(room, due, rng)).not.toBeNull();
+    expect(handle(room, b, write(0, "猫"), due, rng)).toBe("tooLate");
+  });
+
   it("covers for someone who drops, and hands the seat back on return", () => {
     const { room, ids: [a, b] } = roomOf("a", "b");
     must(room, a, { t: "settings", options: { draw: 0 } });

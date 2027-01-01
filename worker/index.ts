@@ -49,11 +49,7 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
-/**
- * An alarm this close to its action counts as on time. Alarms can land a hair
- * early, and re-arming one for the instant it was already set to is a no-op:
- * it never fires again, and the table waits on a CPU forever.
- */
+/** If an alarm lands early, retry at a different instant without cutting the deadline short. */
 const ALARM_SLACK_MS = 25;
 
 /**
@@ -109,7 +105,7 @@ export class Room extends DurableObject<Env> {
       send(ws, { t: "pong", c: message.c, s: now });
       const seated = seatedOn(ws);
       if (seated) ws.serializeAttachment({ ...seated, heard: now } satisfies Seated);
-      if (this.dropSilent(now)) await this.commit({ events: [], applyAt: 0 });
+      if (this.reconcileConnections(now)) await this.commit({ events: [], applyAt: 0 });
       return;
     }
 
@@ -128,7 +124,8 @@ export class Room extends DurableObject<Env> {
         return ws.close(4003, player);
       }
       ws.serializeAttachment({ id: player.id, heard: now } satisfies Seated);
-      return this.commit({ events: [], applyAt: 0 });
+      this.reconcileConnections(now);
+      return this.commit({ events: [], applyAt: 0 }, { ws, now });
     }
 
     const id = seatedOn(ws)?.id;
@@ -170,34 +167,37 @@ export class Room extends DurableObject<Env> {
 
   override async webSocketClose(ws: WebSocket) {
     const id = seatedOn(ws)?.id;
-    if (!this.room || !id) return;
-    // The same phone may already be back on a newer socket.
-    const elsewhere = this.ctx
-      .getWebSockets()
-      .some((peer) => peer !== ws && seatedOn(peer)?.id === id);
-    if (elsewhere) return;
-    drop(this.room, id, Date.now());
-    await this.commit({ events: [], applyAt: 0 });
+    if (!id) return;
+    // Ignore this socket even if the close/error callback beat the readyState change.
+    ws.serializeAttachment(null);
+    if (this.reconcileConnections(Date.now())) await this.commit({ events: [], applyAt: 0 });
   }
 
   override async webSocketError(ws: WebSocket) {
     await this.webSocketClose(ws);
   }
 
-  /** Hangs up on phones that stopped pinging. True if that left a seat empty. */
-  private dropSilent(now: number): boolean {
+  /** A seat is connected only while at least one of its sockets is still alive. */
+  private reconcileConnections(now: number): boolean {
     const { room } = this;
     if (!room) return false;
-    let dropped = false;
-    const sockets = this.ctx.getWebSockets();
-    for (const ws of sockets) {
+    const live = new Set<string>();
+    const lastHeard = new Map<string, number>();
+    for (const ws of this.ctx.getWebSockets()) {
       const seated = seatedOn(ws);
-      if (!seated || now - seated.heard < SILENT_MS) continue;
-      // Its close event may come much later, and must not count as a second drop.
+      if (!seated || ws.readyState !== WebSocket.OPEN) continue;
+      if (now - seated.heard < SILENT_MS) {
+        live.add(seated.id);
+        continue;
+      }
       ws.serializeAttachment(null);
       ws.close(4002, "silent");
-      if (sockets.some((peer) => seatedOn(peer)?.id === seated.id)) continue;
-      drop(room, seated.id, seated.heard);
+      lastHeard.set(seated.id, Math.max(lastHeard.get(seated.id) ?? 0, seated.heard));
+    }
+    let dropped = false;
+    for (const player of room.players) {
+      if (!player.connected || live.has(player.id)) continue;
+      drop(room, player.id, lastHeard.get(player.id) ?? now);
       dropped = true;
     }
     return dropped;
@@ -207,40 +207,51 @@ export class Room extends DurableObject<Env> {
     const { room } = this;
     if (!room) return;
     const now = Date.now();
-    const dropped = this.dropSilent(now);
-    const update = tick(room, now + ALARM_SLACK_MS, random);
+    const dropped = this.reconcileConnections(now);
+    const update = tick(room, now, random);
     if (update) return this.commit(update);
-    if (dropped) return this.commit({ events: [], applyAt: 0 });
-    if (nextAction(room) || room.players.some((p) => p.connected)) return this.save();
+    const action = nextAction(room);
+    const retryAt = action ? action.at + ALARM_SLACK_MS : undefined;
+    if (dropped) return this.commit({ events: [], applyAt: 0 }, undefined, retryAt);
+    if (action || room.players.some((p) => p.connected)) return this.save(retryAt);
     this.room = null;
     await this.ctx.storage.deleteAll();
   }
 
-  private async commit(update: Update) {
+  private async commit(update: Update, joining?: { ws: WebSocket; now: number }, retryAt?: number) {
     const { room } = this;
     if (!room) return;
+    if (update.events.length) room.pending = update;
     const seated = new Set(room.players.map((p) => p.id));
     for (const ws of this.ctx.getWebSockets()) {
       const id = seatedOn(ws)?.id;
       if (!id) continue;
-      if (seated.has(id) && !room.players.find((p) => p.id === id)?.leaving)
-        send(ws, { t: "state", view: viewFor(room, id), ...update });
-      else {
+      if (seated.has(id) && !room.players.find((p) => p.id === id)?.leaving) {
+        const pending = room.pending;
+        const timing = joining?.ws === ws && pending ? {
+          events: pending.events.filter((event) => event.at >= joining.now),
+          applyAt: pending.applyAt > joining.now ? pending.applyAt : 0,
+        } : update;
+        send(ws, { t: "state", view: viewFor(room, id), ...timing });
+      } else {
         ws.serializeAttachment(null);
         send(ws, { t: "denied", reason: "removed" });
         ws.close(4001, "removed");
       }
     }
-    await this.save();
+    await this.save(retryAt);
   }
 
   /** Persists the room and arms the one alarm for whatever comes next. */
-  private async save() {
+  private async save(retryAt = 0) {
     const { room } = this;
     if (!room) return;
+    const now = Date.now();
+    if (now >= room.busyUntil) delete room.pending;
     await this.ctx.storage.put("room", room);
+    const action = nextAction(room);
     await this.ctx.storage.setAlarm(
-      nextAction(room)?.at ?? Date.now() + (room.paused ? PAUSED_MS : IDLE_MS),
+      action ? Math.max(action.at, retryAt) : now + (room.paused ? PAUSED_MS : IDLE_MS),
     );
   }
 }

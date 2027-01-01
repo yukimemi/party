@@ -20,7 +20,7 @@ export function stageDraw(event: DrawEvent, view: RoomView): Banner | null {
     case "step": {
       const [text, tone] = CALLS[event.kind];
       buzz([30]);
-      return banner("slam", tone, text, view.table ? `${event.step + 1} / ${view.table.steps}` : undefined, 1350);
+      return banner("slam", tone, text, view.table?.game === "draw" ? `${event.step + 1} / ${view.table.steps}` : undefined, 1350);
     }
     case "reveal":
       flash("#fff1c2", 0.5, 600);
