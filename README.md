@@ -75,5 +75,3 @@ pnpm lint && pnpm build && pnpm test
 1. `src/games/<ゲーム>/rules.ts` に `GameRules` を実装し、`src/games/registry.ts` に登録する
 2. `Screen.tsx` と `stage.ts`、`style.css` を書き、`src/games/screens.ts` に登録する
 3. 専用の曲があれば `songs.ts` に書き、`src/games/songs.ts` に足す
-
-[kakumei](https://github.com/yukimemi/kakumei)、[rasuichi](https://github.com/yukimemi/rasuichi)、[ippatsu](https://github.com/yukimemi/ippatsu) は、もとは別々のアプリだった。
