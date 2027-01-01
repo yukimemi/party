@@ -2,11 +2,23 @@ import type { ComponentType } from "react";
 import type { Position } from "../audio/effects.ts";
 import type { Audio } from "../audio/engine.ts";
 import type { Banner } from "../fx/director.ts";
-import type { RoomView, TableOf } from "../game/protocol.ts";
+import type { RoomView, TableOf, TimedEvent } from "../game/protocol.ts";
 import type { RoomClient, Snapshot } from "../net/roomClient.ts";
 import { DrawScreen } from "./draw/Screen.tsx";
 import { DRAW_SHOUTS, soundDraw, stageDraw } from "./draw/stage.ts";
-import type { GameEvent, GameId } from "./registry.ts";
+import { KakumeiScreen } from "./kakumei/Screen.tsx";
+import { KAKUMEI_SHOUTS, placeKakumei, reduceKakumei, soundKakumei, stageKakumei } from "./kakumei/stage.ts";
+import { reduceRasuichi } from "./rasuichi/reduce.ts";
+import { RasuichiScreen } from "./rasuichi/Screen.tsx";
+import { RASUICHI_SHOUTS, soundRasuichi, stageRasuichi } from "./rasuichi/stage.ts";
+import { IppatsuRecap } from "./ippatsu/Recap.tsx";
+import { IppatsuScreen } from "./ippatsu/Screen.tsx";
+import { IppatsuSettings } from "./ippatsu/Settings.tsx";
+import { IPPATSU_REFUSALS, IPPATSU_SHOUTS, reduceIppatsu, scoreIppatsu, soundIppatsu, stageIppatsu } from "./ippatsu/stage.ts";
+import { YakuGuide } from "./ippatsu/YakuGuide.tsx";
+import type { Events, GameId } from "./registry.ts";
+import { WolfRecap, WolfScreen } from "./wolf/Screen.tsx";
+import { soundWolf, stageWolf, WOLF_SHOUTS } from "./wolf/stage.ts";
 
 export interface ScreenProps<Id extends GameId> {
   client: RoomClient;
@@ -15,17 +27,72 @@ export interface ScreenProps<Id extends GameId> {
   table: TableOf<Id>;
 }
 
+export interface HelpProps {
+  view: RoomView;
+  onClose: () => void;
+}
+
 /** The half of a game that only phones need. */
 export interface GameScreen<Id extends GameId> {
   Screen: ComponentType<ScreenProps<Id>>;
+  /** What to look back on above the standings. */
+  Recap?: ComponentType<Pick<ScreenProps<Id>, "view" | "table">>;
   /** Fires the visuals of one event and returns what to shout about it. */
-  stage(event: GameEvent, view: RoomView): Banner | null;
+  stage(event: Events[Id], view: RoomView): Banner | null;
   /** Places the sounds of one event; returns how long the music should make room, in seconds. */
-  sound(audio: Audio, event: GameEvent, at: number, position: Position): number;
+  sound(audio: Audio, event: Events[Id], at: number, position: Position, you: string): number;
+  /**
+   * The table once `event` has played, for what should move before the new
+   * state arrives. Left out, the table waits for that.
+   */
+  reduce?(table: TableOf<Id>, event: TimedEvent<Id>, you: string): TableOf<Id>;
+  /** Writes a score the way this game counts. Plain points, when left out. */
+  score?(points: number): string;
+  /** What a 1-based place is called in the standings. 1位, 2位 and so on, when left out. */
+  placeName?(place: number, table: TableOf<Id>): string;
+  /** What to say about a refused move, by reason. */
+  refusals?: Partial<Record<string, string>>;
   /** What its banners say. The display font arrives in pieces, too late for a first shout. */
   shouts: string;
+  /**
+   * A page to look things up in, behind a button in the header. It opens in the
+   * lobby too, where `.room` has no `data-game`, so it needs that on its own root.
+   */
+  help?: { label: string; Page: ComponentType<HelpProps> };
+  /** Rows of its own for the settings dialog, about this phone only. */
+  Settings?: ComponentType;
 }
 
 export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
   draw: { Screen: DrawScreen, stage: stageDraw, sound: soundDraw, shouts: DRAW_SHOUTS },
+  wolf: { Screen: WolfScreen, Recap: WolfRecap, stage: stageWolf, sound: soundWolf, shouts: WOLF_SHOUTS },
+  kakumei: {
+    Screen: KakumeiScreen,
+    stage: stageKakumei,
+    sound: soundKakumei,
+    reduce: reduceKakumei,
+    placeName: placeKakumei,
+    refusals: { tooLate: "時間切れです" },
+    shouts: KAKUMEI_SHOUTS,
+  },
+  rasuichi: {
+    Screen: RasuichiScreen,
+    stage: stageRasuichi,
+    sound: soundRasuichi,
+    reduce: reduceRasuichi,
+    refusals: { tooLate: "ひと足遅かった!" },
+    shouts: RASUICHI_SHOUTS,
+  },
+  ippatsu: {
+    Screen: IppatsuScreen,
+    Recap: IppatsuRecap,
+    stage: stageIppatsu,
+    sound: soundIppatsu,
+    reduce: reduceIppatsu,
+    score: scoreIppatsu,
+    refusals: IPPATSU_REFUSALS,
+    shouts: IPPATSU_SHOUTS,
+    help: { label: "役", Page: YakuGuide },
+    Settings: IppatsuSettings,
+  },
 };

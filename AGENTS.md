@@ -416,6 +416,11 @@ when starting a new repo.
   in the room.
 - **The server decides everything.** Clients import `rules.ts` for types and hints,
   never to advance a round.
+- **A game keeps to its own folder**, styles included: `style.css` nests everything
+  under `.room[data-game="<id>"]`, since games reuse class names. What shows outside
+  a round has no such parent: a recap is styled as `.recap-<id>`, and a help page
+  carries `data-game` on its own root. Its songs go into
+  `src/games/songs.ts` as `<id>.<song>`.
 - **`GameRules.view` is the secrecy boundary.** Every event is broadcast to the whole
   room, so nothing secret may travel in one either.
 - **`move` is untrusted** and must leave `state` alone when it refuses.
@@ -429,8 +434,9 @@ when starting a new repo.
 - **The audio context can be replaced mid-game** (`rebuildWhenOff` in
   `src/audio/engine.ts`). Ask `getAudio()` every time, and drop nodes whose
   `context` is not the current one.
-- `RoomState` is stored as-is, as one value of at most 2 MB. Changing its shape
-  strands rooms that are open during a deploy; `INK` in `src/games/draw/art.ts` is
+- `RoomState` is stored as-is, as one value of at most 2 MB. Rooms already open at
+  a deploy get new top-level fields from `createRoom`; any other change of shape,
+  a game's own `State` included, strands them. `INK` in `src/games/draw/art.ts` is
   what keeps ten players' drawings inside it.
 - **Merging to `main` deploys to production** (`.github/workflows/deploy.yml`),
   and a deploy briefly drops every open socket. Clients rejoin by themselves.

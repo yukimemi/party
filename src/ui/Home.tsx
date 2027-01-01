@@ -9,13 +9,6 @@ const FAREWELL: Partial<Record<Denial, string>> = {
   removed: "部屋から退出しました。",
 };
 
-/** Games that still live at an address of their own. */
-const ELSEWHERE = [
-  ["https://kakumei.yukimemi.party", "革命", "大富豪"],
-  ["https://rasuichi.yukimemi.party", "ラスイチ", "色と数字のカードゲーム"],
-  ["https://ippatsu.yukimemi.party", "一発", "麻雀"],
-] as const;
-
 export function Home({
   invited,
   reason,
@@ -116,16 +109,6 @@ export function Home({
         新しい部屋をつくる
       </button>
       {!named && <p className="hint">なまえを入れると始められます</p>}
-
-      <nav className="elsewhere" aria-label="ほかのゲーム">
-        <h2>ほかのゲーム</h2>
-        {ELSEWHERE.map(([url, name, about]) => (
-          <a key={url} href={url}>
-            <b>{name}</b>
-            <small>{about}</small>
-          </a>
-        ))}
-      </nav>
     </div>
   );
 }

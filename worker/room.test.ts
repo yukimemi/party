@@ -8,6 +8,7 @@ import {
   join,
   nextAction,
   planTuning,
+  restoreRoom,
   type RoomState,
   tick,
   viewFor,
@@ -164,6 +165,47 @@ describe("room", () => {
     const answer = must(restored, owner, next(2), restored.busyUntil);
     expect(viewFor(restored, viewer).turnAt).toBe(answer.applyAt);
     expect(answer.applyAt).toBeGreaterThan(drawing.applyAt);
+  });
+
+  it("continues the draw round count after restoring a room from before per-game counts", () => {
+    const { room, ids: [a] } = roomOf("a", "b");
+    room.round = 2;
+    must(room, a, { t: "start" });
+    const stored: Parameters<typeof restoreRoom>[0] = { ...room };
+    delete stored.rounds;
+
+    const restored = restoreRoom(stored);
+    expect(viewFor(restored, a)).toMatchObject({ game: "draw", phase: "play", round: 3 });
+    for (const player of restored.players) player.auto = true;
+    for (let action = nextAction(restored); action; action = nextAction(restored)) tick(restored, action.at, rng);
+    expect(viewFor(restored, a)).toMatchObject({ phase: "result", round: 3 });
+    must(restored, a, { t: "start" }, restored.busyUntil);
+    expect(viewFor(restored, a)).toMatchObject({ phase: "play", round: 4 });
+  });
+
+  it("keeps existing per-game counts rather than using the total when restoring", () => {
+    const { room, ids: [a] } = roomOf("a", "b");
+    const restored = restoreRoom({ ...room, round: 3, rounds: { draw: 1, rasuichi: 2 } });
+    expect(viewFor(restored, a)).toMatchObject({ game: "draw", round: 1 });
+    must(restored, a, { t: "settings", game: "rasuichi" });
+    expect(viewFor(restored, a)).toMatchObject({ game: "rasuichi", round: 2 });
+  });
+
+  it("keeps the room, and a count of its own for each game, when the game changes", () => {
+    const { room, ids: [a, b] } = roomOf("a", "b");
+    must(room, a, { t: "start" });
+    must(room, a, { t: "lobby" });
+    must(room, a, { t: "start" });
+    for (const player of room.players) player.auto = true;
+    for (let action = nextAction(room); action; action = nextAction(room)) tick(room, action.at, rng);
+    must(room, a, { t: "start" }, room.busyUntil);
+    expect(viewFor(room, a)).toMatchObject({ game: "draw", round: 2 });
+    must(room, a, { t: "lobby" });
+    must(room, a, { t: "settings", game: "rasuichi" });
+    // What is picked for next time has not been played yet.
+    expect(viewFor(room, b)).toMatchObject({ phase: "lobby", game: "rasuichi", round: 0 });
+    must(room, a, { t: "start" });
+    expect(viewFor(room, b)).toMatchObject({ phase: "play", game: "rasuichi", round: 1, table: { game: "rasuichi" } });
   });
 
   it("leaves CPUs out of a game they cannot play", () => {

@@ -1,0 +1,960 @@
+/* Nested, so that no two games can restyle each other. The guide also opens in the lobby. */
+:is(.room, .guide)[data-game="ippatsu"] {
+  --bg: #04130e;
+  --bg-2: #0b3a2a;
+  --glow: #17694a;
+  --ink: #f4f6ee;
+  --muted: #a5beb0;
+  --jade: #3de2a0;
+  /* Width of a tile; its height follows. Set it wherever tiles go. */
+  --t: 20px;
+  color: var(--ink);
+
+  .tile {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: var(--t);
+    height: calc(var(--t) * 1.34);
+    border-radius: calc(var(--t) * 0.13);
+    background: linear-gradient(180deg, #fffef8, #efe9d6);
+    box-shadow:
+      inset 0 calc(var(--t) * -0.07) 0 #cfc6a8,
+      0 calc(var(--t) * 0.05) 0 #12805a,
+      0 0 0 0.5px rgb(0 0 0 / 0.45);
+  }
+
+  .tile svg {
+    position: absolute;
+    inset: 5% 7% 9%;
+    width: 86%;
+    height: 86%;
+  }
+
+  .tile i {
+    position: absolute;
+    top: 2%;
+    left: 3%;
+    padding: 0 0.12em 0.05em;
+    border-radius: 4px;
+    background: #fffef8;
+    color: #55524a;
+    font-size: calc(var(--t) * 0.24);
+    font-style: normal;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .tile[data-red="true"] {
+    background: linear-gradient(180deg, #fff3ee, #ffd9cf);
+  }
+
+  .tile[data-glow="true"] {
+    background: linear-gradient(180deg, #fff6b8, #ffdf5d);
+  }
+
+  /* Lies on its side: called from somebody, or declared riichi with. */
+  .tile[data-turned="true"] {
+    margin: calc(var(--t) * 0.17) calc(var(--t) * 0.17) 0;
+    transform: rotate(-90deg);
+  }
+
+  .tile-back {
+    background: linear-gradient(160deg, #26a877, #0d6647);
+    box-shadow:
+      inset 0 calc(var(--t) * -0.07) 0 #0a4d36,
+      0 0 0 0.5px rgb(0 0 0 / 0.45);
+  }
+
+  .meld {
+    display: inline-flex;
+    align-items: flex-end;
+  }
+
+  .shown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--t) * 0.3) 0;
+    align-items: flex-end;
+  }
+
+  .shown .meld {
+    margin-left: calc(var(--t) * 0.3);
+  }
+}
+
+.room[data-game="ippatsu"] {
+  /* A riichi is on the table. */
+  &[data-pinch="true"] {
+    --bg-2: #4a0d14;
+    --glow: #9c1f2b;
+  }
+
+  /* Keeps the layers of the table below the banners. */
+  .stage {
+    isolation: isolate;
+  }
+
+  .paused {
+    background: rgb(3 15 11 / 0.93);
+  }
+
+  .settings {
+    background: #0d2a20;
+  }
+
+  .tone-green {
+    --tone: #0b8a5c;
+  }
+
+  .table {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .board-wrap {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+    place-items: center;
+  }
+
+  /* Everything on the board is measured in tiles: 6 across, and 3 rows of discards on every side. */
+  .board {
+    --side: min(100cqw - 6px, 100cqh - 4px);
+    --t: calc(var(--side) / 14.5);
+    position: relative;
+    width: var(--side);
+    height: var(--side);
+  }
+
+  .core {
+    position: absolute;
+    inset: calc(var(--t) * 4.12);
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--t) * 0.1);
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: calc(var(--t) * 0.4);
+    background: radial-gradient(circle, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.6));
+    line-height: 1.15;
+  }
+
+  .core-round {
+    color: var(--gold);
+    font-family: var(--display);
+    font-size: calc(var(--t) * 1.05);
+  }
+
+  .core-note {
+    display: flex;
+    gap: 0.5em;
+    min-height: 1.2em;
+    color: var(--muted);
+    font-size: max(11px, calc(var(--t) * 0.46));
+  }
+
+  .core-dora {
+    --t: inherit;
+    display: flex;
+    gap: 1px;
+  }
+
+  .core-dora .tile {
+    --t: calc(var(--side) / 17.5);
+  }
+
+  .core-dora .tile-back {
+    opacity: 0.45;
+  }
+
+  .core-left {
+    color: var(--muted);
+    font-size: max(11px, calc(var(--t) * 0.5));
+  }
+
+  .core-left b {
+    color: var(--ink);
+    font-size: 1.25em;
+  }
+
+  /* Laid out for the near side and turned to face its player. */
+  .side {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .side[data-side="1"] {
+    transform: rotate(-90deg);
+  }
+
+  .side[data-side="2"] {
+    transform: rotate(180deg);
+  }
+
+  .side[data-side="3"] {
+    transform: rotate(90deg);
+  }
+
+  .side-edge {
+    position: absolute;
+    top: calc(50% + var(--t) * 3.02);
+    left: calc(50% - var(--t) * 2.9);
+    width: calc(var(--t) * 5.8);
+    height: 3px;
+    border-radius: 9px;
+  }
+
+  .side[data-active="true"] .side-edge {
+    background: var(--accent);
+    box-shadow: 0 0 14px 3px var(--accent);
+    animation: ippatsu-glow 0.9s ease-in-out infinite alternate;
+  }
+
+  .stick {
+    position: absolute;
+    top: calc(50% + var(--t) * 2.55);
+    left: calc(50% - var(--t) * 1.8);
+    width: calc(var(--t) * 3.6);
+    height: calc(var(--t) * 0.28);
+    border-radius: 9px;
+    background: radial-gradient(circle, #d3122f calc(var(--t) * 0.09), transparent calc(var(--t) * 0.1)), #fffdf2;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+    animation: ippatsu-roll 0.45s cubic-bezier(0.1, 0.8, 0.3, 1) backwards;
+  }
+
+  .river {
+    position: absolute;
+    top: calc(50% + var(--t) * 3.18);
+    left: calc(50% - var(--t) * 3);
+  }
+
+  /* Late discards squeeze together rather than run into the corner. */
+  .river-row {
+    display: flex;
+    align-items: flex-end;
+    width: calc(var(--t) * 6.36);
+    height: calc(var(--t) * 1.36);
+  }
+
+  .river-tile {
+    flex: 0 1 var(--t);
+    min-width: 0;
+  }
+
+  .river-tile[data-turned="true"] {
+    flex-basis: calc(var(--t) * 1.34);
+  }
+
+  .river-tile[data-turned="true"] .tile {
+    margin: 0 calc(var(--t) * 0.17) calc(var(--t) * -0.17);
+    transform: rotate(-90deg);
+  }
+
+  .river-tile[data-drawn="true"]:not([data-latest="true"]) .tile {
+    filter: brightness(0.82);
+  }
+
+  .river-tile[data-latest="true"] {
+    position: relative;
+    z-index: 1;
+    animation: ippatsu-land 0.24s cubic-bezier(0.3, 0, 0.9, 0.6);
+  }
+
+  .river-tile[data-latest="true"] .tile {
+    box-shadow:
+      0 0 0 2px var(--gold),
+      0 0 12px 2px var(--gold);
+  }
+
+  .plate {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: calc(var(--t) * 4);
+    height: calc(var(--t) * 4);
+    padding: 2px;
+    border-radius: calc(var(--t) * 0.3);
+    transition: background 0.2s;
+  }
+
+  .plate[data-side="0"] {
+    right: 0;
+    bottom: 0;
+  }
+
+  .plate[data-side="1"] {
+    top: 0;
+    right: 0;
+  }
+
+  .plate[data-side="2"] {
+    top: 0;
+    left: 0;
+  }
+
+  .plate[data-side="3"] {
+    bottom: 0;
+    left: 0;
+  }
+
+  .plate[data-active="true"] {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    box-shadow: 0 0 0 1.5px var(--accent);
+  }
+
+  .plate-who {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    min-width: 0;
+    font-size: clamp(11px, calc(var(--t) * 0.46), 16px);
+  }
+
+  .plate-who b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .plate-face {
+    font-size: 1.55em;
+    line-height: 1;
+  }
+
+  .plate-score {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    font-size: clamp(12px, calc(var(--t) * 0.55), 20px);
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .wind {
+    display: grid;
+    width: 1.45em;
+    height: 1.45em;
+    border-radius: 5px;
+    background: rgb(255 255 255 / 0.16);
+    font-size: 0.85em;
+    line-height: 1;
+    place-items: center;
+  }
+
+  .wind[data-dealer="true"] {
+    background: var(--crimson);
+    color: #fff;
+  }
+
+  .plate-melds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 3px;
+    align-items: flex-end;
+    margin-top: auto;
+  }
+
+  .plate-melds .tile {
+    --t: calc(var(--side) / 24.5);
+  }
+
+  .plate-melds small {
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .mine {
+    position: relative;
+    padding: 0.35rem 0.5rem max(0.35rem, env(safe-area-inset-bottom));
+    border-top: 2px solid var(--line);
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.5));
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .mine[data-active="true"] {
+    border-color: var(--accent);
+    box-shadow: 0 -14px 46px color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+
+  .hint-line {
+    --t: 19px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.45rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .hint-line b {
+    color: var(--jade);
+  }
+
+  .hint-line em {
+    color: #ff8fa3;
+    font-style: normal;
+    font-weight: 800;
+  }
+
+  .hint-wait {
+    display: inline-flex;
+    gap: 0.15rem;
+    align-items: center;
+  }
+
+  .yaku-line {
+    display: flex;
+    gap: 0.35rem;
+    align-items: center;
+    height: 24px;
+    overflow-x: auto;
+    color: var(--muted);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  /* Centred while it fits, scrollable from the start once it does not. */
+  .yaku-line > :first-child {
+    margin-left: auto;
+  }
+
+  .yaku-line > :last-child {
+    margin-right: auto;
+  }
+
+  .yaku-chip {
+    padding: 0 0.45rem;
+    border: 1px solid var(--jade);
+    border-radius: 99px;
+    color: var(--jade);
+    font-weight: 700;
+  }
+
+  .yaku-chip[data-maybe="true"] {
+    border-color: var(--line);
+    border-style: dashed;
+    color: var(--muted);
+  }
+
+  .yaku-bonus {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Same height whatever is offered, so the hand never jumps under a thumb. */
+  .actions {
+    display: flex;
+    gap: clamp(0.3rem, 1.4vw, 0.6rem);
+    align-items: center;
+    justify-content: center;
+    height: 52px;
+  }
+
+  .actions .btn {
+    flex: 0 1 auto;
+    min-width: 50px;
+    padding: 0 clamp(0.4rem, 2.6vw, 1.2rem);
+    white-space: nowrap;
+  }
+
+  .actions .prompt {
+    line-height: 1.3;
+  }
+
+  .actions .btn-win {
+    min-width: 76px;
+    background: linear-gradient(180deg, #ff6a5e, #d3122f);
+    box-shadow:
+      0 4px 0 #6e0013,
+      0 0 26px rgb(255 46 85 / 0.6);
+    color: #fff;
+    font-size: 1.35rem;
+    animation: ippatsu-throb 0.45s ease-in-out infinite alternate;
+  }
+
+  .btn-riichi {
+    border-color: var(--gold);
+    background: rgb(255 215 94 / 0.2);
+    color: var(--gold);
+    font-family: var(--display);
+    font-weight: 400;
+  }
+
+  .btn-call {
+    border-color: var(--jade);
+    background: rgb(61 226 160 / 0.2);
+  }
+
+  .btn-pair {
+    --t: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .offered {
+    --t: 32px;
+    display: flex;
+    animation: pop 0.25s cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+
+  .hand {
+    /* Seven across, with room to set the drawn tile apart. */
+    --t: min((100vw - 1.9rem) / 7.35, 58px);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: fit-content;
+    min-height: calc(var(--t) * 2.68 + 11px);
+    margin: 0 auto;
+    padding-top: 8px;
+  }
+
+  .hand[data-rows="1"] {
+    --t: min((100vw - 1.9rem) / 8.35, 58px);
+    justify-content: center;
+  }
+
+  .hand-row {
+    display: flex;
+  }
+
+  .hand-tile {
+    position: relative;
+    padding: 0 0.5px;
+    transition: transform 0.12s cubic-bezier(0.2, 1.5, 0.4, 1);
+    animation: ippatsu-dealt 0.35s calc(var(--i) * 45ms) cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+
+  .hand-tile .tile {
+    display: block;
+    transition: filter 0.15s;
+  }
+
+  .hand-tile[data-drawn="true"] {
+    margin-left: calc(var(--t) * 0.28);
+    animation: ippatsu-drawn 0.2s ease-out backwards;
+  }
+
+  /* A gold corner on every dora. */
+  .hand-tile[data-dora="true"] .tile::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(225deg, #ff9d00 15%, transparent 15.5%);
+    box-shadow: inset 0 0 0 2px #ffae1a;
+    content: "";
+  }
+
+  .hand-tile[data-dim="true"] .tile {
+    filter: brightness(0.5) saturate(0.6);
+  }
+
+  .hand-tile[aria-pressed="true"] {
+    z-index: 1;
+    transform: translateY(-10px);
+  }
+
+  .hand-tile[aria-pressed="true"] .tile {
+    box-shadow:
+      0 0 0 3px var(--accent),
+      0 6px 22px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
+  .quiet {
+    display: block;
+    min-height: 32px;
+    margin: 0.3rem auto 0;
+    padding: 0 1rem;
+    border-radius: 99px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .quiet::before {
+    margin-right: 0.4rem;
+    content: "🔔";
+  }
+
+  .quiet[aria-pressed="true"] {
+    background: rgb(255 255 255 / 0.14);
+    color: var(--ink);
+  }
+
+  .quiet[aria-pressed="true"]::before {
+    content: "🔕";
+  }
+
+  .mine > .fuse {
+    inset: -4px 0 auto;
+  }
+
+  /* ---------- a finished hand ---------- */
+
+  .outcome {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 0.5rem max(1rem, 50% - 260px) 0;
+    overflow: hidden auto;
+    background: linear-gradient(180deg, rgb(4 19 14 / 0.94), var(--bg));
+    animation: ippatsu-fade-in 0.25s;
+  }
+
+  .outcome-title {
+    margin: 1rem 0 0;
+    font-family: var(--display);
+    font-size: 2.2rem;
+    font-weight: 400;
+    text-align: center;
+  }
+
+  .win {
+    padding: 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+  }
+
+  .win[data-limit="true"] {
+    border-color: var(--gold);
+    box-shadow: 0 0 34px rgb(255 215 94 / 0.22);
+  }
+
+  .win h2 small {
+    margin-left: 0.5rem;
+    color: var(--gold);
+    font-weight: 800;
+  }
+
+  .win .shown,
+  .ready .shown {
+    --t: min((100vw - 4.6rem) / 14.6, 30px);
+  }
+
+  .won {
+    margin-left: calc(var(--t) * 0.35);
+  }
+
+  .won .tile {
+    box-shadow:
+      0 0 0 2px var(--crimson),
+      0 0 14px var(--crimson);
+  }
+
+  .win-dora {
+    --t: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem;
+    align-items: center;
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .win-yaku {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.15rem 1rem;
+    margin: 0.6rem 0;
+  }
+
+  .win-yaku li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.2rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.92rem;
+    animation: reveal 0.3s calc(var(--i) * 130ms) ease-out backwards;
+  }
+
+  .win-yaku b {
+    color: var(--gold);
+  }
+
+  .win-total {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.8rem;
+    align-items: baseline;
+    justify-content: flex-end;
+  }
+
+  .win-total strong {
+    color: var(--gold);
+    font-family: var(--display);
+    font-size: 1.9rem;
+    font-weight: 400;
+  }
+
+  .win-pot {
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: right;
+  }
+
+  .win-limit {
+    color: #ff8a6b;
+    font-family: var(--display);
+    font-size: 1.3rem;
+  }
+
+  .ready {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .ready p {
+    --t: 22px;
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    margin-bottom: 0.3rem;
+    font-weight: 700;
+  }
+
+  .ready small {
+    color: var(--jade);
+  }
+
+  .waits {
+    display: inline-flex;
+    gap: 2px;
+    margin-left: auto;
+  }
+
+  .scores li {
+    display: grid;
+    grid-template-columns: 1.8rem 1fr auto 5.2rem;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.35rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scores li[data-me="true"] {
+    background: rgb(56 232 255 / 0.1);
+  }
+
+  .delta[data-sign="1"] {
+    color: var(--jade);
+    font-weight: 800;
+  }
+
+  .delta[data-sign="-1"] {
+    color: #ff8fa3;
+    font-weight: 800;
+  }
+
+  .score {
+    font-weight: 800;
+    text-align: right;
+  }
+
+  /* ---------- other screens ---------- */
+
+  /* Side by side: the board keeps its square, the hand takes the rest. */
+  @media (orientation: landscape) {
+    .table {
+      flex-direction: row;
+    }
+
+    .board-wrap {
+      flex: 0 0 min(100dvh - 44px, 56vw);
+    }
+
+    .mine {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      border-top: 0;
+      border-left: 2px solid var(--line);
+    }
+
+    .hand,
+    .hand[data-rows="1"] {
+      --t: min((100vw - min(100dvh - 44px, 56vw) - 2.4rem) / 7.5, 74px, (100dvh - 224px) / 2.9);
+    }
+
+    .actions {
+      flex-wrap: wrap;
+      height: auto;
+      min-height: 52px;
+    }
+  }
+
+  @media (orientation: portrait) and (max-height: 700px) {
+    .hand {
+      --t: min((100vw - 1.9rem) / 7.35, 46px);
+    }
+
+    .hand[data-rows="1"] {
+      --t: min((100vw - 1.9rem) / 8.35, 46px);
+    }
+
+    .actions .btn {
+      min-height: 44px;
+    }
+
+    .quiet {
+      min-height: 28px;
+      margin-top: 0.15rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .side-edge,
+    .btn-win {
+      animation: none !important;
+    }
+
+    .hand-tile,
+    .river-tile,
+    .stick {
+      animation-duration: 1ms;
+      animation-delay: 0ms;
+    }
+  }
+
+  /* Room for every call at once on the smallest phones. */
+  @media (max-width: 370px) {
+    .actions .btn {
+      min-width: 44px;
+      padding: 0 0.2rem;
+      font-size: 0.9rem;
+    }
+
+    .actions .btn-win {
+      min-width: 62px;
+      font-size: 1.1rem;
+    }
+  }
+}
+
+.guide[data-game="ippatsu"] {
+  max-height: 86dvh;
+  background: #0d2a20;
+
+  h3 {
+    margin: 1.2rem 0 0.3rem;
+    color: var(--gold);
+    font-weight: 800;
+  }
+
+  li {
+    --t: 19px;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.85rem;
+  }
+
+  li p:first-child {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 1rem;
+  }
+
+  li small {
+    color: var(--muted);
+  }
+
+  .shown {
+    margin-top: 0.35rem;
+  }
+
+  .shown .meld:first-child {
+    margin-left: 0;
+  }
+
+  .dock {
+    margin: 0 -1.25rem -1.25rem;
+    background: linear-gradient(180deg, transparent, #0d2a20 35%);
+  }
+}
+
+/* On the result screen, which wears no game's colours. */
+.recap-ippatsu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+
+  b {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes ippatsu-glow {
+  from {
+    opacity: 0.45;
+  }
+}
+
+@keyframes ippatsu-roll {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--t) * 6)) rotate(40deg);
+  }
+}
+
+@keyframes ippatsu-land {
+  from {
+    opacity: 0.3;
+    transform: translateY(calc(var(--t) * 4)) scale(1.9);
+  }
+}
+
+@keyframes ippatsu-throb {
+  to {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes ippatsu-dealt {
+  from {
+    opacity: 0;
+    transform: translateY(-34vh) scale(0.5);
+  }
+}
+
+@keyframes ippatsu-drawn {
+  from {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+
+@keyframes ippatsu-fade-in {
+  from {
+    opacity: 0;
+  }
+}

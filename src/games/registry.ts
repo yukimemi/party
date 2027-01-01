@@ -1,16 +1,40 @@
 import type { GameRules } from "../game/module.ts";
 import { draw, type DrawEvent, type DrawView } from "./draw/rules.ts";
+import { ippatsu, type IppatsuEvent, type IppatsuView } from "./ippatsu/rules.ts";
+import type { KakumeiEvent } from "./kakumei/engine.ts";
+import { kakumei, type KakumeiView } from "./kakumei/rules.ts";
+import { rasuichi, type RasuichiEvent, type RasuichiView } from "./rasuichi/rules.ts";
+import { wolf, type WolfEvent, type WolfView } from "./wolf/rules.ts";
 
-export const GAMES = { draw } as const;
+export const GAMES = {
+  draw,
+  wolf,
+  kakumei,
+  rasuichi,
+  ippatsu,
+} as const;
 
 export type GameId = keyof typeof GAMES;
 export const GAME_IDS = Object.keys(GAMES) as GameId[];
 
-/** What each game puts on the table, and what it announces. */
+/** What each game puts on the table. */
 export interface Tables {
   draw: DrawView;
+  wolf: WolfView;
+  kakumei: KakumeiView;
+  rasuichi: RasuichiView;
+  ippatsu: IppatsuView;
 }
-export type GameEvent = DrawEvent;
+
+/** Two games may well give the same name to different events. */
+export interface Events {
+  draw: DrawEvent;
+  wolf: WolfEvent;
+  kakumei: KakumeiEvent;
+  rasuichi: RasuichiEvent;
+  ippatsu: IppatsuEvent;
+}
+export type GameEvent = Events[GameId];
 
 /** A game whose state only it can read. */
 export type AnyGame = GameRules<unknown, object, GameEvent>;

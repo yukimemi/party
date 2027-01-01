@@ -1,7 +1,7 @@
-import type { Track } from "./protocol.ts";
+import type { Track } from "../games/songs.ts";
 
-/** Why a game turned a move down. Each game explains its own in its screen. */
-export type Refusal = "notYourTurn" | "tooLate" | "badMove";
+/** Why a game turned a move down. Each game words its own reasons in its screen. */
+export type Refusal = string;
 
 /** A setting the host picks in the lobby. */
 export interface OptionInfo {
@@ -56,6 +56,8 @@ export interface GameRules<State, View extends object, Event extends { type: str
   icon: string;
   /** Whether the CPU can sit in from the start. */
   bots: boolean;
+  /** Somebody who arrives during a round takes over a CPU's seat, rather than wait. */
+  takeover?: boolean;
   options: readonly OptionInfo[];
   seats(options: Options): { min: number; max: number };
 
@@ -82,6 +84,8 @@ export interface GameRules<State, View extends object, Event extends { type: str
   /** Extra time a CPU leaves people to cut in before it moves. */
   lingerMs?(state: State): number;
   track(state: State): Track;
+  /** Whether the music changes on this event, rather than along with the new state. */
+  isCue?(event: Event): boolean;
   /** How long an event holds the stage before the next one starts. */
   eventMs(event: Event): number;
   /** When the new state appears: with the first event, the last, or after all of them. */

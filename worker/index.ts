@@ -8,6 +8,7 @@ import {
   join,
   nextAction,
   planTuning,
+  restoreRoom,
   type RoomState,
   tick,
   type Update,
@@ -74,7 +75,8 @@ export class Room extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     void ctx.blockConcurrencyWhile(async () => {
-      this.room = (await ctx.storage.get<RoomState>("room")) ?? null;
+      const stored = await ctx.storage.get<Parameters<typeof restoreRoom>[0]>("room");
+      this.room = stored ? restoreRoom(stored) : null;
     });
   }
 

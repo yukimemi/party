@@ -1,0 +1,231 @@
+/* Nested, so that no two games can restyle each other. */
+.room[data-game="wolf"] {
+  --bg-2: #141a4a;
+  --glow: #3b4cc9;
+
+  .wolf {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-height: 0;
+    padding: 1.2rem 1rem max(1rem, env(safe-area-inset-bottom));
+    overflow: hidden auto;
+  }
+
+  .wolf > *:not(.fuse) {
+    width: min(100%, 440px);
+    margin-inline: auto;
+  }
+
+  h2 {
+    margin-bottom: 0;
+    font-size: 1.2rem;
+    text-align: center;
+  }
+
+  .hint {
+    text-align: center;
+  }
+
+  .secret {
+    min-height: 150px;
+    padding: 1rem;
+    border: 3px dashed rgb(255 255 255 / 0.35);
+    border-radius: 22px;
+    background: rgb(0 0 0 / 0.3);
+    color: var(--muted);
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+
+  .secret[data-open="true"] {
+    border: 3px solid var(--gold);
+    background: #fff6dc;
+    color: #2b1500;
+    font-family: var(--display);
+    font-size: clamp(1.8rem, 9vw, 2.6rem);
+    font-weight: 400;
+    animation: pop 0.25s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+
+  .secret[data-small="true"] {
+    min-height: 60px;
+    padding: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .secret[data-small="true"][data-open="true"] {
+    font-size: 1.5rem;
+  }
+
+  .countdown {
+    font-family: var(--display);
+    font-size: clamp(3.2rem, 17vw, 5rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .countdown[data-urgent="true"] {
+    color: #ff7d95;
+  }
+
+  .topic {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.8rem 1rem;
+    border-radius: 16px;
+    background: var(--panel);
+  }
+
+  .topic b {
+    font-size: 1.15rem;
+  }
+
+  .topic small {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .faces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: center;
+  }
+
+  .faces li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 62px;
+    opacity: 0.45;
+    transition: opacity 0.2s;
+  }
+
+  .faces li[data-done="true"] {
+    opacity: 1;
+  }
+
+  .faces li[data-done="true"] span {
+    border-color: #5fe3a1;
+  }
+
+  .faces span {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.35);
+    font-size: 1.5rem;
+    place-items: center;
+  }
+
+  .faces small {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 0.72rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ballot {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .ballot button {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    align-items: center;
+    width: 100%;
+    padding: 0.8rem 0.4rem;
+    border: 3px solid transparent;
+    border-radius: 18px;
+    background: var(--panel);
+  }
+
+  .ballot button[aria-checked="true"] {
+    border-color: var(--crimson);
+    background: rgb(255 46 85 / 0.28);
+  }
+
+  .ballot span {
+    font-size: 2.1rem;
+    line-height: 1.2;
+  }
+
+  .wolf-hold {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-block: auto;
+  }
+
+  .wolf-face {
+    font-size: 5rem;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .wolf-hold input {
+    min-height: 56px;
+    padding: 0 1rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgb(0 0 0 / 0.35);
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-align: center;
+  }
+}
+
+/* On the result screen, which wears no game's colours. */
+.recap-wolf {
+  text-align: center;
+
+  div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-bottom: 0.7rem;
+  }
+
+  div p {
+    padding: 0.7rem 0.5rem;
+    border-radius: 16px;
+    background: #fff6dc;
+    color: #2b1500;
+  }
+
+  div p[data-odd="true"] {
+    background: #d9c8ff;
+  }
+
+  div small {
+    display: block;
+    font-size: 0.75rem;
+  }
+
+  div b {
+    font-family: var(--display);
+    font-size: 1.3rem;
+    font-weight: 400;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.9rem;
+    justify-content: center;
+    margin-top: 0.3rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+}

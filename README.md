@@ -19,6 +19,10 @@
 | | 人数 | 遊び方 |
 |---|---|---|
 | 🎨 お絵かき伝言 | 2〜10人 | お題を絵にして、次の人が当て、その答えをまた絵にする。最後に全員で見返して、気に入ったページにハートをつける。ハートの数と、最後まで伝わった本の2点が得点になる |
+| 🐺 ワードウルフ | 3〜10人 | 1人だけ違うお題を、会話で探す。自分がその1人かどうかは、だれにもわからない。見破られたオオカミは、みんなのお題を言い当てれば逆転できる |
+| 👑 革命 | 2〜8人 | 大富豪。手札を早くなくした人から順に偉くなり、次の勝負は身分に応じたカード交換から始まる。8切りや都落ちなどのルールは親が選べる。足りない席は CPU が座る |
+| ☝️ ラスイチ | 2〜8人 | 場のカードと色か数字が同じカードを出し、先に手札をなくす。残り1枚で「ラスイチ!」と言い忘れると、指摘されて2枚引く。ほかの人の手札に残った点数が、あがった人に入る。足りない席は CPU が座る |
+| 🀄 一発 | 4人か3人 | リーチ麻雀。1局、東風戦、半荘から選ぶ。空いた席には CPU が座り、途中から来た人は CPU と交代できる。待ち牌や「今の役」、役の早見表が出るので、覚えていなくても打てる。赤ドラやローカル役は部屋ごとに決める |
 
 ## 遊ぶ
 
@@ -64,6 +68,7 @@ pnpm lint && pnpm build && pnpm test
 ### ゲームを足す
 
 1. `src/games/<ゲーム>/rules.ts` に `GameRules` を実装し、`src/games/registry.ts` に登録する
-2. `Screen.tsx` と `stage.ts` を書き、`src/games/screens.ts` に登録する
+2. `Screen.tsx` と `stage.ts`、`style.css` を書き、`src/games/screens.ts` に登録する
+3. 専用の曲があれば `songs.ts` に書き、`src/games/songs.ts` に足す
 
-部屋・通信・音の同期は [rasuichi](https://github.com/yukimemi/rasuichi) から移したもの。
+[kakumei](https://github.com/yukimemi/kakumei)、[rasuichi](https://github.com/yukimemi/rasuichi)、[ippatsu](https://github.com/yukimemi/ippatsu) は、もとは別々のアプリだった。

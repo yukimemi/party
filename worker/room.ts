@@ -11,11 +11,11 @@ import {
   type PlayerView,
   type RoomView,
   type TimedEvent,
-  type Track,
   type TuningFault,
   type TuningSlot,
 } from "../src/game/protocol.ts";
 import { type AnyGame, GAME_IDS, type GameEvent, type GameId, gameOf } from "../src/games/registry.ts";
+import type { Track } from "../src/games/songs.ts";
 
 /** How long after a phone was last heard from the CPU steps in for it. */
 const DROPPED_MS = 60_000;
@@ -69,7 +69,10 @@ export interface RoomState {
   options: Partial<Record<GameId, Options>>;
   bgmMode: BgmMode;
   bgm: { track: Track; startAt: number };
+  /** Rounds started, over every game. */
   round: number;
+  /** The same for each game, which is what players count by. */
+  rounds: Partial<Record<GameId, number>>;
   play: Play | null;
   /** The last finished round of each game, best first. */
   orders: Partial<Record<GameId, string[]>>;
@@ -97,12 +100,20 @@ export const createRoom = (code: string, now: number): RoomState => ({
   bgmMode: "ensemble",
   bgm: { track: "lobby", startAt: now },
   round: 0,
+  rounds: {},
   play: null,
   orders: {},
   busyUntil: 0,
   paused: null,
   tuning: null,
 });
+
+export function restoreRoom(stored: Partial<RoomState> & Pick<RoomState, "code">): RoomState {
+  const room = { ...createRoom(stored.code, 0), ...stored };
+  // Before per-game counts, drawing was the only game.
+  if (stored.rounds === undefined) room.rounds = room.round > 0 ? { draw: room.round } : {};
+  return room;
+}
 
 const resultOf = ({ play }: RoomState) => play && gameOf(play.game).result(play.state);
 const isRunning = (room: RoomState) => room.play !== null && !resultOf(room);
@@ -155,6 +166,8 @@ function newPlayer(room: RoomState, who: Pick<Player, "token" | "name" | "avatar
   return player;
 }
 
+const cpuInPlay = (room: RoomState) => room.players.find((p) => p.token === null && isPlaying(room, p.id));
+
 export function join(
   room: RoomState,
   token: string,
@@ -166,6 +179,11 @@ export function join(
   const cleanAvatar = AVATARS.find((a) => a === avatar) ?? AVATARS[0];
   let player = room.players.find((p) => p.token === token);
   if (!player) {
+    player = isRunning(room) && gameOf(room.play!.game).takeover ? cpuInPlay(room) : undefined;
+    // Chair, hand and all, but not the score of whoever sat there.
+    if (player) Object.assign(player, { token, sound: true, points: {} });
+  }
+  if (!player) {
     if (room.players.length >= MAX_PLAYERS) {
       // A CPU that is not in the middle of anything gives up its chair.
       const idle = room.players.find((p) => p.token === null && !(isRunning(room) && isPlaying(room, p.id)));
@@ -173,8 +191,8 @@ export function join(
       removePlayer(room, idle.id);
     }
     player = newPlayer(room, { token, name: cleanName, avatar: cleanAvatar });
-    room.host ??= player.id;
   }
+  room.host ??= player.id;
   Object.assign(player, {
     name: cleanName,
     avatar: cleanAvatar,
@@ -237,6 +255,7 @@ function start(room: RoomState, now: number, rng: () => number): Update | Denial
   if (typeof ids === "string") return ids;
   const { state, events } = game.start(ids, options, companyOf(room, rng), room.orders[room.game] ?? null);
   room.round++;
+  room.rounds[room.game] = (room.rounds[room.game] ?? 0) + 1;
   for (const player of room.players) if (ids.includes(player.id)) player.seatedIn = room.round;
   room.play = { game: room.game, options, ids, state, openedAt: 0, thinkMs: 0 };
   return advance(room, room.play, events, now, rng, null);
@@ -258,7 +277,8 @@ function advance(
   // fanfare should breathe before the standings take over.
   const when = before === null ? "first" : standings ? "end" : (game.showAt?.(play.state, moved) ?? "last");
   const applyAt = !events.length ? now : when === "end" ? room.busyUntil : events.at(when === "first" ? 0 : -1)!.at;
-  setTrack(room, standings ? "result" : game.track(play.state), applyAt);
+  const cue = game.isCue && events.findLast((event) => game.isCue!(event));
+  setTrack(room, standings ? "result" : game.track(play.state), cue && !standings ? cue.at : applyAt);
   if (standings) {
     for (const { id, points } of standings) {
       const player = room.players.find((p) => p.id === id);
@@ -326,6 +346,7 @@ export function handle(
       if (isRunning(room)) {
         // An abandoned round never happened.
         room.round--;
+        room.rounds[play!.game]!--;
         room.players = room.players.filter((p) => !p.leaving);
       }
       room.paused = null;
@@ -485,7 +506,7 @@ export function viewFor(room: RoomState, id: string): RoomView {
     you: id,
     host,
     phase: !play ? "lobby" : standings ? "result" : "play",
-    round: room.round,
+    round: room.rounds[shown] ?? 0,
     players,
     game: shown,
     options: play && !standings ? play.options : optionsFor(room, shown),

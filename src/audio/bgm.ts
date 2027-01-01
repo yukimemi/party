@@ -1,9 +1,10 @@
 import type { RoomView } from "../game/protocol.ts";
+import { SONGS } from "../games/songs.ts";
 import type { ServerClock } from "../net/clock.ts";
 import { type Audio, contextTimeAt, getAudio } from "./engine.ts";
 import { boostFor, partsFor } from "./parts.ts";
 import { stepsDue } from "./schedule.ts";
-import { type Part, type Song, SONGS, type Voice } from "./songs.ts";
+import { type Part, type Song, type Voice } from "./score.ts";
 import { hiss, midiToHz, tone } from "./synth.ts";
 
 const TICK_MS = 120;

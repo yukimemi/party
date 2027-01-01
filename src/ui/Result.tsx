@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { RoomView } from "../game/protocol.ts";
-import { gameOf } from "../games/registry.ts";
+import { type GameId, gameOf } from "../games/registry.ts";
+import { type GameScreen, SCREENS } from "../games/screens.ts";
 import type { RoomClient } from "../net/roomClient.ts";
 
 export function Result({ client, view }: { client: RoomClient; view: RoomView }) {
@@ -8,9 +9,15 @@ export function Result({ client, view }: { client: RoomClient; view: RoomView })
     .filter((p) => p.place !== null)
     .sort((a, b) => (a.place ?? 0) - (b.place ?? 0));
   const isHost = view.host === view.you;
+  const {
+    score = (points: number) => `${points}点`,
+    placeName = (place: number) => `${place}位`,
+    Recap,
+  } = SCREENS[view.game] as GameScreen<GameId>;
   return (
     <div className="result">
       <h1>{gameOf(view.game).name} 結果</h1>
+      {Recap && view.table && <Recap view={view} table={view.table} />}
       <ol>
         {ranked.map((p, i) => (
           <li
@@ -20,12 +27,12 @@ export function Result({ client, view }: { client: RoomClient; view: RoomView })
             // Bottom of the table first, the crown last.
             style={{ "--i": ranked.length - 1 - i } as CSSProperties}
           >
-            <span className="result-title">{p.place}位</span>
+            <span className="result-title">{placeName(p.place!, view.table!)}</span>
             <span className="result-face">{p.avatar}</span>
             <span className="result-name">{p.name}</span>
             <span className="result-points">
-              <small>+{p.earned}</small>
-              {p.points}点
+              <small>{p.earned > 0 && !score(p.earned).startsWith("+") && "+"}{score(p.earned)}</small>
+              {score(p.points)}
             </span>
           </li>
         ))}
