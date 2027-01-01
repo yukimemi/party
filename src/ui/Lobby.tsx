@@ -89,7 +89,7 @@ export function Lobby({
         <h2>ゲーム {!isHost && <small>親が選びます</small>}</h2>
         <div className="shelf" role="radiogroup" aria-label="ゲーム">
           {GAME_IDS.map((id) => {
-            const { icon, name, summary } = gameOf(id);
+            const { icon, name } = gameOf(id);
             return (
               <button
                 type="button"
@@ -101,11 +101,13 @@ export function Lobby({
               >
                 <span>{icon}</span>
                 <b>{name}</b>
-                <small>{summary}</small>
               </button>
             );
           })}
         </div>
+        <p className="shelf-about" aria-live="polite">
+          {game.summary}
+        </p>
         <p className="hint">
           {min === max ? `${max}人用` : `${min}〜${max}人用`}
           {people > max && "。多いぶんは交代で休みます"}
