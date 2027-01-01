@@ -166,6 +166,23 @@ describe("room", () => {
     expect(answer.applyAt).toBeGreaterThan(drawing.applyAt);
   });
 
+  it("keeps the room, and a count of its own for each game, when the game changes", () => {
+    const { room, ids: [a, b] } = roomOf("a", "b");
+    must(room, a, { t: "start" });
+    must(room, a, { t: "lobby" });
+    must(room, a, { t: "start" });
+    for (const player of room.players) player.auto = true;
+    for (let action = nextAction(room); action; action = nextAction(room)) tick(room, action.at, rng);
+    must(room, a, { t: "start" }, room.busyUntil);
+    expect(viewFor(room, a)).toMatchObject({ game: "draw", round: 2 });
+    must(room, a, { t: "lobby" });
+    must(room, a, { t: "settings", game: "rasuichi" });
+    // What is picked for next time has not been played yet.
+    expect(viewFor(room, b)).toMatchObject({ phase: "lobby", game: "rasuichi", round: 0 });
+    must(room, a, { t: "start" });
+    expect(viewFor(room, b)).toMatchObject({ phase: "play", game: "rasuichi", round: 1, table: { game: "rasuichi" } });
+  });
+
   it("leaves CPUs out of a game they cannot play", () => {
     const { room, ids: [a] } = roomOf("a");
     must(room, a, { t: "addBot" });

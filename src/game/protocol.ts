@@ -41,6 +41,7 @@ export interface RoomView {
   you: string;
   host: string;
   phase: "lobby" | "play" | "result";
+  /** Which round of `game` this is, in this room. */
   round: number;
   players: PlayerView[];
   /** The game on the table, or the one picked for next time. */

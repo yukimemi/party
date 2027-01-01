@@ -432,8 +432,9 @@ when starting a new repo.
 - **The audio context can be replaced mid-game** (`rebuildWhenOff` in
   `src/audio/engine.ts`). Ask `getAudio()` every time, and drop nodes whose
   `context` is not the current one.
-- `RoomState` is stored as-is, as one value of at most 2 MB. Changing its shape
-  strands rooms that are open during a deploy; `INK` in `src/games/draw/art.ts` is
+- `RoomState` is stored as-is, as one value of at most 2 MB. Rooms already open at
+  a deploy get new top-level fields from `createRoom`; any other change of shape,
+  a game's own `State` included, strands them. `INK` in `src/games/draw/art.ts` is
   what keeps ten players' drawings inside it.
 - **Merging to `main` deploys to production** (`.github/workflows/deploy.yml`),
   and a deploy briefly drops every open socket. Clients rejoin by themselves.
