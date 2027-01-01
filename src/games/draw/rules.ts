@@ -72,7 +72,7 @@ export type DrawMove =
   | { t: "reroll" }
   /** Names the page on show, so that a double tap turns only one. */
   | { t: "next"; book: number; open: number }
-  | { t: "heart"; page: number };
+  | { t: "heart"; book: number; page: number };
 
 const kindAt = (step: number): Task["kind"] => (step === 0 ? "word" : step % 2 ? "art" : "text");
 
@@ -213,6 +213,8 @@ export const draw: GameRules<DrawState, DrawView, DrawEvent> = {
         if (state.phase !== "show" || book !== state.book || open !== state.open) return "tooLate";
         return state.books[state.book].owner === id ? turnPage(state) : "notYourTurn";
       case "heart":
+        // Meant for a page that has just been put away.
+        if (book !== state.book) return "tooLate";
         return Number.isInteger(page) ? heart(state, id, page as number) : "badMove";
       default:
         return "badMove";

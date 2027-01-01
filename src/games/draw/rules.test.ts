@@ -131,10 +131,11 @@ describe("the reveal", () => {
     make();
     const [page] = draw.view(state, ids[0]).show!.pages;
     const fan = ids.find((id) => id !== page.by)!;
-    expect(draw.move(state, page.by, { t: "heart", page: 0 }, company)).toBe("badMove");
-    expect(draw.move(state, fan, { t: "heart", page: 1 }, company)).toBe("badMove");
+    expect(draw.move(state, page.by, { t: "heart", book: 0, page: 0 }, company)).toBe("badMove");
+    expect(draw.move(state, fan, { t: "heart", book: 0, page: 1 }, company)).toBe("badMove");
+    expect(draw.move(state, fan, { t: "heart", book: 1, page: 0 }, company)).toBe("tooLate");
     for (const hearts of [[fan], [], [fan]]) {
-      move(fan, { t: "heart", page: 0 });
+      move(fan, { t: "heart", book: 0, page: 0 });
       expect(draw.view(state, fan).show!.pages[0].hearts).toEqual(hearts);
     }
     while (!draw.result(state)) turn();

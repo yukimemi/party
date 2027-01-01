@@ -157,7 +157,7 @@ function Reveal({ view, show, clock, busy, send }: { view: RoomView; show: Show;
       </h2>
       <ol>
         {pages.map((page, i) => (
-          <Leaf key={i} page={page} first={i === 0} replay={page === latest && page.kind === "art" && turnAt !== null ? { at: turnAt, clock } : undefined} by={name(page.by)} you={view.you} onHeart={() => send({ t: "heart", page: i })} />
+          <Leaf key={i} page={page} first={i === 0} replay={page === latest && page.kind === "art" && turnAt !== null ? { at: turnAt, clock } : undefined} by={name(page.by)} you={view.you} onHeart={() => send({ t: "heart", book, page: i })} />
         ))}
       </ol>
       <div className="dock" ref={end}>

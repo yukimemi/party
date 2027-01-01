@@ -159,7 +159,7 @@ describe("room", () => {
     const restored = JSON.parse(JSON.stringify(room)) as RoomState;
     drop(restored, viewer, drawing.applyAt + 1000);
     seat(restored, viewer === a ? "a" : "b");
-    must(restored, viewer, { t: "move", move: { t: "heart", page: 1 } }, drawing.applyAt + 2000);
+    must(restored, viewer, { t: "move", move: { t: "heart", book: 0, page: 1 } }, drawing.applyAt + 2000);
     expect(viewFor(restored, viewer).turnAt).toBe(drawing.applyAt);
     const answer = must(restored, owner, next(2), restored.busyUntil);
     expect(viewFor(restored, viewer).turnAt).toBe(answer.applyAt);

@@ -6,7 +6,7 @@ import { CANVAS, paint } from "./paint.ts";
 const STEP = 4;
 const COLOR_NAMES = ["消しゴム", "黒", "赤", "オレンジ", "黄", "緑", "水色", "青", "紫", "ピンク", "茶", "肌色"];
 
-/** The easel. Calls `onChange` with the whole drawing after every stroke. */
+/** The easel. Keeps `onChange` up to date, the line being drawn included. */
 export function Sketch({ onChange }: { onChange: (strokes: Stroke[]) => void }) {
   const base = useRef<HTMLCanvasElement>(null);
   const top = useRef<HTMLCanvasElement>(null);
@@ -34,6 +34,7 @@ export function Sketch({ onChange }: { onChange: (strokes: Stroke[]) => void }) 
       if (n + 2 <= left) stroke.push(x, y);
     }
     paint(top.current!, [stroke]);
+    if (stroke.length >= 4) onChange([...strokes, stroke]);
   };
   const finish = (e: PointerEvent) => {
     const { current } = live;
