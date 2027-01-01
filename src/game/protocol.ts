@@ -58,6 +58,8 @@ export interface RoomView {
   waitingFor: string[];
   /** Changes whenever a fresh choice opens. */
   turn: number;
+  /** Server time the current turn appeared on stage. */
+  turnAt: number | null;
   /** Server time the current choice times out. */
   deadline: number | null;
 }

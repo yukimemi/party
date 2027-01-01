@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { RoomView } from "../../game/protocol.ts";
+import type { ServerClock } from "../../net/clock.ts";
 import type { RoomClient } from "../../net/roomClient.ts";
 import { Fuse } from "../../ui/Fuse.tsx";
 import type { ScreenProps } from "../screens.ts";
@@ -13,7 +14,7 @@ type Send = (move: DrawMove) => void;
 export function DrawScreen({ client, snapshot, view, table }: ScreenProps<"draw">) {
   const send: Send = (move) => client.send({ t: "move", move });
   const { task, show, step, steps } = table;
-  if (show) return <Reveal key={show.book} view={view} show={show} busy={snapshot.busy} send={send} />;
+  if (show) return <Reveal key={`${view.round}:${show.book}`} view={view} show={show} clock={client.clock} busy={snapshot.busy} send={send} />;
   return (
     <div className="draw">
       {view.deadline !== null && !snapshot.busy && <Fuse key={view.deadline} ms={view.deadline - client.clock.now()} />}
@@ -137,9 +138,12 @@ function Waiting({ view }: { view: RoomView }) {
 }
 
 /** One book, page by page. */
-function Reveal({ view, show, busy, send }: { view: RoomView; show: Show; busy: boolean; send: Send }) {
+function Reveal({ view, show, clock, busy, send }: { view: RoomView; show: Show; clock: ServerClock; busy: boolean; send: Send }) {
   const end = useRef<HTMLDivElement>(null);
   const { pages, owner, book, books, length } = show;
+  const latest = pages.at(-1);
+  const turnAt = view.turnAt;
+  const readyAt = turnAt === null ? null : turnAt + (latest?.kind === "art" ? REPLAY_MS : 900);
   const name = (id: string) => view.players.find((p) => p.id === id)?.name ?? "";
   useEffect(() => {
     // Newer browsers return a promise here, which React would take for a cleanup.
@@ -153,12 +157,12 @@ function Reveal({ view, show, busy, send }: { view: RoomView; show: Show; busy: 
       </h2>
       <ol>
         {pages.map((page, i) => (
-          <Leaf key={i} page={page} first={i === 0} last={i === pages.length - 1} by={name(page.by)} you={view.you} onHeart={() => send({ t: "heart", page: i })} />
+          <Leaf key={i} page={page} first={i === 0} replay={page === latest && page.kind === "art" && turnAt !== null ? { at: turnAt, clock } : undefined} by={name(page.by)} you={view.you} onHeart={() => send({ t: "heart", page: i })} />
         ))}
       </ol>
       <div className="dock" ref={end}>
         {owner === view.you ? (
-          <Turn key={`${book}:${pages.length}`} waitMs={pages.at(-1)?.kind === "art" ? REPLAY_MS : 900} busy={busy} label={pages.length < length ? "めくる" : book + 1 < books ? "つぎの本へ" : "結果を見る"} onTurn={() => send({ t: "next", book, open: pages.length })} />
+          <Turn key={pages.length} at={readyAt} clock={clock} busy={busy} label={pages.length < length ? "めくる" : book + 1 < books ? "つぎの本へ" : "結果を見る"} onTurn={() => send({ t: "next", book, open: pages.length })} />
         ) : (
           <p className="prompt prompt-quiet">{name(owner)} がめくるのを待っています…</p>
         )}
@@ -168,14 +172,15 @@ function Reveal({ view, show, busy, send }: { view: RoomView; show: Show; busy: 
 }
 
 /** Stays shut until the page has been seen. */
-function Turn({ waitMs, busy, label, onTurn }: { waitMs: number; busy: boolean; label: string; onTurn: () => void }) {
+function Turn({ at, clock, busy, label, onTurn }: { at: number | null; clock: ServerClock; busy: boolean; label: string; onTurn: () => void }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setReady(true), waitMs);
+    if (at === null) return;
+    const timer = setTimeout(() => setReady(true), Math.max(0, at - clock.now()));
     return () => clearTimeout(timer);
-  }, [waitMs]);
+  }, [at, clock]);
   return (
-    <button type="button" className="btn btn-go" disabled={!ready || busy} onClick={onTurn}>
+    <button type="button" className="btn btn-go" disabled={(at !== null && !ready) || busy} onClick={onTurn}>
       {label}
     </button>
   );
@@ -184,14 +189,14 @@ function Turn({ waitMs, busy, label, onTurn }: { waitMs: number; busy: boolean; 
 function Leaf({
   page,
   first,
-  last,
+  replay,
   by,
   you,
   onHeart,
 }: {
   page: Page;
   first: boolean;
-  last: boolean;
+  replay?: { at: number; clock: ServerClock };
   by: string;
   you: string;
   onHeart: () => void;
@@ -215,7 +220,7 @@ function Leaf({
           </button>
         )}
       </div>
-      {page.kind === "art" ? <Art strokes={page.art} replay={last} /> : <p className="leaf-text">{page.text}</p>}
+      {page.kind === "art" ? <Art strokes={page.art} replay={replay} /> : <p className="leaf-text">{page.text}</p>}
     </li>
   );
 }

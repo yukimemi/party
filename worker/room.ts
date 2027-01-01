@@ -52,6 +52,8 @@ interface Play {
   ids: string[];
   /** Only its game can read it. */
   state: unknown;
+  /** When the current turn appears on stage, before any input delay. */
+  turnAt?: number;
   /** When the current choice opened, and how long a CPU mulls it over. */
   openedAt: number;
   thinkMs: number;
@@ -266,6 +268,7 @@ function advance(
     room.players = room.players.filter((p) => !p.leaving);
   }
   if (before !== game.turn(play.state)) {
+    play.turnAt = applyAt;
     play.openedAt = Math.max(now, room.busyUntil);
     play.thinkMs = 650 + rng() * 900;
   } else if (events.length) {
@@ -494,9 +497,9 @@ export function viewFor(room: RoomState, id: string): RoomView {
   };
 }
 
-function tableFor(room: RoomState, id: string): Pick<RoomView, "table" | "waitingFor" | "turn" | "deadline"> {
+function tableFor(room: RoomState, id: string): Pick<RoomView, "table" | "waitingFor" | "turn" | "turnAt" | "deadline"> {
   const { play } = room;
-  if (!play) return { table: null, waitingFor: [], turn: 0, deadline: null };
+  if (!play) return { table: null, waitingFor: [], turn: 0, turnAt: null, deadline: null };
   const game = gameOf(play.game);
   const waitingFor = (game.waitingSeenBy ?? game.waiting)(play.state, id);
   const limit = waitingFor.includes(id) && !room.paused ? game.limit(play.state, id) : null;
@@ -505,6 +508,7 @@ function tableFor(room: RoomState, id: string): Pick<RoomView, "table" | "waitin
     table: { game: play.game, ...game.view(play.state, id) } as RoomView["table"],
     waitingFor,
     turn: game.turn(play.state),
+    turnAt: play.turnAt ?? null,
     deadline: limit && !limit.silent ? play.openedAt + limit.ms : null,
   };
 }

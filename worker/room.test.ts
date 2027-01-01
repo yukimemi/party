@@ -142,6 +142,30 @@ describe("room", () => {
     expect(viewFor(room, a).phase).toBe("result");
   });
 
+  it("keeps the page's stage time when a spectator returns or likes the drawing", () => {
+    const { room, ids: [a, b] } = roomOf("a", "b");
+    must(room, a, { t: "start" }, 1000);
+    for (const [step, text] of [[0, "犬"], [1, ""], [2, "猫"]] as const) {
+      const move = step === 1 ? { t: "move", move: { t: "art", step, art: [] } } as const : write(step, text);
+      const now = room.busyUntil;
+      must(room, a, move, now);
+      must(room, b, move, now);
+    }
+    const owner = viewFor(room, a).waitingFor[0];
+    const viewer = owner === a ? b : a;
+    const next = (open: number) => ({ t: "move", move: { t: "next", book: 0, open } }) as const;
+    const drawing = must(room, owner, next(1), room.busyUntil);
+    expect(viewFor(room, viewer).turnAt).toBe(drawing.events[0].at);
+    const restored = JSON.parse(JSON.stringify(room)) as RoomState;
+    drop(restored, viewer, drawing.applyAt + 1000);
+    seat(restored, viewer === a ? "a" : "b");
+    must(restored, viewer, { t: "move", move: { t: "heart", page: 1 } }, drawing.applyAt + 2000);
+    expect(viewFor(restored, viewer).turnAt).toBe(drawing.applyAt);
+    const answer = must(restored, owner, next(2), restored.busyUntil);
+    expect(viewFor(restored, viewer).turnAt).toBe(answer.applyAt);
+    expect(answer.applyAt).toBeGreaterThan(drawing.applyAt);
+  });
+
   it("leaves CPUs out of a game they cannot play", () => {
     const { room, ids: [a] } = roomOf("a");
     must(room, a, { t: "addBot" });

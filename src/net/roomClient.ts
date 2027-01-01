@@ -218,18 +218,26 @@ export class RoomClient {
     const scheme = location.protocol === "https:" ? "wss" : "ws";
     const ws = new WebSocket(`${scheme}://${location.host}/api/rooms/${this.code}/ws`);
     this.ws = ws;
+    let sampled = false;
     ws.onopen = () => {
       this.retries = 0;
-      const { token, name, avatar } = getPrefs();
       this.clock.reset();
-      // A quick burst settles the clock before the first event is due.
-      for (let i = 0; i < 8; i++) setTimeout(() => this.ping(ws), i * 90);
-      this.send({ t: "hello", token, name, avatar });
+      this.ping(ws);
+      // A quick burst refines the first clock sample.
+      for (let i = 1; i < 8; i++) setTimeout(() => this.ping(ws), i * 90);
       clearInterval(this.pingTimer);
       this.pingTimer = window.setInterval(() => this.ping(ws), 8000);
     };
     ws.onmessage = ({ data }) => {
-      if (this.ws === ws) this.receive(JSON.parse(String(data)) as ServerMessage);
+      if (this.ws !== ws) return;
+      const message = JSON.parse(String(data)) as ServerMessage;
+      this.receive(message);
+      if (message.t === "pong" && !sampled) {
+        // Seating can bring timed cues with it. Don't ask until we can place them on the server clock.
+        sampled = true;
+        const { token, name, avatar } = getPrefs();
+        this.send({ t: "hello", token, name, avatar });
+      }
     };
     ws.onclose = () => this.lost(ws);
   }
@@ -247,7 +255,7 @@ export class RoomClient {
   }
 
   private ping(ws: WebSocket) {
-    if (ws.readyState !== WebSocket.OPEN) return;
+    if (this.ws !== ws || ws.readyState !== WebSocket.OPEN) return;
     ws.send(JSON.stringify({ t: "ping", c: performance.now() } satisfies ClientMessage));
     clearTimeout(this.pongTimer);
     this.pongTimer = window.setTimeout(() => {
