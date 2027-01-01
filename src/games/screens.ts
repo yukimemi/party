@@ -7,6 +7,8 @@ import type { RoomClient, Snapshot } from "../net/roomClient.ts";
 import { DrawScreen } from "./draw/Screen.tsx";
 import { DRAW_SHOUTS, soundDraw, stageDraw } from "./draw/stage.ts";
 import type { GameEvent, GameId } from "./registry.ts";
+import { WolfRecap, WolfScreen } from "./wolf/Screen.tsx";
+import { soundWolf, stageWolf, WOLF_SHOUTS } from "./wolf/stage.ts";
 
 export interface ScreenProps<Id extends GameId> {
   client: RoomClient;
@@ -18,6 +20,8 @@ export interface ScreenProps<Id extends GameId> {
 /** The half of a game that only phones need. */
 export interface GameScreen<Id extends GameId> {
   Screen: ComponentType<ScreenProps<Id>>;
+  /** What to look back on above the standings. */
+  Recap?: ComponentType<Pick<ScreenProps<Id>, "view" | "table">>;
   /** Fires the visuals of one event and returns what to shout about it. */
   stage(event: GameEvent, view: RoomView): Banner | null;
   /** Places the sounds of one event; returns how long the music should make room, in seconds. */
@@ -37,4 +41,5 @@ export interface GameScreen<Id extends GameId> {
 
 export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
   draw: { Screen: DrawScreen, stage: stageDraw, sound: soundDraw, shouts: DRAW_SHOUTS },
+  wolf: { Screen: WolfScreen, Recap: WolfRecap, stage: stageWolf, sound: soundWolf, shouts: WOLF_SHOUTS },
 };

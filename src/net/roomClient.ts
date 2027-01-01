@@ -373,8 +373,10 @@ export class RoomClient {
   private perform(event: TimedEvent, next: RoomView) {
     const screen = SCREENS[next.game] as GameScreen<GameId>;
     const { view } = this.snapshot;
-    if (screen.reduce && view?.table?.game === next.game)
-      this.set({ view: { ...view, table: screen.reduce(view.table, event, view.you) } });
+    if (screen.reduce && view?.table?.game === next.game) {
+      const table = screen.reduce(view.table, event, view.you) as RoomView["table"];
+      this.set({ view: { ...view, table } });
+    }
     const banner = screen.stage(event, next);
     if (!banner) return;
     clearTimeout(this.bannerTimer);

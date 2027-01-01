@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Company } from "../../game/module.ts";
+import { sameWord } from "../../game/text.ts";
 import { INK } from "./art.ts";
-import { bookAt, draw, type DrawEvent, type DrawMove, sameWord } from "./rules.ts";
+import { bookAt, draw, type DrawEvent, type DrawMove } from "./rules.ts";
 
 const company: Company = { rng: Math.random, isCpu: () => false, isAway: () => false };
 const LINE = [[1, 0, 10, 10, 20, 20]];

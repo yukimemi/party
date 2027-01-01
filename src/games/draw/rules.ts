@@ -1,4 +1,5 @@
 import { type GameRules, rank, type Refusal, shuffled } from "../../game/module.ts";
+import { cleanText, sameWord } from "../../game/text.ts";
 import { isArt, type Stroke } from "./art.ts";
 import { WORDS } from "./words.ts";
 
@@ -100,15 +101,6 @@ const showOf = ({ books, book, open }: DrawState): Show => ({
   length: books[book].pages.length,
 });
 
-/** Close enough to call it the same word: width, case, kana and spacing aside. */
-export const sameWord = (a: string, b: string) => plain(a) === plain(b);
-const plain = (text: string) =>
-  text
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
-    .replace(/[\s、。!?・「」〜~]/g, "");
-
 const hasText = (page: Page): page is Extract<Page, { kind: "text" }> => page.kind === "text";
 
 /** Whether a book ended on the word it started with. */
@@ -202,7 +194,7 @@ export const draw: GameRules<DrawState, DrawView, DrawEvent> = {
         if (!owes(state, id) || step !== state.step) return "tooLate";
         if ((t === "art") !== (kindAt(state.step) === "art")) return "badMove";
         if (t === "art") return isArt(art) ? submit(state, id, { by: id, hearts: [], kind: "art", art }) : "badMove";
-        const clean = typeof text === "string" ? [...text.trim()].slice(0, TEXT_LENGTH).join("") : "";
+        const clean = cleanText(text, TEXT_LENGTH);
         return clean ? submit(state, id, { by: id, hearts: [], kind: "text", text: clean }) : "badMove";
       }
       case "reroll":
