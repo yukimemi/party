@@ -11,6 +11,10 @@ import { KAKUMEI_SHOUTS, placeKakumei, reduceKakumei, soundKakumei, stageKakumei
 import { reduceRasuichi } from "./rasuichi/reduce.ts";
 import { RasuichiScreen } from "./rasuichi/Screen.tsx";
 import { RASUICHI_SHOUTS, soundRasuichi, stageRasuichi } from "./rasuichi/stage.ts";
+import { IppatsuScreen } from "./ippatsu/Screen.tsx";
+import { IppatsuSettings } from "./ippatsu/Settings.tsx";
+import { IPPATSU_REFUSALS, IPPATSU_SHOUTS, reduceIppatsu, scoreIppatsu, soundIppatsu, stageIppatsu } from "./ippatsu/stage.ts";
+import { YakuGuide } from "./ippatsu/YakuGuide.tsx";
 import type { GameEvent, GameId } from "./registry.ts";
 import { WolfRecap, WolfScreen } from "./wolf/Screen.tsx";
 import { soundWolf, stageWolf, WOLF_SHOUTS } from "./wolf/stage.ts";
@@ -22,6 +26,11 @@ export interface ScreenProps<Id extends GameId> {
   table: TableOf<Id>;
 }
 
+export interface HelpProps {
+  view: RoomView;
+  onClose: () => void;
+}
+
 /** The half of a game that only phones need. */
 export interface GameScreen<Id extends GameId> {
   Screen: ComponentType<ScreenProps<Id>>;
@@ -30,7 +39,7 @@ export interface GameScreen<Id extends GameId> {
   /** Fires the visuals of one event and returns what to shout about it. */
   stage(event: GameEvent, view: RoomView): Banner | null;
   /** Places the sounds of one event; returns how long the music should make room, in seconds. */
-  sound(audio: Audio, event: GameEvent, at: number, position: Position): number;
+  sound(audio: Audio, event: GameEvent, at: number, position: Position, you: string): number;
   /**
    * The table once `event` has played, for what should move before the new
    * state arrives. Left out, the table waits for that.
@@ -44,6 +53,13 @@ export interface GameScreen<Id extends GameId> {
   refusals?: Partial<Record<string, string>>;
   /** What its banners say. The display font arrives in pieces, too late for a first shout. */
   shouts: string;
+  /**
+   * A page to look things up in, behind a button in the header. It opens in the
+   * lobby too, where `.room` has no `data-game`, so it needs that on its own root.
+   */
+  help?: { label: string; Page: ComponentType<HelpProps> };
+  /** Rows of its own for the settings dialog, about this phone only. */
+  Settings?: ComponentType;
 }
 
 export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
@@ -64,5 +80,16 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
     reduce: reduceRasuichi,
     refusals: { tooLate: "ひと足遅かった!" },
     shouts: RASUICHI_SHOUTS,
+  },
+  ippatsu: {
+    Screen: IppatsuScreen,
+    stage: stageIppatsu,
+    sound: soundIppatsu,
+    reduce: reduceIppatsu,
+    score: scoreIppatsu,
+    refusals: IPPATSU_REFUSALS,
+    shouts: IPPATSU_SHOUTS,
+    help: { label: "役", Page: YakuGuide },
+    Settings: IppatsuSettings,
   },
 };

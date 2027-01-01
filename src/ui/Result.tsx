@@ -31,7 +31,7 @@ export function Result({ client, view }: { client: RoomClient; view: RoomView })
             <span className="result-face">{p.avatar}</span>
             <span className="result-name">{p.name}</span>
             <span className="result-points">
-              <small>{p.earned > 0 && "+"}{score(p.earned)}</small>
+              <small>{p.earned > 0 && !score(p.earned).startsWith("+") && "+"}{score(p.earned)}</small>
               {score(p.points)}
             </span>
           </li>

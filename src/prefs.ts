@@ -10,6 +10,10 @@ export interface Prefs {
   seVolume: number;
   /** Manual nudge for speakers the browser cannot measure, in ms. */
   audioOffset: number;
+  /** Shows what a mahjong hand waits for, and digits on the tiles. */
+  assist: boolean;
+  /** Shows the yaku in the hand so far. */
+  showYaku: boolean;
   /** The room to offer on the home screen, or null after leaving it. */
   lastRoom: string | null;
 }
@@ -27,6 +31,8 @@ function load(): Prefs {
     bgmVolume: 0.6,
     seVolume: 0.9,
     audioOffset: 0,
+    assist: true,
+    showYaku: true,
     lastRoom: null,
   };
   try {

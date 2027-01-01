@@ -347,7 +347,7 @@ export class RoomClient {
     for (const event of events) {
       if (audio && event.at > Math.max(soundedThrough, now - TOO_LATE_MS)) {
         const at = contextTimeAt(audio, this.clock.toLocal(event.at));
-        const hush = SCREENS[view.game].sound(audio, event, Math.max(at, audio.ctx.currentTime), view.orchestra);
+        const hush = SCREENS[view.game].sound(audio, event, Math.max(at, audio.ctx.currentTime), view.orchestra, view.you);
         if (hush) this.bgm.duck(at, hush);
         this.lastSound = { context: audio.ctx, at: event.at };
       }

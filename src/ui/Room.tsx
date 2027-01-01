@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useState, useSyncExternalStore } from "react";
+import { type ComponentType, type CSSProperties, useEffect, useState, useSyncExternalStore } from "react";
 import { canSound, onAudioState } from "../audio/engine.ts";
 import type { Banner } from "../fx/director.ts";
 import { particles } from "../fx/particles.ts";
@@ -38,19 +38,20 @@ export function Room({ client }: { client: RoomClient }) {
 
   useWakeLock();
 
-  const shouts = view && SCREENS[view.game].shouts;
+  const screen = view && (SCREENS[view.game] as GameScreen<GameId>);
+  const shouts = screen?.shouts;
   useEffect(() => {
     // Offline, the fallback font has to do.
     if (shouts) document.fonts.load('1em "Dela Gothic One"', shouts).catch(() => {});
   }, [shouts]);
 
-  const refusal = notice && ((view && SCREENS[view.game].refusals?.[notice.reason]) ?? NOTICES[notice.reason]);
+  const refusal = notice && (screen?.refusals?.[notice.reason] ?? NOTICES[notice.reason]);
   const playing = view?.phase === "play";
   return (
     <div
       className="room"
       data-game={playing ? view.game : undefined}
-      data-pinch={playing && view.bgm.track === "pinch"}
+      data-pinch={playing && view.bgm.track.endsWith("pinch")}
     >
       <div className="rays" />
       <div id="stage" className="stage">
@@ -58,6 +59,7 @@ export function Room({ client }: { client: RoomClient }) {
           <span className="bar-code">#{client.code}</span>
           {!online && <span className="bar-status">再接続中…</span>}
           <span className="bar-gap" />
+          {view && screen?.help && <Help key={view.game} view={view} {...screen.help} />}
           {playing && !view.paused && (
             <button type="button" className="icon" aria-label="中断" onClick={() => client.send({ t: "pause" })}>
               ⏸
@@ -89,7 +91,7 @@ export function Room({ client }: { client: RoomClient }) {
         </p>
       )}
       {panel && (
-        <Settings client={client} tuning={tuning?.live ?? false} onClose={() => setPanel(false)} />
+        <Settings client={client} tuning={tuning?.live ?? false} Extra={screen?.Settings} onClose={() => setPanel(false)} />
       )}
       {tuning && (
         <p key={tuning.key} className="toast toast-wide" data-live={tuning.live} role="status">
@@ -106,6 +108,19 @@ function Game({ client, snapshot, view }: { client: RoomClient; snapshot: Snapsh
   // Each table carries the name of the only screen that can show it.
   const { Screen } = SCREENS[table.game] as GameScreen<GameId>;
   return <Screen client={client} snapshot={snapshot} view={view} table={table} />;
+}
+
+/** Keyed by game, so that it closes when the host picks another. */
+function Help({ view, label, Page }: { view: RoomView } & NonNullable<GameScreen<GameId>["help"]>) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="icon icon-text" onClick={() => setOpen(true)}>
+        {label}
+      </button>
+      {open && <Page view={view} onClose={() => setOpen(false)} />}
+    </>
+  );
 }
 
 function BannerView({ banner }: { banner: Banner }) {
@@ -132,10 +147,12 @@ function ParticleCanvas() {
 function Settings({
   client,
   tuning,
+  Extra,
   onClose,
 }: {
   client: RoomClient;
   tuning: boolean;
+  Extra?: ComponentType;
   onClose: () => void;
 }) {
   const { bgmVolume, seVolume, audioOffset } = usePrefs();
@@ -147,6 +164,7 @@ function Settings({
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
     >
       <div>
+        {Extra && <Extra />}
         <h2>このスマホの音</h2>
         <Slider label="BGM" value={bgmVolume} min={0} max={1} step={0.05} show={`${Math.round(bgmVolume * 100)}%`} onChange={(v) => setPrefs({ bgmVolume: v })} />
         <Slider label="効果音" value={seVolume} min={0} max={1} step={0.05} show={`${Math.round(seVolume * 100)}%`} onChange={(v) => setPrefs({ seVolume: v })} />
