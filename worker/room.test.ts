@@ -1,0 +1,200 @@
+import { describe, expect, it } from "vitest";
+import type { ClientMessage } from "../src/game/protocol.ts";
+import {
+  createRoom,
+  drop,
+  finishTuning,
+  handle,
+  join,
+  nextAction,
+  planTuning,
+  type RoomState,
+  tick,
+  viewFor,
+} from "./room.ts";
+
+const rng = Math.random;
+
+function seat(room: RoomState, name: string): string {
+  const player = join(room, `token-of-${name}-000000`, name, "🦁");
+  if (typeof player === "string") throw new Error(player);
+  return player.id;
+}
+
+function must(room: RoomState, id: string, message: ClientMessage, now = 0) {
+  const update = handle(room, id, message, now, rng);
+  if (typeof update === "string") throw new Error(update);
+  return update;
+}
+
+const write = (step: number, text: string) => ({ t: "move", move: { t: "text", step, text } }) as const;
+
+function roomOf(...names: string[]) {
+  const room = createRoom("1234", 0);
+  return { room, ids: names.map((name) => seat(room, name)) };
+}
+
+describe("room", () => {
+  it("never shows a token, or what others are working on", () => {
+    const { room, ids: [a, b] } = roomOf("a", "b");
+    must(room, a, { t: "start" });
+    must(room, a, write(0, "ひみつのお題"), room.busyUntil);
+    expect(JSON.stringify(viewFor(room, a))).not.toContain("token-of");
+    expect(JSON.stringify(viewFor(room, b))).not.toContain("ひみつのお題");
+  });
+
+  it("lets only the host change the game and its settings, and keeps bad values out", () => {
+    const { room, ids: [a, b] } = roomOf("a", "b");
+    expect(handle(room, b, { t: "settings", options: { draw: 90 } }, 0, rng)).toBe("notHost");
+    must(room, a, { t: "settings", options: { draw: 90, pages: 4, junk: 1 } });
+    expect(viewFor(room, a).options).toEqual({ draw: 90, pages: 0 });
+    must(room, a, { t: "settings", game: "nope" as never });
+    expect(viewFor(room, a).game).toBe("draw");
+  });
+
+  it("passes the host's buttons on while the host is away", () => {
+    const { room, ids: [a, b] } = roomOf("a", "b");
+    drop(room, a, 0);
+    expect(viewFor(room, b).host).toBe(b);
+    seat(room, "a");
+    expect(viewFor(room, b).host).toBe(a);
+  });
+
+  it("does not start the clock over when one of several players is done", () => {
+    const { room, ids: [a, b, c] } = roomOf("a", "b", "c");
+    must(room, a, { t: "start" });
+    const deadline = viewFor(room, b).deadline!;
+    expect(deadline).toBe(room.busyUntil + 45_000);
+    must(room, a, write(0, "犬"), room.busyUntil + 20_000);
+    expect(viewFor(room, b).deadline).toBe(deadline);
+    expect(viewFor(room, a).deadline).toBeNull();
+    expect(viewFor(room, c).waitingFor).toEqual(expect.arrayContaining([b, c]));
+    // The phone gets a moment to hand in what it has.
+    expect(nextAction(room)!.at).toBeGreaterThan(deadline);
+    expect(tick(room, deadline, rng)).toBeNull();
+  });
+
+  it("covers for someone who drops, and hands the seat back on return", () => {
+    const { room, ids: [a, b] } = roomOf("a", "b");
+    must(room, a, { t: "settings", options: { draw: 0 } });
+    must(room, a, { t: "start" });
+    must(room, a, write(0, "犬"), room.busyUntil);
+    expect(nextAction(room)).toBeNull();
+    drop(room, b, room.busyUntil + 5000);
+    const due = nextAction(room)!;
+    expect(due).toEqual({ id: b, at: room.busyUntil + 65_000, why: "dropped" });
+    expect(tick(room, due.at - 1, rng)).toBeNull();
+    expect(tick(room, due.at, rng)).not.toBeNull();
+    expect(viewFor(room, a).players.find((p) => p.id === b)?.auto).toBe(true);
+    seat(room, "b");
+    expect(viewFor(room, a).players.find((p) => p.id === b)?.auto).toBe(false);
+  });
+
+  it("stands still while every phone is gone", () => {
+    const { room, ids: [a, b] } = roomOf("a", "b");
+    must(room, a, { t: "start" });
+    drop(room, a, 0);
+    drop(room, b, 0);
+    expect(nextAction(room)).toBeNull();
+  });
+
+  it("finishes the round for a leaver, then clears the seat; latecomers wait", () => {
+    const { room, ids: [a, b] } = roomOf("a", "b");
+    const late = () => viewFor(room, a).players.find((p) => p.name === "late");
+    must(room, a, { t: "start" });
+    must(room, b, { t: "leave" });
+    const c = seat(room, "late");
+    expect(late()?.waiting).toBe(true);
+    expect(viewFor(room, c).table).toMatchObject({ task: null });
+    expect(handle(room, c, write(0, "犬"), 0, rng)).toBe("notYourTurn");
+    room.players.find((p) => p.id === a)!.auto = true;
+    for (let action = nextAction(room); action; action = nextAction(room)) tick(room, action.at, rng);
+    expect(viewFor(room, a).phase).toBe("result");
+    expect(room.players.map((p) => p.name)).toEqual(["a", "late"]);
+    must(room, a, { t: "start" }, room.busyUntil);
+    expect(late()?.waiting).toBe(false);
+  });
+
+  it("puts events on the clock in order, never on top of each other", () => {
+    const { room, ids: [a] } = roomOf("a", "b", "c");
+    let last = must(room, a, { t: "start" }, 1000).events.at(-1)!.at;
+    expect(last).toBeGreaterThan(1000);
+    for (const player of room.players) player.auto = true;
+    for (let action = nextAction(room); action; action = nextAction(room))
+      for (const event of tick(room, action.at, rng)!.events) {
+        expect(event.at).toBeGreaterThan(last);
+        last = event.at;
+      }
+    expect(viewFor(room, a).phase).toBe("result");
+  });
+
+  it("leaves CPUs out of a game they cannot play", () => {
+    const { room, ids: [a] } = roomOf("a");
+    must(room, a, { t: "addBot" });
+    expect(handle(room, a, { t: "start" }, 0, rng)).toBe("tooFew");
+    const b = seat(room, "b");
+    must(room, a, { t: "start" });
+    expect([...room.play!.ids].sort()).toEqual([a, b].sort());
+  });
+
+  it("gives a person the chair of an idle CPU when the room is full", () => {
+    const { room, ids: [a] } = roomOf("a");
+    for (let i = 0; i < 9; i++) must(room, a, { t: "addBot" });
+    expect(handle(room, a, { t: "addBot" }, 0, rng)).toBe("roomFull");
+    for (let i = 0; i < 9; i++) seat(room, `guest${i}`);
+    expect(room.players.every((p) => p.token !== null)).toBe(true);
+    expect(join(room, "token-of-one-too-many", "x", "🦁")).toBe("roomFull");
+  });
+
+  it("holds the clock while paused and picks up where it stopped", () => {
+    const { room, ids: [a, b] } = roomOf("a", "b");
+    must(room, a, { t: "start" });
+    const due = nextAction(room)!.at;
+    must(room, b, { t: "pause" }, 5000);
+    expect(nextAction(room)).toBeNull();
+    expect(viewFor(room, a)).toMatchObject({ paused: { by: b }, deadline: null });
+    expect(handle(room, a, write(0, "犬"), 6000, rng)).toBe("paused");
+    // Everybody closes the app overnight and comes back.
+    drop(room, a, 7000);
+    drop(room, b, 7000);
+    seat(room, "a");
+    seat(room, "b");
+    must(room, a, { t: "resume" }, 90_005_000);
+    expect(viewFor(room, a).paused).toBeNull();
+    expect(nextAction(room)!.at).toBe(due + 90_000_000);
+  });
+
+  it("lets only the host abandon a round, which then never counted", () => {
+    const { room, ids: [a, b] } = roomOf("a", "b");
+    must(room, a, { t: "start" });
+    must(room, b, { t: "pause" });
+    expect(handle(room, b, { t: "lobby" }, 0, rng)).toBe("notHost");
+    must(room, a, { t: "lobby" });
+    expect(viewFor(room, a)).toMatchObject({ phase: "lobby", paused: null, round: 0 });
+    must(room, a, { t: "start" });
+    expect(viewFor(room, a)).toMatchObject({ phase: "play", round: 1 });
+  });
+
+  it("tunes phones one at a time, and never over a live round", () => {
+    const { room, ids: [a] } = roomOf("a");
+    expect(planTuning(room, a, 0)).toBe("tooFew");
+    const b = seat(room, "b");
+    must(room, a, { t: "addBot" });
+    const plan = planTuning(room, a, 0);
+    if (typeof plan === "string") throw new Error(plan);
+    expect(plan.slots.map((s) => s.id)).toEqual([a, b, a, b, a, b]);
+    // One run at a time, and only its listener has a say in the outcome.
+    expect(planTuning(room, b, 1)).toBe("tuning");
+    expect(handle(room, a, { t: "start" }, 1, rng)).toBe("tuning");
+    expect(finishTuning(room, b, { shifts: { [a]: 99 } }, plan.endsAt)).toBe("badMessage");
+    const report = { shifts: { [a]: 5, [b]: "x", p9: 1 }, faults: { [a]: "x", [b]: "unheard" } };
+    expect(finishTuning(room, a, report, plan.endsAt)).toEqual(
+      new Map([[a, { shift: 5, fault: null }], [b, { shift: null, fault: "unheard" }]]),
+    );
+    expect(finishTuning(room, a, {}, plan.endsAt)).toBe("badMessage");
+    must(room, a, { t: "start" });
+    expect(planTuning(room, a, 0)).toBe("playing");
+    must(room, a, { t: "pause" });
+    expect(planTuning(room, a, 0)).not.toBe("playing");
+  });
+});
