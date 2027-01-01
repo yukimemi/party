@@ -8,6 +8,9 @@ import { DrawScreen } from "./draw/Screen.tsx";
 import { DRAW_SHOUTS, soundDraw, stageDraw } from "./draw/stage.ts";
 import { KakumeiScreen } from "./kakumei/Screen.tsx";
 import { KAKUMEI_SHOUTS, placeKakumei, reduceKakumei, soundKakumei, stageKakumei } from "./kakumei/stage.ts";
+import { reduceRasuichi } from "./rasuichi/reduce.ts";
+import { RasuichiScreen } from "./rasuichi/Screen.tsx";
+import { RASUICHI_SHOUTS, soundRasuichi, stageRasuichi } from "./rasuichi/stage.ts";
 import type { GameEvent, GameId } from "./registry.ts";
 import { WolfRecap, WolfScreen } from "./wolf/Screen.tsx";
 import { soundWolf, stageWolf, WOLF_SHOUTS } from "./wolf/stage.ts";
@@ -53,5 +56,13 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
     reduce: reduceKakumei,
     placeName: placeKakumei,
     shouts: KAKUMEI_SHOUTS,
+  },
+  rasuichi: {
+    Screen: RasuichiScreen,
+    stage: stageRasuichi,
+    sound: soundRasuichi,
+    reduce: reduceRasuichi,
+    refusals: { tooLate: "ひと足遅かった!" },
+    shouts: RASUICHI_SHOUTS,
   },
 };

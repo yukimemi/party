@@ -11,7 +11,6 @@ const FAREWELL: Partial<Record<Denial, string>> = {
 
 /** Games that still live at an address of their own. */
 const ELSEWHERE = [
-  ["https://rasuichi.yukimemi.party", "ラスイチ", "色と数字のカードゲーム"],
   ["https://ippatsu.yukimemi.party", "一発", "麻雀"],
 ] as const;
 
