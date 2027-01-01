@@ -7,8 +7,6 @@ export const LETTER_MS = 150;
 export const CALL_MS = 7000;
 export const ANSWER_MS = 6000;
 export const RIGHT_POINTS = 10;
-/** A press that was first may arrive second: how long to wait for it. */
-const SETTLE_MS = 250;
 /** The oldest press worth believing, which caps what a doctored phone can gain. */
 const LATENCY_MS = 600;
 /** Long enough to read the answer and the line below it aloud. */
@@ -184,11 +182,13 @@ function buzz(state: QuizState, id: string, at: unknown, { now, openedAt }: Comp
   // Before the letters start, or meant for a stretch that is over.
   if (at < openedAt || now < openedAt) return "tooLate";
   const pressed = Math.min(now, Math.max(at, now - LATENCY_MS, openedAt));
-  if (pressed - openedAt > runMs(state)) return "tooLate";
+  const elapsed = pressed - openedAt;
+  if (elapsed > runMs(state)) return "tooLate";
   buzzes.push({ id, at: pressed });
-  state.settleMs ??= now - openedAt + SETTLE_MS;
+  // At this deadline, any press that can still arrive is too late to beat the earliest one.
+  state.settleMs = Math.min(state.settleMs ?? Infinity, elapsed + LATENCY_MS);
   // Tells the phones to hold the letters, but not who pressed: that is not settled yet.
-  state.stop = Math.min(state.stop ?? Infinity, from + pressed - openedAt);
+  state.stop = Math.min(state.stop ?? Infinity, from + elapsed);
   return ids.every((other) => isOut(state, other) || buzzes.some((b) => b.id === other)) ? settle(state) : [];
 }
 
