@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ClientMessage } from "../src/game/protocol.ts";
-import { gameOf } from "../src/games/registry.ts";
-import { describe, expect, it } from "vitest";
 import type { ClientMessage, TableOf } from "../src/game/protocol.ts";
+import { gameOf } from "../src/games/registry.ts";
 import {
   createRoom,
   drop,

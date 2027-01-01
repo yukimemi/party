@@ -378,8 +378,6 @@ export function handle(
       if (limit && now >= dueAt(play, limit) && game.waiting(play.state).includes(id)) return "tooLate";
       const before = game.turn(play.state);
       const events = game.move(play.state, id, message.move, companyOf(room, rng, now, play.openedAt));
-      return typeof events === "string" ? events : advance(room, play, events, now, rng, before);
-      const events = game.move(play.state, id, message.move, companyOf(room, rng));
       if (typeof events === "string") return events;
       const fleeting = !events.length && before === game.turn(play.state) && game.isFleeting?.(message.move);
       const update = advance(room, play, events, now, rng, before);

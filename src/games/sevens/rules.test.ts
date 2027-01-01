@@ -8,7 +8,7 @@ import { reduceSevens } from "./reduce.ts";
 import { cardAt, type Rows, spotsIn, SUITS } from "./rows.ts";
 import { sevens, type SevensEvent, type SevensMove } from "./rules.ts";
 
-const company: Company = { rng: Math.random, isCpu: () => false, isAway: () => false };
+const company: Company = { rng: Math.random, isCpu: () => false, isAway: () => false, now: 0, openedAt: 0 };
 const [SPADE, HEART, DIAMOND, CLUB] = SUITS;
 
 /** Rows where only the given cards are missing; everything else is down. */
