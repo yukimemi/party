@@ -537,7 +537,15 @@ function settle(game: Game): GameEvent[] {
     seat.missed = true;
     if (seat.riichi !== "none") seat.missedForGood = true;
   }
-  if (kan) return [...completeKan(game, by)];
+  if (kan) {
+    const kind = kindOf(tile);
+    const pon = game.seats[by].melds.find((meld) => meld.type === "pon" && kindOf(meld.tiles[0]) === kind);
+    if (pon) {
+      pon.type = "addedKan";
+      pon.tiles.push(tile);
+    }
+    return completeKan(game, by);
+  }
   acceptRiichi(game, by);
   if (caller && caller.answer && caller.answer !== "pass") return call(game, caller.seat, caller.answer.type, caller.answer.tiles);
 
@@ -611,10 +619,8 @@ function declareKan(game: Game, seat: number, kind: Kind): Result {
   player.hand = held.filter((t) => kindOf(t) !== kind).sort(byKind);
   game.drawn = null;
   const event: GameEvent = { type: "kan", by: player.id };
-  const pon = player.melds.find((m) => m.type === "pon" && kindOf(m.tiles[0]) === kind);
-  if (pon) {
-    Object.assign(pon, { type: "addedKan", tiles: [...pon.tiles, ...tiles] } satisfies Partial<Meld>);
-  } else {
+  const pon = player.melds.some((meld) => meld.type === "pon" && kindOf(meld.tiles[0]) === kind);
+  if (!pon) {
     player.melds.push({ type: "closedKan", tiles, from: seat });
     if (!isOrphan(kind)) return [event, ...completeKan(game, seat)];
   }

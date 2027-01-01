@@ -8,6 +8,7 @@ import {
   join,
   nextAction,
   planTuning,
+  restoreRoom,
   type RoomState,
   tick,
   viewFor,
@@ -164,6 +165,30 @@ describe("room", () => {
     const answer = must(restored, owner, next(2), restored.busyUntil);
     expect(viewFor(restored, viewer).turnAt).toBe(answer.applyAt);
     expect(answer.applyAt).toBeGreaterThan(drawing.applyAt);
+  });
+
+  it("continues the draw round count after restoring a room from before per-game counts", () => {
+    const { room, ids: [a] } = roomOf("a", "b");
+    room.round = 2;
+    must(room, a, { t: "start" });
+    const stored: Parameters<typeof restoreRoom>[0] = { ...room };
+    delete stored.rounds;
+
+    const restored = restoreRoom(stored);
+    expect(viewFor(restored, a)).toMatchObject({ game: "draw", phase: "play", round: 3 });
+    for (const player of restored.players) player.auto = true;
+    for (let action = nextAction(restored); action; action = nextAction(restored)) tick(restored, action.at, rng);
+    expect(viewFor(restored, a)).toMatchObject({ phase: "result", round: 3 });
+    must(restored, a, { t: "start" }, restored.busyUntil);
+    expect(viewFor(restored, a)).toMatchObject({ phase: "play", round: 4 });
+  });
+
+  it("keeps existing per-game counts rather than using the total when restoring", () => {
+    const { room, ids: [a] } = roomOf("a", "b");
+    const restored = restoreRoom({ ...room, round: 3, rounds: { draw: 1, rasuichi: 2 } });
+    expect(viewFor(restored, a)).toMatchObject({ game: "draw", round: 1 });
+    must(restored, a, { t: "settings", game: "rasuichi" });
+    expect(viewFor(restored, a)).toMatchObject({ game: "rasuichi", round: 2 });
   });
 
   it("keeps the room, and a count of its own for each game, when the game changes", () => {

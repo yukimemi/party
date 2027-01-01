@@ -373,17 +373,49 @@ describe("table", () => {
     expect(waitingSeats(game)).toEqual([0]);
   });
 
-  it("still lets an ordinary hand rob an added kan", () => {
+  function addedKanTable() {
     const game = table(closedKanHands, "1m");
     const kind = parseKinds("1m")[0];
     const player = game.seats[0];
-    player.melds.push({ type: "pon", tiles: player.hand.filter((t) => kindOf(t) === kind), from: 3 });
+    const ponTiles = player.hand.filter((t) => kindOf(t) === kind);
+    player.melds.push({ type: "pon", tiles: ponTiles.slice(), from: 3 });
     player.hand = player.hand.filter((t) => kindOf(t) !== kind);
-    must(play(game, 0, { t: "kan", kind }));
+    return { game, player, kind, ponTiles, tile: game.drawn! };
+  }
+
+  it("keeps the original pon when an ordinary hand robs the added tile", () => {
+    const { game, player, kind, ponTiles, tile } = addedKanTable();
+    const pon = { type: "pon", tiles: ponTiles, from: 3 };
+    expect(types(must(play(game, 0, { t: "kan", kind })))).toEqual(["kan"]);
     expect(waitingSeats(game)).toEqual([1, 2]);
+    expect(player.melds).toEqual([pon]);
+
     must(answer(game, 1, "pass", []));
-    must(answer(game, 2, "ron", []));
+    expect(types(must(answer(game, 2, "ron", [])))).toEqual(["win", "value"]);
+    expect(game.outcome?.wins[0].tile).toBe(tile);
     expect(game.outcome?.wins[0].value.yaku).toContainEqual({ name: "槍槓", han: 1 });
+    expect(player.melds).toEqual([pon]);
+    expect(player.hand).not.toContain(tile);
+    expect(game.outcome?.indicators).toHaveLength(1);
+  });
+
+  it.each([true, false])("completes an unrobbed added kan (asks for ron: %s)", (asks) => {
+    const { game, player, kind, ponTiles, tile } = addedKanTable();
+    const replacement = game.wall[0];
+    if (!asks) {
+      game.seats[1].missed = true;
+      game.seats[2].missed = true;
+    }
+    const events = must(play(game, 0, { t: "kan", kind }));
+    if (asks) {
+      expect(types(events)).toEqual(["kan"]);
+      expect(must(answer(game, 1, "pass", []))).toEqual([]);
+      expect(types(must(answer(game, 2, "pass", [])))).toEqual(["dora", "draw"]);
+    } else {
+      expect(types(events)).toEqual(["kan", "dora", "draw"]);
+    }
+    expect(player.melds).toEqual([{ type: "addedKan", tiles: [...ponTiles, tile], from: 3 }]);
+    expect(game).toMatchObject({ phase: "turn", turn: 0, shown: 2, drawn: replacement, replaced: true });
   });
 
   it("ends the hand when nobody is left to draw, and pays whoever was ready", () => {

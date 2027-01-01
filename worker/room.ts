@@ -108,6 +108,13 @@ export const createRoom = (code: string, now: number): RoomState => ({
   tuning: null,
 });
 
+export function restoreRoom(stored: Partial<RoomState> & Pick<RoomState, "code">): RoomState {
+  const room = { ...createRoom(stored.code, 0), ...stored };
+  // Before per-game counts, drawing was the only game.
+  if (stored.rounds === undefined) room.rounds = room.round > 0 ? { draw: room.round } : {};
+  return room;
+}
+
 const resultOf = ({ play }: RoomState) => play && gameOf(play.game).result(play.state);
 const isRunning = (room: RoomState) => room.play !== null && !resultOf(room);
 const isPlaying = ({ play }: RoomState, id: string) => play?.ids.includes(id) ?? false;
