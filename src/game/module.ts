@@ -82,7 +82,7 @@ export interface GameRules<State, View extends object, Event extends { type: str
    * resting on a card. Phones see it at once, but it is not worth a write to
    * storage, so nothing may depend on it having lasted.
    */
-  isFleeting?(move: unknown): boolean;
+  isFleeting?(state: State, move: unknown): boolean;
   /** A move for somebody the CPU plays for, or who ran `late`. */
   act(state: State, id: string, company: Company, late: boolean): Event[];
 

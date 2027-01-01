@@ -168,14 +168,14 @@ function roomOf(persons: number, bots: number, options: Options = {}) {
 const tableOf = (room: RoomState, id: string) => structuredClone(viewFor(room, id).table) as TableOf<"baba">;
 
 describe("in the room", () => {
-  it("shows a sliding finger on every phone, without new time for the picker or a write to storage", () => {
+  it("shows a sliding finger on every phone without new time for the picker, and keeps it for when time runs out", () => {
     const { room, ids } = roomOf(3, 0, { seconds: 15 });
     for (const id of ids) must(room, id, { t: "move", move: { t: "throw" } }, room.busyUntil);
     const { picker, victim } = tableOf(room, ids[0]);
     const now = room.busyUntil + 9000;
     const due = nextAction(room)!.at;
     const { turn } = viewFor(room, ids[0]);
-    expect(must(room, picker!, { t: "move", move: { t: "touch", nth: 1 } }, now)).toMatchObject({ events: [], fleeting: true });
+    expect(must(room, picker!, { t: "move", move: { t: "touch", nth: 1 } }, now)).toEqual({ events: [], applyAt: now });
     expect(tableOf(room, victim!).touch).toBe(1);
     expect(nextAction(room)!.at).toBe(due);
     expect(viewFor(room, ids[0]).turn).toBe(turn);

@@ -7,8 +7,11 @@ export const LETTER_MS = 150;
 export const CALL_MS = 7000;
 export const ANSWER_MS = 6000;
 export const RIGHT_POINTS = 10;
-/** The oldest press worth believing, which caps what a doctored phone can gain. */
-const LATENCY_MS = 600;
+/**
+ * The oldest press worth believing, which caps what a doctored phone can gain.
+ * Every press waits this long for an earlier one, so it is felt as well.
+ */
+const LATENCY_MS = 400;
 /** Long enough to read the answer and the line below it aloud. */
 const SHOW_MS = 6000;
 

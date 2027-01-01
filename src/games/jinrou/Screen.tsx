@@ -126,9 +126,18 @@ function Reading({ view, table, self, busy, send }: LivingProps) {
 function Night({ view, table, seated, self, busy, send }: LivingProps) {
   const peek = usePeek();
   const done = table.done.includes(view.you);
+  const [tapped, setTapped] = useState<string | null>(null);
+  const isBarred = (who: string) => who === self.barred || self.mates.includes(who);
+  // With the card shut, whoever is tapped lights up, or the neighbours could
+  // tell a wolf by the taps that do nothing. The open card shows what counts.
+  const chosen = peek.open ? table.pick : (tapped ?? table.pick);
   const pick = (who: string) => {
-    // Silent, as a word about it would tell the neighbours.
-    if (who !== self.barred && !self.mates.includes(who)) send({ t: "aim", who });
+    setTapped(who);
+    if (!isBarred(who)) send({ t: "aim", who });
+  };
+  const settle = () => {
+    if (chosen && isBarred(chosen)) setTapped(null);
+    else send({ t: "settle" });
   };
   return (
     <Page
@@ -137,7 +146,7 @@ function Night({ view, table, seated, self, busy, send }: LivingProps) {
           <Picker
             label="今夜選ぶ人"
             players={seated.filter((p) => p.id !== view.you && table.alive.includes(p.id))}
-            chosen={table.pick}
+            chosen={chosen}
             disabled={busy}
             self={peek.open ? self : undefined}
             onPick={pick}
@@ -146,8 +155,8 @@ function Night({ view, table, seated, self, busy, send }: LivingProps) {
         </>
       }
       foot={
-        <button type="button" className="btn btn-go btn-wide" disabled={busy || done || !table.pick} onClick={() => send({ t: "settle" })}>
-          {done ? "夜明けを待っています…" : table.pick ? "この人に決定" : "1人選んで"}
+        <button type="button" className="btn btn-go btn-wide" disabled={busy || done || !chosen} onClick={settle}>
+          {done ? "夜明けを待っています…" : chosen ? "この人に決定" : "1人選んで"}
         </button>
       }
     >

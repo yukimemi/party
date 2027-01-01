@@ -379,7 +379,7 @@ export function handle(
       const before = game.turn(play.state);
       const events = game.move(play.state, id, message.move, companyOf(room, rng, now, play.openedAt));
       if (typeof events === "string") return events;
-      const fleeting = !events.length && before === game.turn(play.state) && game.isFleeting?.(message.move);
+      const fleeting = !events.length && before === game.turn(play.state) && game.isFleeting?.(play.state, message.move);
       const update = advance(room, play, events, now, rng, before);
       return fleeting ? { ...update, fleeting } : update;
     }

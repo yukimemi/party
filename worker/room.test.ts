@@ -270,20 +270,19 @@ describe("room", () => {
     expect(viewFor(room, a)).toMatchObject({ phase: "play", round: 1 });
   });
 
-  it("passes on a move that only shows, without storing it or moving the clock", () => {
+  it("passes on a move that only shows, without storing it", () => {
     const { room, ids } = roomOf("a", "b");
-    must(room, ids[0], { t: "settings", game: "baba", options: { seconds: 15 } });
+    must(room, ids[0], { t: "settings", game: "baba", options: { seconds: 0 } });
     must(room, ids[0], { t: "start" });
     for (const id of ids) must(room, id, { t: "move", move: { t: "throw" } }, room.busyUntil);
     const [picker] = viewFor(room, ids[0]).waitingFor;
-    const due = nextAction(room)!.at;
+    const now = room.busyUntil + 1000;
     const touch = { t: "move", move: { t: "touch", nth: 0 } } as const;
-    expect(must(room, picker, touch, due - 1000)).toEqual({ events: [], applyAt: due - 1000, fleeting: true });
+    expect(must(room, picker, touch, now)).toEqual({ events: [], applyAt: now, fleeting: true });
     expect(viewFor(room, ids[0]).table).toMatchObject({ touch: 0 });
-    expect(nextAction(room)!.at).toBe(due);
     // A real choice is kept, as ever.
     const { mix } = viewFor(room, picker).table as TableOf<"baba">;
-    expect(must(room, picker, { t: "move", move: { t: "pick", nth: 0, mix } }, due - 1).fleeting).toBeUndefined();
+    expect(must(room, picker, { t: "move", move: { t: "pick", nth: 0, mix } }, now + 1).fleeting).toBeUndefined();
   });
 
   it("tunes phones one at a time, and never over a live round", () => {

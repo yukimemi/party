@@ -321,6 +321,21 @@ describe("in the room", () => {
     expect(tick(room, first + NIGHT_BEAT_MS, rng)!.events.map((e) => e.type)).toContain("dawn");
   });
 
+  it("breaks dawn on the beat even when somebody never chose", () => {
+    const game = roomOf(8);
+    toNight(game);
+    const { room, state } = game;
+    const first = nextAction(room)!.at;
+    let at = first;
+    while (state.phase === "night") {
+      at = nextAction(room)!.at;
+      tick(room, at, rng);
+    }
+    expect((at - first) % NIGHT_BEAT_MS).toBe(0);
+    expect(at - first).toBeLessThanOrEqual(60_000 - NIGHT_MIN_MS);
+    expect(state.days.length).toBe(2);
+  });
+
   it("does not wait for the dead, and gives a returning player back their own card", () => {
     const game = roomOf(8);
     const { room, ids, state, send, seat } = game;

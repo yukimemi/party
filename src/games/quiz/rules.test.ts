@@ -54,15 +54,14 @@ describe("quiz", () => {
     expect(buzz(c, at + 850, at + 1460)).toBe("tooLate");
   });
 
-  it("waits past the old settlement window for an earlier press within the latency allowance", () => {
+  it("waits for an earlier press for as long as it would believe one", () => {
     const { room, ids: [a, b], buzz, pass, opens, table } = begin(3);
     pass();
     const at = opens();
     expect(types(buzz(b, at + 1000, at + 1020))).toEqual([]);
-    expect(tick(room, at + 1270, rng)).toBeNull();
-    expect(types(buzz(a, at + 900, at + 1300))).toEqual([]);
-    expect(nextAction(room)!.at).toBe(at + 1500);
-    expect(tick(room, at + 1499, rng)).toBeNull();
+    expect(types(buzz(a, at + 900, at + 1290))).toEqual([]);
+    expect(nextAction(room)!.at).toBe(at + 1300);
+    expect(tick(room, at + 1299, rng)).toBeNull();
     expect(pass()).toEqual(["buzz"]);
     expect(table()).toMatchObject({ phase: "answer", buzzer: a, stop: 900 });
   });
@@ -81,7 +80,7 @@ describe("quiz", () => {
     buzz(a, at + 99_999, at + 3000);
     expect(table().stop).toBe(3000);
     buzz(b, at, at + 3100);
-    expect(table().stop).toBe(2500);
+    expect(table().stop).toBe(2700);
     buzz(c, at + 2900, at + 3120);
     pass();
     expect(table().buzzer).toBe(b);

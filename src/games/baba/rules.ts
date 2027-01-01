@@ -293,8 +293,8 @@ export const baba: GameRules<BabaState, BabaView, BabaEvent> = {
     }
   },
 
-  // A finger sliding along the backs matters for as long as it is seen.
-  isFleeting: (move) => (move as Partial<BabaMove> | null)?.t === "touch",
+  // A finger on a card is only for show, unless running out of time draws that card.
+  isFleeting: ({ seconds }, move) => !seconds && (move as Partial<BabaMove> | null)?.t === "touch",
 
   act(state, id, company, late) {
     const { rng } = company;

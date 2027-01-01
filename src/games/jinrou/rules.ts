@@ -10,6 +10,8 @@ export const NIGHT_MIN_MS = 15_000;
 /** Dawn only breaks on this beat, or a wolf's last tap would bring it on for all to see. */
 export const NIGHT_BEAT_MS = 5_000;
 const GRACE_MS = 1000;
+/** Past the last beat, so that running out of time does not show in when dawn breaks. */
+const NIGHT_GRACE_MS = 2000;
 
 const VILLAGE_POINTS = 2;
 const WOLVES_POINTS = 3;
@@ -246,10 +248,10 @@ function dawn(state: JinrouState, company: Company): JinrouEvent[] {
   return [{ type: "dawn", day: ending.length ? state.day + 1 : state.day }, { type: "news", victim }, ...ending];
 }
 
-/** Lets the night go on for another beat, unless there is nothing left to wait for. */
+/** Lets the night go on for another beat, unless time is up or there is nothing left to wait for. */
 function passMoon(state: JinrouState, company: Company): JinrouEvent[] {
   const overdue = NIGHT_MIN_MS + state.beats * NIGHT_BEAT_MS >= NIGHT_MS;
-  if (undone(state).length === 0 && (overdue || prey(state, company).length < 2)) return dawn(state, company);
+  if (overdue || (undone(state).length === 0 && prey(state, company).length < 2)) return dawn(state, company);
   state.beats++;
   return [];
 }
@@ -379,7 +381,8 @@ export const jinrou: GameRules<JinrouState, JinrouView, JinrouEvent> = {
   limit({ phase, talkMs }, id) {
     if (id === MOON) return null;
     if (phase === "talk") return { ms: talkMs };
-    return { ms: phase === "role" ? ROLE_MS : phase === "vote" ? VOTE_MS : phase === "verdict" ? VERDICT_MS : NIGHT_MS, graceMs: GRACE_MS };
+    if (phase === "night") return { ms: NIGHT_MS, graceMs: NIGHT_GRACE_MS };
+    return { ms: phase === "role" ? ROLE_MS : phase === "vote" ? VOTE_MS : VERDICT_MS, graceMs: GRACE_MS };
   },
 
   lingerMs: ({ phase, beats }) => (phase === "night" ? NIGHT_MIN_MS + beats * NIGHT_BEAT_MS : 0),
