@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 import type { Position } from "../audio/effects.ts";
 import type { Audio } from "../audio/engine.ts";
 import type { Banner } from "../fx/director.ts";
-import type { RoomView, TableOf } from "../game/protocol.ts";
+import type { RoomView, TableOf, TimedEvent } from "../game/protocol.ts";
 import type { RoomClient, Snapshot } from "../net/roomClient.ts";
 import { DrawScreen } from "./draw/Screen.tsx";
 import { DRAW_SHOUTS, soundDraw, stageDraw } from "./draw/stage.ts";
@@ -22,6 +22,15 @@ export interface GameScreen<Id extends GameId> {
   stage(event: GameEvent, view: RoomView): Banner | null;
   /** Places the sounds of one event; returns how long the music should make room, in seconds. */
   sound(audio: Audio, event: GameEvent, at: number, position: Position): number;
+  /**
+   * The table once `event` has played, for what should move before the new
+   * state arrives. Left out, the table waits for that.
+   */
+  reduce?(table: TableOf<Id>, event: TimedEvent, you: string): TableOf<Id>;
+  /** Writes a score the way this game counts. Plain points, when left out. */
+  score?(points: number): string;
+  /** What to say about a refused move, by reason. */
+  refusals?: Partial<Record<string, string>>;
   /** What its banners say. The display font arrives in pieces, too late for a first shout. */
   shouts: string;
 }

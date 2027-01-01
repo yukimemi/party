@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { RoomView } from "../game/protocol.ts";
 import { gameOf } from "../games/registry.ts";
+import { SCREENS } from "../games/screens.ts";
 import type { RoomClient } from "../net/roomClient.ts";
 
 export function Result({ client, view }: { client: RoomClient; view: RoomView }) {
@@ -8,6 +9,7 @@ export function Result({ client, view }: { client: RoomClient; view: RoomView })
     .filter((p) => p.place !== null)
     .sort((a, b) => (a.place ?? 0) - (b.place ?? 0));
   const isHost = view.host === view.you;
+  const score = SCREENS[view.game].score ?? ((points: number) => `${points}点`);
   return (
     <div className="result">
       <h1>{gameOf(view.game).name} 結果</h1>
@@ -24,8 +26,8 @@ export function Result({ client, view }: { client: RoomClient; view: RoomView })
             <span className="result-face">{p.avatar}</span>
             <span className="result-name">{p.name}</span>
             <span className="result-points">
-              <small>+{p.earned}</small>
-              {p.points}点
+              <small>{p.earned > 0 && "+"}{score(p.earned)}</small>
+              {score(p.points)}
             </span>
           </li>
         ))}

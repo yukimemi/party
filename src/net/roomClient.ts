@@ -4,7 +4,8 @@ import { contextTimeAt, getAudio, holdAudio, unlockAudio } from "../audio/engine
 import { Mic } from "../audio/mic.ts";
 import { type Banner, celebrate } from "../fx/director.ts";
 import type { ClientMessage, Denial, RoomView, ServerMessage, TimedEvent } from "../game/protocol.ts";
-import { SCREENS } from "../games/screens.ts";
+import type { GameId } from "../games/registry.ts";
+import { type GameScreen, SCREENS } from "../games/screens.ts";
 import { AUDIO_OFFSET_LIMIT, getPrefs, setPrefs } from "../prefs.ts";
 import { ServerClock } from "./clock.ts";
 
@@ -370,7 +371,11 @@ export class RoomClient {
   };
 
   private perform(event: TimedEvent, next: RoomView) {
-    const banner = SCREENS[next.game].stage(event, next);
+    const screen = SCREENS[next.game] as GameScreen<GameId>;
+    const { view } = this.snapshot;
+    if (screen.reduce && view?.table?.game === next.game)
+      this.set({ view: { ...view, table: screen.reduce(view.table, event, view.you) } });
+    const banner = screen.stage(event, next);
     if (!banner) return;
     clearTimeout(this.bannerTimer);
     this.bannerTimer = window.setTimeout(() => this.set({ banner: null }), banner.ms);

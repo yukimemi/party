@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { SONGS } from "../games/songs.ts";
 import { ServerClock } from "../net/clock.ts";
 import { PaceCheck } from "./pace.ts";
 import { partsFor } from "./parts.ts";
 import { stepsDue } from "./schedule.ts";
-import { PARTS, SONGS } from "./songs.ts";
+import { PARTS } from "./score.ts";
 
 describe("phone orchestra", () => {
   it("leaves no instrument silent for any number of phones", () => {

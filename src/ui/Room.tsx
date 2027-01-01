@@ -44,6 +44,7 @@ export function Room({ client }: { client: RoomClient }) {
     if (shouts) document.fonts.load('1em "Dela Gothic One"', shouts).catch(() => {});
   }, [shouts]);
 
+  const refusal = notice && ((view && SCREENS[view.game].refusals?.[notice.reason]) ?? NOTICES[notice.reason]);
   const playing = view?.phase === "play";
   return (
     <div
@@ -82,9 +83,9 @@ export function Room({ client }: { client: RoomClient }) {
       <ParticleCanvas />
       {banner && <BannerView key={banner.key} banner={banner} />}
       {view?.paused && <Paused client={client} view={view} by={view.paused.by} />}
-      {notice && NOTICES[notice.reason] && (
+      {refusal && (
         <p key={notice.key} className="toast" role="status">
-          {NOTICES[notice.reason]}
+          {refusal}
         </p>
       )}
       {panel && (

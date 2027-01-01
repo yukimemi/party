@@ -8,6 +8,7 @@ import type { Stroke } from "./art.ts";
 import { Art } from "./Art.tsx";
 import { type DrawMove, type Page, REPLAY_MS, type Show, type Task, TEXT_LENGTH } from "./rules.ts";
 import { Sketch } from "./Sketch.tsx";
+import "./style.css";
 
 type Send = (move: DrawMove) => void;
 

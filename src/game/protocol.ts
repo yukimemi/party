@@ -1,4 +1,5 @@
 import type { GameEvent, GameId, Tables } from "../games/registry.ts";
+import type { Track } from "../games/songs.ts";
 import type { Options, Refusal } from "./module.ts";
 
 export const MAX_PLAYERS = 10;
@@ -10,8 +11,6 @@ export const AVATARS = [
 export const BGM_MODES = ["ensemble", "unison", "host"] as const;
 
 export type BgmMode = (typeof BGM_MODES)[number];
-/** `pinch` is for the moments that should make hearts race. */
-export type Track = "lobby" | "battle" | "pinch" | "result";
 
 export interface Profile {
   name: string;
@@ -98,7 +97,9 @@ export type ClientMessage =
   | { t: "leave" };
 
 export type Denial =
-  | Refusal
+  // Any string, but editors still offer the ones below.
+  | (Refusal & {})
+  | "notYourTurn"
   | "roomFull"
   | "noRoom"
   | "removed"

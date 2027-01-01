@@ -1,5 +1,5 @@
 import type { BgmMode } from "../game/protocol.ts";
-import { PARTS, type Part } from "./songs.ts";
+import { PARTS, type Part } from "./score.ts";
 
 /** Splits the band across the phones; every part sounds somewhere. */
 export function partsFor(mode: BgmMode, index: number, size: number): readonly Part[] {

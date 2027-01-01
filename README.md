@@ -64,6 +64,7 @@ pnpm lint && pnpm build && pnpm test
 ### ゲームを足す
 
 1. `src/games/<ゲーム>/rules.ts` に `GameRules` を実装し、`src/games/registry.ts` に登録する
-2. `Screen.tsx` と `stage.ts` を書き、`src/games/screens.ts` に登録する
+2. `Screen.tsx` と `stage.ts`、`style.css` を書き、`src/games/screens.ts` に登録する
+3. 専用の曲があれば `songs.ts` に書き、`src/games/songs.ts` に足す
 
 部屋・通信・音の同期は [rasuichi](https://github.com/yukimemi/rasuichi) から移したもの。

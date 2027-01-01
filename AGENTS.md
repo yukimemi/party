@@ -416,6 +416,9 @@ when starting a new repo.
   in the room.
 - **The server decides everything.** Clients import `rules.ts` for types and hints,
   never to advance a round.
+- **A game keeps to its own folder**, styles included: `style.css` nests everything
+  under `.room[data-game="<id>"]`, since games reuse class names. Its songs go into
+  `src/games/songs.ts` as `<id>.<song>`.
 - **`GameRules.view` is the secrecy boundary.** Every event is broadcast to the whole
   room, so nothing secret may travel in one either.
 - **`move` is untrusted** and must leave `state` alone when it refuses.

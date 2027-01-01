@@ -11,11 +11,11 @@ import {
   type PlayerView,
   type RoomView,
   type TimedEvent,
-  type Track,
   type TuningFault,
   type TuningSlot,
 } from "../src/game/protocol.ts";
 import { type AnyGame, GAME_IDS, type GameEvent, type GameId, gameOf } from "../src/games/registry.ts";
+import type { Track } from "../src/games/songs.ts";
 
 /** How long after a phone was last heard from the CPU steps in for it. */
 const DROPPED_MS = 60_000;
@@ -155,6 +155,8 @@ function newPlayer(room: RoomState, who: Pick<Player, "token" | "name" | "avatar
   return player;
 }
 
+const cpuInPlay = (room: RoomState) => room.players.find((p) => p.token === null && isPlaying(room, p.id));
+
 export function join(
   room: RoomState,
   token: string,
@@ -166,6 +168,11 @@ export function join(
   const cleanAvatar = AVATARS.find((a) => a === avatar) ?? AVATARS[0];
   let player = room.players.find((p) => p.token === token);
   if (!player) {
+    player = isRunning(room) && gameOf(room.play!.game).takeover ? cpuInPlay(room) : undefined;
+    // Chair, hand and all, but not the score of whoever sat there.
+    if (player) Object.assign(player, { token, sound: true, points: {} });
+  }
+  if (!player) {
     if (room.players.length >= MAX_PLAYERS) {
       // A CPU that is not in the middle of anything gives up its chair.
       const idle = room.players.find((p) => p.token === null && !(isRunning(room) && isPlaying(room, p.id)));
@@ -173,8 +180,8 @@ export function join(
       removePlayer(room, idle.id);
     }
     player = newPlayer(room, { token, name: cleanName, avatar: cleanAvatar });
-    room.host ??= player.id;
   }
+  room.host ??= player.id;
   Object.assign(player, {
     name: cleanName,
     avatar: cleanAvatar,
@@ -258,7 +265,8 @@ function advance(
   // fanfare should breathe before the standings take over.
   const when = before === null ? "first" : standings ? "end" : (game.showAt?.(play.state, moved) ?? "last");
   const applyAt = !events.length ? now : when === "end" ? room.busyUntil : events.at(when === "first" ? 0 : -1)!.at;
-  setTrack(room, standings ? "result" : game.track(play.state), applyAt);
+  const cue = game.isCue && events.findLast((event) => game.isCue!(event));
+  setTrack(room, standings ? "result" : game.track(play.state), cue && !standings ? cue.at : applyAt);
   if (standings) {
     for (const { id, points } of standings) {
       const player = room.players.find((p) => p.id === id);
