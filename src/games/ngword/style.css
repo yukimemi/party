@@ -1,0 +1,409 @@
+/* Nested, so that no two games can restyle each other. */
+.room[data-game="ngword"] {
+  --bg-2: #12283d;
+  --glow: #1b6f8a;
+
+  .ngword {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-height: 0;
+    padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
+    overflow: hidden auto;
+  }
+
+  .ngword > *:not(.fuse) {
+    width: min(100%, 460px);
+    margin-inline: auto;
+  }
+
+  h2 {
+    margin-bottom: 0;
+    font-size: 1.1rem;
+    text-align: center;
+  }
+
+  .hint {
+    margin-top: 0.2rem;
+    text-align: center;
+  }
+
+  .talk-head {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    justify-content: center;
+  }
+
+  .countdown {
+    font-family: var(--display);
+    font-size: clamp(2.6rem, 13vw, 4rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    text-align: center;
+  }
+
+  .countdown[data-urgent="true"] {
+    color: #ff7d95;
+  }
+
+  .remain {
+    padding: 0.2rem 0.65rem;
+    border-radius: 99px;
+    background: var(--panel);
+    color: var(--cyan);
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  .my-result {
+    padding: 0.8rem 1rem;
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    background: rgb(255 215 94 / 0.14);
+    text-align: center;
+  }
+
+  .my-result[data-status="out"] {
+    border-color: var(--crimson);
+    background: rgb(255 46 85 / 0.16);
+  }
+
+  .my-result small {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  .my-result b {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 1.1rem;
+  }
+
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .card {
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+    transition:
+      border-color 0.15s,
+      background 0.15s,
+      opacity 0.2s;
+  }
+
+  .card[data-me="true"] {
+    border-style: dashed;
+    background: rgb(0 0 0 / 0.28);
+  }
+
+  .card[data-away="true"] {
+    opacity: 0.55;
+  }
+
+  .card[data-status="guessed"] {
+    border-color: rgb(255 215 94 / 0.65);
+    background: rgb(255 215 94 / 0.12);
+  }
+
+  .card[data-status="out"] {
+    border-color: rgb(255 46 85 / 0.45);
+    background: rgb(0 0 0 / 0.32);
+    opacity: 0.62;
+  }
+
+  .card[data-marked="true"] {
+    border-color: var(--crimson);
+    background: rgb(255 46 85 / 0.2);
+  }
+
+  .card[data-selected="true"] {
+    border-color: var(--gold);
+    background: rgb(255 215 94 / 0.2);
+  }
+
+  .card-btn,
+  .card:not(:has(.card-btn)) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    width: 100%;
+    padding: 0.65rem 0.6rem;
+    text-align: left;
+  }
+
+  .card-who {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.35rem;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .card-who span {
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+
+  .card-who b {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.85rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .card-word {
+    padding: 0.35rem 0.45rem;
+    border-radius: 10px;
+    background: #fff6dc;
+    color: #2b1500;
+    font-family: var(--display);
+    font-size: clamp(1rem, 4.4vw, 1.3rem);
+    font-weight: 400;
+    line-height: 1.25;
+    text-align: center;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .card-secret {
+    background: rgb(255 255 255 / 0.1);
+    color: var(--muted);
+  }
+
+  .card[data-status="out"] .card-word {
+    background: rgb(255 255 255 / 0.14);
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .badge {
+    padding: 0.08rem 0.4rem;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.16);
+    font-size: 0.7rem;
+    font-style: normal;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .badge-win {
+    background: var(--gold);
+    color: #2b1500;
+  }
+
+  .badge-out {
+    background: rgb(255 46 85 / 0.35);
+    color: #ffd3dc;
+  }
+
+  .badge-mark {
+    background: var(--crimson);
+    color: #fff;
+  }
+
+  .confirm-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.8rem 0.9rem;
+    border: 2px solid var(--crimson);
+    border-radius: 16px;
+    background: rgb(255 46 85 / 0.18);
+    text-align: center;
+    animation: pop 0.2s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+
+  .confirm-bar p {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .confirm-bar small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  .btn-danger {
+    border: 0;
+    background: linear-gradient(180deg, #ff6482, #e61c46);
+    box-shadow: 0 4px 0 #8d0c28;
+    color: #fff;
+    font-family: var(--display);
+    font-size: 1.05rem;
+    font-weight: 400;
+  }
+
+  .quit {
+    text-align: center;
+  }
+
+  .guess-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.85rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: rgb(0 0 0 / 0.28);
+  }
+
+  .guess-row {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .guess-row input {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgb(0 0 0 / 0.4);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .guess-row .btn {
+    flex-shrink: 0;
+    padding: 0 1rem;
+  }
+
+  .topic {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 16px;
+    background: var(--panel);
+  }
+
+  .topic b {
+    font-size: 1.05rem;
+  }
+
+  .topic small {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .faces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: center;
+  }
+
+  .faces li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 62px;
+    opacity: 0.45;
+    transition: opacity 0.2s;
+  }
+
+  .faces li[data-done="true"] {
+    opacity: 1;
+  }
+
+  .faces li[data-done="true"] span {
+    border-color: #5fe3a1;
+  }
+
+  .faces span {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.35);
+    font-size: 1.5rem;
+    place-items: center;
+  }
+
+  .faces small {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 0.72rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* On the result screen, which wears no game's colours. */
+.recap-ngword {
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  li {
+    display: flex;
+    gap: 0.65rem;
+    align-items: center;
+    padding: 0.55rem 0.8rem;
+    border-radius: 14px;
+    background: var(--panel);
+  }
+
+  li[data-status="guessed"] {
+    background: rgb(255 215 94 / 0.14);
+  }
+
+  li[data-status="out"] {
+    opacity: 0.7;
+  }
+
+  .recap-face {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .recap-who {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .recap-who b {
+    overflow: hidden;
+    font-size: 0.9rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .recap-who small {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .recap-word {
+    padding: 0.25rem 0.6rem;
+    border-radius: 10px;
+    background: #fff6dc;
+    color: #2b1500;
+    font-family: var(--display);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+}

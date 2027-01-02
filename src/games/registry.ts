@@ -7,6 +7,7 @@ import { ito, type ItoEvent, type ItoView } from "./ito/rules.ts";
 import { jinrou, type JinrouEvent, type JinrouView } from "./jinrou/rules.ts";
 import type { KakumeiEvent } from "./kakumei/engine.ts";
 import { kakumei, type KakumeiView } from "./kakumei/rules.ts";
+import { ngword, type NgwordEvent, type NgwordView } from "./ngword/rules.ts";
 import { quiz, type QuizEvent, type QuizView } from "./quiz/rules.ts";
 import { rasuichi, type RasuichiEvent, type RasuichiView } from "./rasuichi/rules.ts";
 import { sevens, type SevensEvent, type SevensView } from "./sevens/rules.ts";
@@ -17,6 +18,7 @@ export const GAMES = {
   quiz,
   wolf,
   ito,
+  ngword,
   jinrou,
   dice,
   baba,
@@ -34,6 +36,7 @@ export interface Tables {
   draw: DrawView;
   wolf: WolfView;
   ito: ItoView;
+  ngword: NgwordView;
   kakumei: KakumeiView;
   rasuichi: RasuichiView;
   ippatsu: IppatsuView;
@@ -49,6 +52,7 @@ export interface Events {
   draw: DrawEvent;
   wolf: WolfEvent;
   ito: ItoEvent;
+  ngword: NgwordEvent;
   kakumei: KakumeiEvent;
   rasuichi: RasuichiEvent;
   ippatsu: IppatsuEvent;
