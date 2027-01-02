@@ -2,7 +2,7 @@
  * For every game played with these cards. Each sets `--card-w` and `--card-h`,
  * and can restyle the rest under its own `data-game`.
  */
-:is(.room[data-game="kakumei"], .room[data-game="baba"], .room[data-game="sevens"], .recap-baba) {
+:is(.room[data-game="kakumei"], .room[data-game="baba"], .room[data-game="sevens"], .room[data-game="blackjack"], .recap-baba) {
   .card {
     position: relative;
     display: block;

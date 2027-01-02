@@ -1,5 +1,6 @@
 import type { GameRules } from "../game/module.ts";
 import { baba, type BabaEvent, type BabaView } from "./baba/rules.ts";
+import { blackjack, type BlackjackEvent, type BlackjackView } from "./blackjack/rules.ts";
 import { dice, type DiceEvent, type DiceView } from "./dice/rules.ts";
 import { draw, type DrawEvent, type DrawView } from "./draw/rules.ts";
 import { ippatsu, type IppatsuEvent, type IppatsuView } from "./ippatsu/rules.ts";
@@ -27,6 +28,7 @@ export const GAMES = {
   sevens,
   kakumei,
   rasuichi,
+  blackjack,
   ippatsu,
   relay,
   tap,
@@ -51,6 +53,7 @@ export interface Tables {
   sevens: SevensView;
   relay: RelayView;
   tap: TapView;
+  blackjack: BlackjackView;
 }
 
 /** Two games may well give the same name to different events. */
@@ -69,6 +72,7 @@ export interface Events {
   sevens: SevensEvent;
   relay: RelayEvent;
   tap: TapEvent;
+  blackjack: BlackjackEvent;
 }
 export type GameEvent = Events[GameId];
 

@@ -9,6 +9,9 @@ import { DiceScreen } from "./dice/Screen.tsx";
 import { DiceRecap } from "./dice/Showdown.tsx";
 import { DICE_SHOUTS, soundDice, stageDice } from "./dice/stage.ts";
 import { reduceBaba } from "./baba/reduce.ts";
+import { reduceBlackjack } from "./blackjack/reduce.ts";
+import { BlackjackRecap, BlackjackScreen } from "./blackjack/Screen.tsx";
+import { BLACKJACK_REFUSALS, BLACKJACK_SHOUTS, soundBlackjack, stageBlackjack } from "./blackjack/stage.ts";
 import { BabaRecap, BabaScreen } from "./baba/Screen.tsx";
 import { BABA_SHOUTS, placeBaba, soundBaba, stageBaba } from "./baba/stage.ts";
 import { DrawScreen } from "./draw/Screen.tsx";
@@ -193,5 +196,14 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
     sound: soundTap,
     refusals: { tooLate: "時間切れ!" },
     shouts: TAP_SHOUTS,
+  },
+  blackjack: {
+    Screen: BlackjackScreen,
+    Recap: BlackjackRecap,
+    stage: stageBlackjack,
+    sound: soundBlackjack,
+    reduce: reduceBlackjack,
+    refusals: BLACKJACK_REFUSALS,
+    shouts: BLACKJACK_SHOUTS,
   },
 };

@@ -177,7 +177,13 @@ function newPlayer(room: RoomState, who: Pick<Player, "token" | "name" | "avatar
   return player;
 }
 
-const cpuInPlay = (room: RoomState) => room.players.find((p) => p.token === null && isPlaying(room, p.id));
+/** A CPU in a seat worth taking over. */
+function cpuInPlay({ players, play }: RoomState): Player | undefined {
+  const game = gameOf(play!.game);
+  return players.find(
+    (p) => p.token === null && play!.ids.includes(p.id) && (game.inPlay?.(play!.state, p.id) ?? true),
+  );
+}
 
 export function join(
   room: RoomState,
