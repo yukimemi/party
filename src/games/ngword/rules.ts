@@ -14,7 +14,8 @@ const OUT_POINTS = 0;
 
 export type Phase = "word" | "talk" | "over";
 export type PlayerStatus = "alive" | "guessed" | "out";
-export type OutReason = "ng" | "wrong" | "left";
+/** Said their word, guessed wrong, dropped out of the room, or gave up on their own. */
+export type OutReason = "ng" | "wrong" | "left" | "quit";
 export type Ending = "all" | "time";
 
 interface NgwordState {
@@ -72,7 +73,9 @@ export type NgwordEvent =
 export type NgwordMove =
   | { t: "done"; phase: "word" }
   | { t: "mark"; who: string }
-  | { t: "guess"; text: string };
+  | { t: "guess"; text: string }
+  /** Gives up on guessing: the only way out when the talk has no time limit. */
+  | { t: "quit" };
 
 const aliveOf = (state: NgwordState) => state.ids.filter((id) => state.status[id] === "alive");
 
@@ -98,11 +101,12 @@ function moveOn(state: NgwordState): NgwordEvent[] {
   return [];
 }
 
-/** Two seated others must agree to call a player out, or one if only one other is active. */
+/**
+ * Two seated others must agree to call a player out, or one if only one other is here.
+ * Presence alone decides: a player who left and came back counts again.
+ */
 function markThreshold(state: NgwordState, target: string, company: Company): number {
-  const others = state.ids.filter(
-    (other) => other !== target && !company.isAway(other) && state.outReason[other] !== "left",
-  );
+  const others = state.ids.filter((other) => other !== target && !company.isAway(other));
   return Math.min(2, Math.max(1, others.length));
 }
 
@@ -194,6 +198,11 @@ export const ngword: GameRules<NgwordState, NgwordView, NgwordEvent> = {
         const event: NgwordEvent = { type: "guess", who: id, word: state.words[id][0], order: state.solved.length };
         return aliveOf(state).length === 0 ? [event, finish(state, "all")] : [event];
       }
+      case "quit": {
+        if (state.phase !== "talk" || state.status[id] !== "alive") return "tooLate";
+        if (state.talkMs > 0 && company.now >= company.openedAt + state.talkMs) return "tooLate";
+        return eliminate(state, id, "quit");
+      }
       default:
         return "badMove";
     }
@@ -243,7 +252,7 @@ export const ngword: GameRules<NgwordState, NgwordView, NgwordEvent> = {
       case "talk":
         return 1500;
       case "out":
-        return event.reason === "left" ? 1800 : 2600;
+        return event.reason === "left" || event.reason === "quit" ? 1800 : 2600;
       case "guess":
         return 2600;
       case "end":

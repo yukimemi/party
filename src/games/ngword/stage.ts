@@ -6,7 +6,7 @@ import { particles } from "../../fx/particles.ts";
 import type { RoomView } from "../../game/protocol.ts";
 import type { NgwordEvent } from "./rules.ts";
 
-export const NGWORD_SHOUTS = "ワード確認スタート!アウトはずれ離席1位正解タイムアップ決着";
+export const NGWORD_SHOUTS = "ワード確認スタート!アウトはずれ離席降参1位正解タイムアップ決着";
 
 const nameOf = (view: RoomView, id: string) => view.players.find((p) => p.id === id)?.name ?? "";
 
@@ -22,6 +22,10 @@ export function stageNgword(event: NgwordEvent, view: RoomView): Banner | null {
       const name = nameOf(view, event.who);
       if (event.reason === "left") {
         return banner("strip", "steel", "離席", `${name}（${event.word}）`, 1700);
+      }
+      if (event.reason === "quit") {
+        if (event.who === view.you) buzz([80]);
+        return banner("strip", "steel", "降参", `${name}「${event.word}」`, 1700);
       }
       if (event.reason === "ng") {
         flash("#ff2e55", 0.55, 550);
@@ -80,7 +84,7 @@ export function soundNgword(audio: Audio, event: NgwordEvent, at: number, positi
       stab(audio, [60, 64, 67, 72], at + 0.32, 0.6, 0.85);
       return 1;
     case "out":
-      if (event.reason === "left") {
+      if (event.reason === "left" || event.reason === "quit") {
         tone(audio, se, { type: "triangle", from: 420, to: 240, at, length: 0.35, gain: 0.22 });
         return 0.5;
       }

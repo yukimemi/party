@@ -250,6 +250,10 @@
     font-weight: 400;
   }
 
+  .quit {
+    text-align: center;
+  }
+
   .guess-box {
     display: flex;
     flex-direction: column;

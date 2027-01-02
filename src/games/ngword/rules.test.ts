@@ -141,8 +141,9 @@ describe("ngword", () => {
     expect(leftEvents).toEqual([{ type: "out", who: b, word: state.words[b][0], reason: "left" }]);
     expect(ngword.waiting(state)).toEqual([a, c]);
 
-    // Now 1 mark from `c` immediately eliminates `a`.
-    expect(move(c, { t: "mark", who: a })).toEqual([{ type: "out", who: a, word: "傘", reason: "ng" }]);
+    // While `b` is away, 1 mark from `c` immediately eliminates `a`.
+    const bAway = makeCompany({ isAway: (id) => id === b });
+    expect(move(c, { t: "mark", who: a }, bAway)).toEqual([{ type: "out", who: a, word: "傘", reason: "ng" }]);
 
     // Also works if the other seated player is away (`isAway`).
     const second = begin(3);
@@ -151,6 +152,39 @@ describe("ngword", () => {
     expect(second.move(second.ids[2], { t: "mark", who: second.ids[0] }, awayComp)).toEqual([
       { type: "out", who: second.ids[0], word: second.state.words[second.ids[0]][0], reason: "ng" },
     ]);
+  });
+
+  it("counts a player who left and came back toward the 2-mark threshold again", () => {
+    const { ids: [a, b, c], state, move, toTalk } = begin(3);
+    toTalk();
+    ngword.act(state, b, company, false);
+    // `b` is back: out of the guessing, but present, so `a` needs two marks once more.
+    expect(move(c, { t: "mark", who: a })).toEqual([]);
+    expect(move(b, { t: "mark", who: a })).toEqual([{ type: "out", who: a, word: state.words[a][0], reason: "ng" }]);
+  });
+
+  it("lets an alive player quit, which scores 0 and can end an untimed round", () => {
+    const { ids: [a, b, c], state, move, toTalk, points } = begin(3, { talk: 0 });
+    const beforeTalk = structuredClone(state);
+    expect(ngword.move(state, a, { t: "quit" }, company)).toBe("tooLate");
+    expect(state).toEqual(beforeTalk);
+    toTalk();
+    const talkTurn = ngword.turn(state);
+
+    expect(move(a, { t: "quit" })).toEqual([{ type: "out", who: a, word: state.words[a][0], reason: "quit" }]);
+    expect(ngword.turn(state)).toBe(talkTurn);
+    expect(ngword.view(state, a).words[a]).toBe(state.words[a][0]);
+    const afterQuit = structuredClone(state);
+    expect(ngword.move(state, a, { t: "quit" }, company)).toBe("tooLate");
+    expect(state).toEqual(afterQuit);
+
+    // A quitter stays at the table and can still call others out.
+    expect(move(a, { t: "mark", who: b })).toEqual([]);
+
+    move(b, { t: "guess", text: state.words[b][0] });
+    expect(move(c, { t: "quit" }).map((e) => e.type)).toEqual(["out", "end"]);
+    expect(ngword.view(state, a).truth?.outReason).toEqual({ [a]: "quit", [c]: "quit" });
+    expect(points()).toEqual({ [b]: 4, [a]: 0, [c]: 0 });
   });
 
   it("refuses invalid moves and leaves state untouched", () => {

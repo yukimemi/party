@@ -11,6 +11,7 @@ const OUT_LABELS: Record<OutReason, string> = {
   ng: "NGワード",
   wrong: "はずれ",
   left: "離席",
+  quit: "降参",
 };
 
 export function NgwordScreen({ client, snapshot, view, table }: ScreenProps<"ngword">) {
@@ -24,7 +25,7 @@ export function NgwordScreen({ client, snapshot, view, table }: ScreenProps<"ngw
   const myWord = me ? (words[me.id] ?? null) : null;
   const aliveCount = seated.filter((p) => status[p.id] === "alive").length;
   const canAct = !snapshot.busy;
-  const activeSeated = seated.filter((p) => p.connected && !p.auto && outReason[p.id] !== "left");
+  const activeSeated = seated.filter((p) => p.connected && !p.auto);
   const thresholdFor = (targetId: string) =>
     Math.min(2, Math.max(1, activeSeated.filter((p) => p.id !== targetId).length));
 
@@ -220,6 +221,8 @@ export function NgwordScreen({ client, snapshot, view, table }: ScreenProps<"ngw
             <GuessBox disabled={!canAct} onGuess={(text) => send({ t: "guess", text })} />
           )}
 
+          {me && myStatus === "alive" && <QuitBox disabled={!canAct} onQuit={() => send({ t: "quit" })} />}
+
           <HintBox />
         </>
       )}
@@ -296,6 +299,44 @@ function GuessBox({ disabled, onGuess }: { disabled: boolean; onGuess: (text: st
   );
 }
 
+/** Giving up takes two taps, with a way back, since it cannot be undone. */
+function QuitBox({ disabled, onQuit }: { disabled: boolean; onQuit: () => void }) {
+  const [asking, setAsking] = useState(false);
+  if (!asking) {
+    return (
+      <div className="quit">
+        <button type="button" className="btn btn-small" disabled={disabled} onClick={() => setAsking(true)}>
+          降参する
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="confirm-bar" role="region" aria-label="降参の確認">
+      <p>
+        本当に降参しますか?
+        <small>自分のワードが見られるようになり、このゲームは0点です。</small>
+      </p>
+      <div className="buttons">
+        <button type="button" className="btn" onClick={() => setAsking(false)}>
+          やめる
+        </button>
+        <button
+          type="button"
+          className="btn btn-danger"
+          disabled={disabled}
+          onClick={() => {
+            onQuit();
+            setAsking(false);
+          }}
+        >
+          降参する
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function HintBox() {
   const [index, setIndex] = useState(() => Math.floor(Math.random() * HINTS.length));
   return (
@@ -346,7 +387,9 @@ export function NgwordRecap({ view, table: { truth } }: Pick<ScreenProps<"ngword
                   ? `❌ はずれ${guesses[p.id] ? `「${guesses[p.id]}」` : ""}`
                   : reason === "left"
                     ? "🚪 離席"
-                    : "🤐 アウト";
+                    : reason === "quit"
+                      ? "🏳️ 降参"
+                      : "🤐 アウト";
           return (
             <li key={p.id} data-status={st}>
               <span className="recap-face">{p.avatar}</span>
