@@ -1,7 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { execSync } from "node:child_process";
-import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { defineConfig } from "vitest/config";
 
 // https://vite.dev/config/
 /** The commit this build came from; CI checks out a plain copy, so fall back to its env. */
@@ -59,5 +59,9 @@ export default defineConfig({
     allowedHosts: [".ts.net", ".local", "localhost"],
     // `pnpm dev:worker` runs the rooms.
     proxy: { "/api": { target: "http://127.0.0.1:8787", ws: true } },
+  },
+  test: {
+    // Whole games played out take a second or two, and many times that on a busy machine.
+    testTimeout: 60_000,
   },
 });
