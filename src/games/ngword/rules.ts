@@ -103,7 +103,8 @@ function moveOn(state: NgwordState): NgwordEvent[] {
 
 /**
  * Two seated others must agree to call a player out, or one if only one other is here.
- * Presence alone decides: a player who left and came back counts again.
+ * Presence alone decides: a player who left and came back counts again, and a mark
+ * only counts while whoever made it is here: it stays put meanwhile and counts again on return.
  */
 function markThreshold(state: NgwordState, target: string, company: Company): number {
   const others = state.ids.filter((other) => other !== target && !company.isAway(other));
@@ -180,7 +181,8 @@ export const ngword: GameRules<NgwordState, NgwordView, NgwordEvent> = {
           return [];
         }
         const next = [...current, id];
-        if (next.length >= markThreshold(state, who, company)) return eliminate(state, who, "ng");
+        if (next.filter((m) => !company.isAway(m)).length >= markThreshold(state, who, company))
+          return eliminate(state, who, "ng");
         state.marks[who] = next;
         return [];
       }

@@ -28,6 +28,9 @@ export function NgwordScreen({ client, snapshot, view, table }: ScreenProps<"ngw
   const activeSeated = seated.filter((p) => p.connected && !p.auto);
   const thresholdFor = (targetId: string) =>
     Math.min(2, Math.max(1, activeSeated.filter((p) => p.id !== targetId).length));
+  // Only marks from players who are here count, exactly as the server counts them.
+  const countedMarks = (targetId: string) =>
+    (marks[targetId] ?? []).filter((m) => activeSeated.some((p) => p.id === m)).length;
 
   const others = seated.filter((p) => p.id !== view.you);
   const target =
@@ -137,7 +140,7 @@ export function NgwordScreen({ client, snapshot, view, table }: ScreenProps<"ngw
                           status={st}
                           reason={outReason[p.id]}
                           first={solved[0] === p.id}
-                          markCount={list.length}
+                          markCount={countedMarks(p.id)}
                           needed={needed}
                           markedByMe={markedByMe}
                         />
@@ -150,7 +153,7 @@ export function NgwordScreen({ client, snapshot, view, table }: ScreenProps<"ngw
                           status={st}
                           reason={outReason[p.id]}
                           first={solved[0] === p.id}
-                          markCount={list.length}
+                          markCount={countedMarks(p.id)}
                           needed={needed}
                           markedByMe={false}
                         />
@@ -191,7 +194,7 @@ export function NgwordScreen({ client, snapshot, view, table }: ScreenProps<"ngw
                       <b>{target.name}</b> が「<b>{words[target.id]}</b>」を言った?
                       <small>
                         {thresholdFor(target.id) > 1
-                          ? `（2人そろうとアウト・現在 ${marks[target.id]?.length ?? 0}/${thresholdFor(target.id)}）`
+                          ? `（2人そろうとアウト・現在 ${countedMarks(target.id)}/${thresholdFor(target.id)}）`
                           : "（押すとアウト確定）"}
                       </small>
                     </p>

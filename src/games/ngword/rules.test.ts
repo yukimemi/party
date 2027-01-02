@@ -163,6 +163,20 @@ describe("ngword", () => {
     expect(move(b, { t: "mark", who: a })).toEqual([{ type: "out", who: a, word: state.words[a][0], reason: "ng" }]);
   });
 
+  it("does not count a mark from a player who is away, until they are back", () => {
+    const { ids: [a, b, c, d], state, move, toTalk } = begin(4);
+    toTalk();
+    move(a, { t: "guess", text: state.words[a][0] });
+    // `a` has solved and marks `d`, then drops off: `a` can no longer take it back.
+    expect(move(a, { t: "mark", who: d })).toEqual([]);
+    const aAway = makeCompany({ isAway: (id) => id === a });
+    // `b` alone must not be enough while `a` is away.
+    expect(move(b, { t: "mark", who: d }, aAway)).toEqual([]);
+    expect(state.status[d]).toBe("alive");
+    // A second present player makes it two.
+    expect(move(c, { t: "mark", who: d }, aAway)).toEqual([{ type: "out", who: d, word: state.words[d][0], reason: "ng" }]);
+  });
+
   it("lets an alive player quit, which scores 0 and can end an untimed round", () => {
     const { ids: [a, b, c], state, move, toTalk, points } = begin(3, { talk: 0 });
     const beforeTalk = structuredClone(state);
