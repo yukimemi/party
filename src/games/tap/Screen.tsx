@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { contextTimeAt, getAudio } from "../../audio/engine.ts";
+import { type Audio, contextTimeAt, getAudio } from "../../audio/engine.ts";
 import { buzz } from "../../fx/director.ts";
 import type { RoomView } from "../../game/protocol.ts";
 import type { ServerClock } from "../../net/clock.ts";
@@ -19,7 +19,7 @@ import {
   type TapMove,
   windowOf,
 } from "./rules.ts";
-import { KIND_NAMES, playBeat, playPress } from "./stage.ts";
+import { KIND_NAMES, playBeat, playCount, playPress } from "./stage.ts";
 import "./style.css";
 
 type Props = ScreenProps<"tap">;
@@ -62,7 +62,7 @@ export function TapScreen({ client, snapshot, view, table }: Props) {
       ) : phase === "play" ? (
         // Kept across a pause and a lost connection: what was pressed still counts.
         <Play
-          key={view.turn}
+          key={`${table.match}:${view.turn}`}
           clock={client.clock}
           view={view}
           table={table}
@@ -175,15 +175,23 @@ function Play({
     if (online && final && seated && !paused && !table.done) handIn();
   }, [final, seated, online, paused, table.done, refused]);
 
-  // The count-in of a rhythm round, placed ahead so that every phone clicks together.
+  // The 3, 2, 1 before the start, then the start itself or a rhythm round's
+  // count-in. Placed from the start as it stands, which a pause puts off, and
+  // a little ahead, so that every phone sounds together.
   useEffect(() => {
-    if (kind !== "rhythm" || paused) return;
-    const timers = Array.from({ length: COUNT_IN }, (_, i) => {
-      const at = startAt + i * beatMs;
+    if (paused) return;
+    const cues: [at: number, play: (audio: Audio, at: number) => void][] = [3, 2, 1].map((n) => [
+      startAt - n * 1000,
+      (audio, at) => playCount(audio, at, false),
+    ]);
+    if (kind === "rhythm")
+      for (let i = 0; i < COUNT_IN; i++) cues.push([startAt + i * beatMs, (audio, at) => playBeat(audio, at, i === 0)]);
+    else cues.push([startAt, (audio, at) => playCount(audio, at, true)]);
+    const timers = cues.map(([at, play]) => {
       if (at <= clock.now()) return 0;
       return window.setTimeout(() => {
         const audio = getAudio();
-        if (audio) playBeat(audio, contextTimeAt(audio, clock.toLocal(at)), i === 0);
+        if (audio) play(audio, contextTimeAt(audio, clock.toLocal(at)));
       }, Math.max(0, at - clock.now() - 200));
     });
     return () => timers.forEach(clearTimeout);

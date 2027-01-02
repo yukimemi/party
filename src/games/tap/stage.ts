@@ -47,11 +47,7 @@ export function soundTap(audio: Audio, event: TapEvent, at: number, position: Po
       return 1.6;
     case "round": {
       stab(audio, event.last ? [57, 60, 64, 69] : [60, 64, 67, 72], at, 0.3, 0.9);
-      // 3, 2, 1 on the last seconds before the start.
-      const start = at + ROUND_MS / 1000;
-      for (let i = 1; i <= 3; i++) playCount(audio, start - i, false);
-      // A rhythm round counts itself in from the start.
-      if (event.kind !== "rhythm") playCount(audio, start, true);
+      // The 3, 2, 1 follow the start of the round, which a pause can put off: the screen places them.
       return ROUND_MS / 1000;
     }
     case "result":
