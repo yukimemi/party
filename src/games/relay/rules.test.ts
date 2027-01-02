@@ -5,7 +5,7 @@ import type { ClientMessage } from "../../game/protocol.ts";
 import { INK, inkOf, type Stroke } from "../../sketch/art.ts";
 import { FINAL_GUESS_MS, relay, type RelayEvent, type RelayMove, REVEAL_MS, turnBudget } from "./rules.ts";
 
-const company: Company = { rng: () => 0.5, now: 0, openedAt: 0, isCpu: () => false, isAway: () => false };
+const company: Company = { rng: () => 0.5, now: 0, openedAt: 0, holds: 0, isCpu: () => false, isAway: () => false };
 const LINE: Stroke[] = [[1, 0, 10, 10, 20, 20]];
 
 function begin(players: number, overrides: Options = {}) {

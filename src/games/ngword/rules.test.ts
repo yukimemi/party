@@ -8,6 +8,7 @@ const makeCompany = (overrides: Partial<Company> = {}): Company => ({
   rng: Math.random,
   now: 0,
   openedAt: 0,
+  holds: 0,
   isCpu: () => false,
   isAway: () => false,
   ...overrides,

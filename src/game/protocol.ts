@@ -58,8 +58,10 @@ export interface RoomView {
   waitingFor: string[];
   /** Changes whenever a fresh choice opens. */
   turn: number;
-  /** Server time the current turn appeared on stage. */
+  /** Server time the current turn appeared on stage, moved along by time on hold. */
   turnAt: number | null;
+  /** Each hold during the current turn: the server time it began, and how long it lasted. */
+  holds: { at: number; ms: number }[];
   /** Server time the current choice times out. */
   deadline: number | null;
 }

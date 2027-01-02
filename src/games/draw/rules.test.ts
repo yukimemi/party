@@ -4,7 +4,7 @@ import { sameWord } from "../../game/text.ts";
 import { INK } from "../../sketch/art.ts";
 import { bookAt, draw, type DrawEvent, type DrawMove } from "./rules.ts";
 
-const company: Company = { rng: Math.random, now: 0, openedAt: 0, isCpu: () => false, isAway: () => false };
+const company: Company = { rng: Math.random, now: 0, openedAt: 0, holds: 0, isCpu: () => false, isAway: () => false };
 const LINE = [[1, 0, 10, 10, 20, 20]];
 
 function begin(players: number, pages = 0) {

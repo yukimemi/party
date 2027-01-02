@@ -5,6 +5,7 @@ import { KAKUMEI_SONGS } from "./kakumei/songs.ts";
 import { IPPATSU_SONGS } from "./ippatsu/songs.ts";
 import { QUIZ_SONGS } from "./quiz/songs.ts";
 import { JINROU_SONGS } from "./jinrou/songs.ts";
+import { TAP_SONGS } from "./tap/songs.ts";
 
 /**
  * Everything the band can play. `pinch` is for the moments that should make
@@ -17,6 +18,7 @@ const songs = {
   ...QUIZ_SONGS,
   ...JINROU_SONGS,
   ...BABA_SONGS,
+  ...TAP_SONGS,
 };
 
 export type Track = keyof typeof songs;

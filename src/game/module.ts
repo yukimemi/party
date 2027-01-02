@@ -36,6 +36,8 @@ export interface Company {
    * while events play out.
    */
   openedAt: number;
+  /** How many times the room has been on hold since the choice on the table came up. */
+  holds: number;
   /** Nobody is holding this seat's phone: a CPU, or one covering for somebody. */
   isCpu(id: string): boolean;
   /** As above, or the phone has only just dropped off. */

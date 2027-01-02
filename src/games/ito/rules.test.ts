@@ -8,7 +8,7 @@ import { reduceIto } from "./reduce.ts";
 import { HINT_LENGTH, ito, type ItoEvent, type ItoMove, type ItoState, TIMEOUT_HINT } from "./rules.ts";
 import { THEMES } from "./themes.ts";
 
-const company: Company = { rng: Math.random, now: 0, openedAt: 0, isCpu: () => false, isAway: () => false };
+const company: Company = { rng: Math.random, now: 0, openedAt: 0, holds: 0, isCpu: () => false, isAway: () => false };
 
 function begin(players: number, options = {}) {
   const ids = Array.from({ length: players }, (_, i) => `p${i}`);

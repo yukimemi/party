@@ -40,6 +40,8 @@ import type { Events, GameId } from "./registry.ts";
 import { reduceSevens } from "./sevens/reduce.ts";
 import { SevensScreen } from "./sevens/Screen.tsx";
 import { SEVENS_REFUSALS, SEVENS_SHOUTS, soundSevens, stageSevens } from "./sevens/stage.ts";
+import { TapRecap, TapScreen } from "./tap/Screen.tsx";
+import { soundTap, stageTap, TAP_SHOUTS } from "./tap/stage.ts";
 import { WolfRecap, WolfScreen } from "./wolf/Screen.tsx";
 import { soundWolf, stageWolf, WOLF_SHOUTS } from "./wolf/stage.ts";
 
@@ -183,5 +185,13 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
       alreadyGuessed: "この手番はもう答えました",
     },
     shouts: RELAY_SHOUTS,
+  },
+  tap: {
+    Screen: TapScreen,
+    Recap: TapRecap,
+    stage: stageTap,
+    sound: soundTap,
+    refusals: { tooLate: "時間切れ!" },
+    shouts: TAP_SHOUTS,
   },
 };

@@ -12,6 +12,7 @@ import { quiz, type QuizEvent, type QuizView } from "./quiz/rules.ts";
 import { rasuichi, type RasuichiEvent, type RasuichiView } from "./rasuichi/rules.ts";
 import { relay, type RelayEvent, type RelayView } from "./relay/rules.ts";
 import { sevens, type SevensEvent, type SevensView } from "./sevens/rules.ts";
+import { tap, type TapEvent, type TapView } from "./tap/rules.ts";
 import { wolf, type WolfEvent, type WolfView } from "./wolf/rules.ts";
 
 export const GAMES = {
@@ -28,6 +29,7 @@ export const GAMES = {
   rasuichi,
   ippatsu,
   relay,
+  tap,
 } as const;
 
 export type GameId = keyof typeof GAMES;
@@ -48,6 +50,7 @@ export interface Tables {
   baba: BabaView;
   sevens: SevensView;
   relay: RelayView;
+  tap: TapView;
 }
 
 /** Two games may well give the same name to different events. */
@@ -65,6 +68,7 @@ export interface Events {
   baba: BabaEvent;
   sevens: SevensEvent;
   relay: RelayEvent;
+  tap: TapEvent;
 }
 export type GameEvent = Events[GameId];
 

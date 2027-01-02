@@ -6,7 +6,7 @@ import type { ClientMessage, TableOf, TimedEvent } from "../../game/protocol.ts"
 import { reduceBaba } from "./reduce.ts";
 import { baba, type BabaEvent, type BabaMove, SHUFFLES } from "./rules.ts";
 
-const people: Company = { rng: Math.random, isCpu: () => false, isAway: () => false, now: 0, openedAt: 0 };
+const people: Company = { rng: Math.random, isCpu: () => false, isAway: () => false, now: 0, openedAt: 0, holds: 0 };
 const plain = (rank: number, suit: 0 | 1 | 2 | 3 = 0) => makeCard(suit, rank);
 
 /** A round where everybody has thrown their pairs, holding just what the test needs. */
