@@ -19,7 +19,8 @@ function begin(players: number, options: Record<string, number> = {}) {
   say(ids[0], { t: "settings", game: "tap", options }, 0);
   say(ids[0], { t: "start" }, 0);
   const move = (id: string, m: unknown, now: number) => say(id, { t: "move", move: m as TapMove }, now);
-  const taps = (id: string, ms: unknown, now: number) => move(id, { t: "taps", ms }, now);
+  const taps = (id: string, ms: unknown, now: number, round = table().number) =>
+    move(id, { t: "taps", round, ms }, now);
   const table = (id = ids[0]) => viewFor(room, id).table as TableOf<"tap">;
   /** Runs the clock to the next thing that happens by itself. */
   const pass = () => {
@@ -70,7 +71,8 @@ describe("tap", () => {
     const before = structuredClone(room);
     for (const junk of [undefined, null, 5, "1,2", {}, [1, "2"], [NaN], [Infinity], [300, 200], Array(MAX_TAPS + 1).fill(10)])
       expect(taps(a, junk, at + 100)).toBe("badMove");
-    for (const junk of [null, 7, "taps", {}, { t: "buzz", ms: [] }]) expect(move(a, junk, at + 100)).toBe("badMove");
+    for (const junk of [null, 7, "taps", {}, { t: "buzz", ms: [] }, { t: "taps", ms: [] }, { t: "taps", round: "1", ms: [] }])
+      expect(move(a, junk, at + 100)).toBe("badMove");
     // Still on the opening countdown.
     expect(taps(a, [], at - 100)).toBe("tooLate");
     expect(room).toEqual(before);
@@ -79,6 +81,22 @@ describe("tap", () => {
     expect(taps(a, [100, 200, 250], at + 400)).toBe("tooLate");
     expect(room).toEqual(after);
     expect(taps(b, [], at + MASH_MS + 2000)).toBe("tooLate");
+  });
+
+  it("does not take a hand-in held up from the last round as this round's", () => {
+    const { room, ids: [a, b], taps, pass, opens, table } = begin(2, { kind: KIND.mash });
+    pass();
+    taps(a, [100], opens() + MASH_MS);
+    // b's phone is slow, and the round is settled without it.
+    expect(pass()).toEqual(["result"]);
+    expect(pass()).toEqual(["round"]);
+    const again = opens();
+    const before = structuredClone(room);
+    expect(taps(b, [100, 200, 300], again + 1000, 1)).toBe("tooLate");
+    expect(room).toEqual(before);
+    taps(b, [100, 200], again + MASH_MS);
+    taps(a, [100], again + MASH_MS);
+    expect(table().settled!.values).toEqual({ [a]: 1, [b]: 2 });
   });
 
   it("counts only presses a finger could make", () => {

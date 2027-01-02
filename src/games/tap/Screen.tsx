@@ -67,6 +67,7 @@ export function TapScreen({ client, snapshot, view, table }: Props) {
           view={view}
           table={table}
           online={snapshot.status === "online"}
+          refused={snapshot.notice?.reason === "paused" ? snapshot.notice.key : null}
           send={(move: TapMove) => client.send({ t: "move", move })}
         />
       ) : (
@@ -117,12 +118,15 @@ function Play({
   view,
   table,
   online,
+  refused,
   send,
 }: {
   clock: ServerClock;
   view: RoomView;
   table: Table;
   online: boolean;
+  /** The latest move this phone had turned down for the room being on hold. */
+  refused: number | null;
   send: (move: TapMove) => void;
 }) {
   const round = table.round!;
@@ -154,18 +158,22 @@ function Play({
     return () => clearTimeout(timer);
   }, [clock, startAt, windowMs, paused, final]);
 
-  // Handed in once; again only if the connection may have lost it, and only
-  // while the server still waits for it.
+  // Handed in once; again only if the connection may have lost it, or the
+  // room turned it down while on hold, and only while the server still waits for it.
   const sentRef = useRef(false);
+  const refusedRef = useRef(refused);
   const handIn = useEffectEvent(() => {
     if (sentRef.current || clock.now() >= startAt + windowMs + GRACE_MS) return;
     sentRef.current = true;
-    send({ t: "taps", ms: taps });
+    send({ t: "taps", round: table.number, ms: taps });
   });
   useEffect(() => {
-    if (!online) sentRef.current = false;
-    else if (final && seated && !paused && !table.done) handIn();
-  }, [final, seated, online, paused, table.done]);
+    if (!online || refused !== refusedRef.current) {
+      refusedRef.current = refused;
+      sentRef.current = false;
+    }
+    if (online && final && seated && !paused && !table.done) handIn();
+  }, [final, seated, online, paused, table.done, refused]);
 
   // The count-in of a rhythm round, placed ahead so that every phone clicks together.
   useEffect(() => {

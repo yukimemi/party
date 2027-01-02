@@ -81,8 +81,12 @@ export type TapEvent =
   | { type: "result"; kind: Kind; winners: string[] }
   | { type: "end" };
 
-/** `ms` is every press, in milliseconds from the start of the round. */
-export type TapMove = { t: "taps"; ms: number[] };
+/**
+ * `ms` is every press, in milliseconds from the start of round `round`
+ * (1-based). Times are relative, so only the round number can tell a late
+ * hand-in for the last round from one for this.
+ */
+export type TapMove = { t: "taps"; round: number; ms: number[] };
 
 /** How long a round takes, from its start. */
 export function windowOf({ kind, targetMs, beatMs }: Round): number {
@@ -211,14 +215,21 @@ function record(state: TapState, id: string, ms: number[]): TapEvent[] {
   return state.ids.every((other) => other in state.taps) ? settle(state) : [];
 }
 
-function submit(state: TapState, id: string, ms: unknown, { now, openedAt }: Company): TapEvent[] | Refusal {
+function submit(
+  state: TapState,
+  id: string,
+  number: unknown,
+  ms: unknown,
+  { now, openedAt }: Company,
+): TapEvent[] | Refusal {
   if (
+    !Number.isInteger(number) ||
     !Array.isArray(ms) ||
     ms.length > MAX_TAPS ||
     !ms.every((t, i) => typeof t === "number" && Number.isFinite(t) && (i === 0 || t >= ms[i - 1]))
   )
     return "badMove";
-  if (state.phase !== "play" || id in state.taps || now < openedAt) return "tooLate";
+  if (state.phase !== "play" || number !== state.index + 1 || id in state.taps || now < openedAt) return "tooLate";
   // Nobody can claim a press that is still to come.
   const upTo = Math.min(windowOf(round(state)), now - openedAt);
   return record(state, id, (ms as number[]).map((t) => Math.max(0, Math.min(upTo, t))));
@@ -291,8 +302,8 @@ export const tap: GameRules<TapState, TapView, TapEvent> = {
   },
 
   move(state, id, move, company) {
-    const { t, ms } = (move ?? {}) as Partial<Record<string, unknown>>;
-    return t === "taps" ? submit(state, id, ms, company) : "badMove";
+    const { t, round, ms } = (move ?? {}) as Partial<Record<string, unknown>>;
+    return t === "taps" ? submit(state, id, round, ms, company) : "badMove";
   },
 
   act(state, id, { rng, isCpu }) {
