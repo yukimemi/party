@@ -246,6 +246,15 @@ function play(state: BlackjackState, seat: Seat, choice: Play, rng: () => number
 export const blackjack: GameRules<BlackjackState, BlackjackView, BlackjackEvent> = {
   name: "ブラックジャック",
   summary: "ディーラーより21に近づけろ。引きすぎたらバースト!",
+  howTo: {
+    goal: "決まった回数の勝負のあと、チップをいちばん多く持っている。",
+    flow: [
+      "まずチップを賭ける。配られた2枚を見て、ディーラーと勝負",
+      "ヒットで1枚引き、スタンドで止める。21を超えたらバースト",
+      "ダブルは賭けを倍にして、1枚だけ引く",
+      "ディーラーより21に近ければ勝ち。最初の2枚で21なら1.5倍",
+    ],
+  },
   icon: "🂡",
   bots: true,
   takeover: true,
