@@ -32,6 +32,8 @@ import { RoleGuide } from "./jinrou/Guide.tsx";
 import { JinrouRecap } from "./jinrou/Recap.tsx";
 import { JinrouScreen } from "./jinrou/Screen.tsx";
 import { JINROU_SHOUTS, reduceJinrou, soundJinrou, stageJinrou } from "./jinrou/stage.ts";
+import { NgwordRecap, NgwordScreen } from "./ngword/Screen.tsx";
+import { NGWORD_SHOUTS, soundNgword, stageNgword } from "./ngword/stage.ts";
 import type { Events, GameId } from "./registry.ts";
 import { reduceSevens } from "./sevens/reduce.ts";
 import { SevensScreen } from "./sevens/Screen.tsx";
@@ -94,6 +96,14 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
     placeName: placeIto,
     refusals: ITO_REFUSALS,
     shouts: ITO_SHOUTS,
+  },
+  ngword: {
+    Screen: NgwordScreen,
+    Recap: NgwordRecap,
+    stage: stageNgword,
+    sound: soundNgword,
+    refusals: { tooLate: "もう間に合いません", badMove: "その操作はできません" },
+    shouts: NGWORD_SHOUTS,
   },
   kakumei: {
     Screen: KakumeiScreen,
