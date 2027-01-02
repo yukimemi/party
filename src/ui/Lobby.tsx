@@ -166,6 +166,7 @@ export function Lobby({
           <p className="prompt">親が始めるのを待っています…</p>
         )}
       </div>
+      <small className="build">build {__BUILD__}</small>
     </div>
   );
 }
