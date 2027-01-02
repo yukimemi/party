@@ -44,6 +44,8 @@ export interface Settled extends Round {
 }
 
 interface TapState {
+  /** Server time the match started, which tells it apart from an abandoned one. */
+  match: number;
   ids: string[];
   rounds: Round[];
   index: number;
@@ -58,6 +60,8 @@ interface TapState {
 }
 
 export interface TapView {
+  /** To be handed back with what was pressed. */
+  match: number;
   phase: Phase;
   /** 1-based. */
   number: number;
@@ -83,10 +87,10 @@ export type TapEvent =
 
 /**
  * `ms` is every press, in milliseconds from the start of round `round`
- * (1-based). Times are relative, so only the round number can tell a late
- * hand-in for the last round from one for this.
+ * (1-based) of the match started at `match`. Times are relative, so only
+ * these two can tell a late hand-in for another round from one for this.
  */
-export type TapMove = { t: "taps"; round: number; ms: number[] };
+export type TapMove = { t: "taps"; match: number; round: number; ms: number[] };
 
 /** How long a round takes, from its start. */
 export function windowOf({ kind, targetMs, beatMs }: Round): number {
@@ -218,18 +222,25 @@ function record(state: TapState, id: string, ms: number[]): TapEvent[] {
 function submit(
   state: TapState,
   id: string,
-  number: unknown,
-  ms: unknown,
+  { match, round: number, ms }: Partial<Record<string, unknown>>,
   { now, openedAt }: Company,
 ): TapEvent[] | Refusal {
   if (
+    typeof match !== "number" ||
     !Number.isInteger(number) ||
     !Array.isArray(ms) ||
     ms.length > MAX_TAPS ||
     !ms.every((t, i) => typeof t === "number" && Number.isFinite(t) && (i === 0 || t >= ms[i - 1]))
   )
     return "badMove";
-  if (state.phase !== "play" || number !== state.index + 1 || id in state.taps || now < openedAt) return "tooLate";
+  if (
+    state.phase !== "play" ||
+    match !== state.match ||
+    number !== state.index + 1 ||
+    id in state.taps ||
+    now < openedAt
+  )
+    return "tooLate";
   // Nobody can claim a press that is still to come.
   const upTo = Math.min(windowOf(round(state)), now - openedAt);
   return record(state, id, (ms as number[]).map((t) => Math.max(0, Math.min(upTo, t))));
@@ -285,9 +296,10 @@ export const tap: GameRules<TapState, TapView, TapEvent> = {
   ],
   seats: () => ({ min: 2, max: 10 }),
 
-  start(ids, options, { rng }) {
+  start(ids, options, { rng, now }) {
     const event: TapEvent = { type: "open", count: options.rounds };
     const state: TapState = {
+      match: now,
       ids: [...ids],
       rounds: draft(options, rng),
       index: 0,
@@ -302,8 +314,8 @@ export const tap: GameRules<TapState, TapView, TapEvent> = {
   },
 
   move(state, id, move, company) {
-    const { t, round, ms } = (move ?? {}) as Partial<Record<string, unknown>>;
-    return t === "taps" ? submit(state, id, round, ms, company) : "badMove";
+    const fields = (move ?? {}) as Partial<Record<string, unknown>>;
+    return fields.t === "taps" ? submit(state, id, fields, company) : "badMove";
   },
 
   act(state, id, { rng, isCpu }) {
@@ -355,8 +367,9 @@ export const tap: GameRules<TapState, TapView, TapEvent> = {
   },
 
   view(state, id) {
-    const { phase, index, rounds, log, taps, scores, leadMs } = state;
+    const { match, phase, index, rounds, log, taps, scores, leadMs } = state;
     return {
+      match,
       phase,
       number: index + 1,
       count: rounds.length,

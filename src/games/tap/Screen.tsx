@@ -165,7 +165,7 @@ function Play({
   const handIn = useEffectEvent(() => {
     if (sentRef.current || clock.now() >= startAt + windowMs + GRACE_MS) return;
     sentRef.current = true;
-    send({ t: "taps", round: table.number, ms: taps });
+    send({ t: "taps", match: table.match, round: table.number, ms: taps });
   });
   useEffect(() => {
     if (!online || refused !== refusedRef.current) {

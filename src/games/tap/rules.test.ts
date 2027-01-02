@@ -19,8 +19,8 @@ function begin(players: number, options: Record<string, number> = {}) {
   say(ids[0], { t: "settings", game: "tap", options }, 0);
   say(ids[0], { t: "start" }, 0);
   const move = (id: string, m: unknown, now: number) => say(id, { t: "move", move: m as TapMove }, now);
-  const taps = (id: string, ms: unknown, now: number, round = table().number) =>
-    move(id, { t: "taps", round, ms }, now);
+  const taps = (id: string, ms: unknown, now: number, round = table().number, match = table().match) =>
+    move(id, { t: "taps", match, round, ms }, now);
   const table = (id = ids[0]) => viewFor(room, id).table as TableOf<"tap">;
   /** Runs the clock to the next thing that happens by itself. */
   const pass = () => {
@@ -65,13 +65,24 @@ describe("tap", () => {
   });
 
   it("refuses what no phone could send, and a second hand-in, leaving the room alone", () => {
-    const { room, ids: [a, b], taps, move, pass, opens } = begin(2, { kind: KIND.mash });
+    const { room, ids: [a, b], taps, move, pass, opens, table } = begin(2, { kind: KIND.mash });
     pass();
     const at = opens();
     const before = structuredClone(room);
     for (const junk of [undefined, null, 5, "1,2", {}, [1, "2"], [NaN], [Infinity], [300, 200], Array(MAX_TAPS + 1).fill(10)])
       expect(taps(a, junk, at + 100)).toBe("badMove");
-    for (const junk of [null, 7, "taps", {}, { t: "buzz", ms: [] }, { t: "taps", ms: [] }, { t: "taps", round: "1", ms: [] }])
+    const match = table().match;
+    for (const junk of [
+      null,
+      7,
+      "taps",
+      {},
+      { t: "buzz", match, round: 1, ms: [] },
+      { t: "taps", match, ms: [] },
+      { t: "taps", match, round: "1", ms: [] },
+      { t: "taps", round: 1, ms: [] },
+      { t: "taps", match: String(match), round: 1, ms: [] },
+    ])
       expect(move(a, junk, at + 100)).toBe("badMove");
     // Still on the opening countdown.
     expect(taps(a, [], at - 100)).toBe("tooLate");
@@ -93,6 +104,25 @@ describe("tap", () => {
     const again = opens();
     const before = structuredClone(room);
     expect(taps(b, [100, 200, 300], again + 1000, 1)).toBe("tooLate");
+    expect(room).toEqual(before);
+    taps(b, [100, 200], again + MASH_MS);
+    taps(a, [100], again + MASH_MS);
+    expect(table().settled!.values).toEqual({ [a]: 1, [b]: 2 });
+  });
+
+  it("does not take a hand-in held up from an abandoned match", () => {
+    const { room, ids: [a, b], say, taps, pass, opens, table } = begin(2, { kind: KIND.mash });
+    pass();
+    const stale = table().match;
+    const at = opens();
+    say(a, { t: "lobby" }, at + 1000);
+    say(a, { t: "start" }, at + 5000);
+    tick(room, nextAction(room)!.at, rng);
+    expect(table()).toMatchObject({ phase: "play", number: 1 });
+    expect(table().match).not.toBe(stale);
+    const again = opens();
+    const before = structuredClone(room);
+    expect(taps(b, [100, 200, 300], again + 1000, 1, stale)).toBe("tooLate");
     expect(room).toEqual(before);
     taps(b, [100, 200], again + MASH_MS);
     taps(a, [100], again + MASH_MS);
