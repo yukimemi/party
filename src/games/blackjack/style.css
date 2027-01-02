@@ -66,6 +66,14 @@
     font-size: 1.2rem;
   }
 
+  .bj-label .bj-net[data-sign="1"] {
+    color: #7dff9b;
+  }
+
+  .bj-label .bj-net[data-sign="-1"] {
+    color: #ff8fa3;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .bj-card {
       animation: none;

@@ -1,4 +1,5 @@
 import type { TableOf, TimedEvent } from "../../game/protocol.ts";
+import { scoreOf } from "./hand.ts";
 import type { SeatView } from "./rules.ts";
 
 /** Cards land with their event, long before the dealer is done and the new state arrives. */
@@ -22,15 +23,33 @@ export function reduceBlackjack(
         phase: "play",
         dealer: [event.up, null],
         seats: Object.fromEntries(
-          Object.entries(table.seats).map(([id, seat]) => [id, { ...seat, hand: event.cards[id] ?? [] }]),
+          Object.entries(table.seats).map(([id, seat]) => [
+            id,
+            { ...seat, hand: event.cards[id] ?? [], outcome: null, net: null },
+          ]),
         ),
       };
+    case "natural":
+    case "stand":
+    case "bust":
+      return change(event.by, () => ({ done: true }));
     case "hit":
-      return change(event.by, (s) => ({ hand: [...s.hand, event.card] }));
+      return change(event.by, (s) => {
+        const hand = [...s.hand, event.card];
+        return { hand, done: scoreOf(hand).total >= 21 };
+      });
     case "double":
-      return change(event.by, (s) => ({ hand: [...s.hand, event.card], chips: s.chips - s.bet, bet: s.bet * 2 }));
-    case "reveal":
-      return { ...table, dealer: [table.dealer[0], event.card], at: null, canDouble: false };
+      return change(event.by, (s) => ({ hand: [...s.hand, event.card], chips: s.chips - s.bet, bet: s.bet * 2, done: true }));
+    case "reveal": {
+      // Nobody in the hand has a choice left, even when a dealer's natural cut it short.
+      return {
+        ...table,
+        dealer: [table.dealer[0], event.card],
+        at: null,
+        canDouble: false,
+        seats: Object.fromEntries(Object.entries(table.seats).map(([id, seat]) => [id, seat.bet ? { ...seat, done: true } : seat])),
+      };
+    }
     case "draw":
       return { ...table, dealer: [...table.dealer, event.card] };
     case "settle":
@@ -39,7 +58,7 @@ export function reduceBlackjack(
         seats: Object.fromEntries(
           Object.entries(table.seats).map(([id, seat]) => {
             const result = event.results[id];
-            return [id, result ? { ...seat, chips: result.chips, outcome: result.outcome } : seat];
+            return [id, result ? { ...seat, chips: result.chips, outcome: result.outcome, net: result.net } : seat];
           }),
         ),
       };
@@ -48,10 +67,7 @@ export function reduceBlackjack(
         ...table,
         phase: "bet",
         hand: event.hand,
-        dealer: [],
-        seats: Object.fromEntries(
-          Object.entries(table.seats).map(([id, seat]) => [id, { ...seat, bet: 0, hand: [], done: false, outcome: null }]),
-        ),
+        seats: Object.fromEntries(Object.entries(table.seats).map(([id, seat]) => [id, { ...seat, bet: 0, done: false }])),
       };
     default:
       return table;

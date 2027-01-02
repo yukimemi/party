@@ -28,10 +28,14 @@ function totalOf(hand: readonly Card[]): string {
   return soft && total < 21 ? `${total - 10}/${total}` : String(total);
 }
 
+/** How the latest hand went, left on the table until the next deal. */
+const resultOf = ({ outcome, net }: SeatView) => (outcome && net !== null ? `${OUTCOME_NAMES[outcome]} ${signed(net)}` : null);
+
 function noteOn(seat: SeatView, phase: BlackjackView["phase"]): ReactNode {
-  if (seat.outcome) return OUTCOME_NAMES[seat.outcome];
+  if (phase === "bet") return seat.bet ? `${seat.bet}賭け` : seat.chips < BETS[0] ? "チップ切れ" : (resultOf(seat) ?? "考え中…");
+  const result = resultOf(seat);
+  if (result) return result;
   if (seat.hand.length) return `${totalOf(seat.hand)} ・${seat.bet}`;
-  if (phase === "bet") return seat.bet ? `${seat.bet}賭け` : seat.chips < BETS[0] ? "チップ切れ" : "考え中…";
   return "お休み";
 }
 
@@ -54,7 +58,11 @@ export function BlackjackScreen({ client, snapshot, view, table }: ScreenProps<"
         seats={Object.fromEntries(
           Object.entries(seats).map(([id, seat]) => [
             id,
-            { cards: seat.chips, out: seat.chips + seat.bet < BETS[0] && !seat.hand.length, note: noteOn(seat, phase) },
+            {
+              cards: seat.chips,
+              out: seat.chips + seat.bet < BETS[0] && (phase !== "play" || !seat.hand.length),
+              note: noteOn(seat, phase),
+            },
           ]),
         )}
       />
@@ -87,6 +95,7 @@ export function BlackjackScreen({ client, snapshot, view, table }: ScreenProps<"
                 チップ <b>{mine.chips}</b>
                 {mine.bet > 0 && <> ・ 賭け <b>{mine.bet}</b></>}
                 {mine.hand.length > 0 && <> ・ <b className="bj-total">{totalOf(mine.hand)}</b></>}
+                {mine.net !== null && <> ・ <b className="bj-net" data-sign={Math.sign(mine.net)}>{signed(mine.net)}</b></>}
               </>
             )}
           </span>
@@ -127,7 +136,7 @@ export function BlackjackScreen({ client, snapshot, view, table }: ScreenProps<"
 function promptFor(view: RoomView, table: BlackjackView, acting: boolean, name: (id: string) => string): string {
   const mine = table.seats[view.you];
   if (!mine) return "次のゲームから参加できます";
-  if (mine.outcome) return OUTCOME_NAMES[mine.outcome];
+  if (table.phase !== "bet" && mine.outcome) return OUTCOME_NAMES[mine.outcome];
   if (table.phase === "over") return "決着!";
   if (table.phase === "bet") {
     if (table.bets.length) return acting ? `いくら賭ける? ${table.hand}/${table.hands}回戦` : "配る準備をしています…";

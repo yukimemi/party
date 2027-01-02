@@ -69,8 +69,28 @@ describe("the deal", () => {
     const { state, dealt, view } = table([[10, 9], [A, K]], [A, K]);
     expect(dealt.map((e) => e.type)).toEqual(["bet", "bet", "deal", "natural", "reveal", "settle", "next"]);
     expect(settled(dealt)).toMatchObject({ p0: { outcome: "lose", net: -10 }, p1: { outcome: "push", net: 0 } });
-    expect(view("p0")).toMatchObject({ phase: "bet", hand: 2, dealer: [], seats: { p0: { chips: 90 }, p1: { chips: 100 } } });
+    expect(view("p0")).toMatchObject({ phase: "bet", hand: 2, seats: { p0: { chips: 90 }, p1: { chips: 100 } } });
     expect(blackjack.waiting(state)).toEqual(["p0", "p1"]);
+  });
+
+  it("leaves the finished hand and what it made on the table until the next deal", () => {
+    const { move, view } = table([[10, 8], [10, 6]], [K, 7], [9]);
+    move("p0", { t: "stand" });
+    move("p1", { t: "hit" });
+    expect(view("p1")).toMatchObject({
+      phase: "bet",
+      dealer: [card(K), card(7)],
+      seats: {
+        p0: { hand: cards(10, 8), outcome: "win", net: 10, bet: 0 },
+        p1: { hand: cards(10, 6, 9), outcome: "bust", net: -10, bet: 0 },
+      },
+    });
+    move("p0", { t: "bet", amount: 100 });
+    expect(view("p1").seats.p0).toMatchObject({ bet: 100, chips: 10, outcome: "win" });
+    move("p1", { t: "bet", amount: 10 });
+    const next = view("p1");
+    expect(next.dealer).toEqual([card(5), null]);
+    expect(next.seats.p0).toMatchObject({ hand: cards(5, 5), outcome: null, net: null });
   });
 });
 
@@ -223,8 +243,7 @@ describe("in the room", () => {
             const after = update.events.reduce((t, event) => reduceBlackjack(t, event as TimedEvent<"blackjack">, id), before[i]);
             const real = tableOf(room, id);
             expect(after.dealer).toEqual(real.dealer);
-            for (const [seat, { hand, chips, bet }] of Object.entries(real.seats))
-              expect({ hand: after.seats[seat].hand, chips: after.seats[seat].chips, bet: after.seats[seat].bet }).toEqual({ hand, chips, bet });
+            expect(after.seats).toEqual(real.seats);
           });
         }
         const { players, table: final } = viewFor(room, ids[0]);

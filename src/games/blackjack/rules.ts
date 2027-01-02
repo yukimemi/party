@@ -6,7 +6,7 @@ import { isBust, isNatural, scoreOf, valueOf } from "./hand.ts";
 /** What everybody starts with. */
 export const START_CHIPS = 100;
 /** The bets on offer, smallest first. Below the first, a seat sits the rest out. */
-export const BETS = [10, 20, 50] as const;
+export const BETS = [10, 20, 50, 100] as const;
 const DECKS = 6;
 /** A fresh shoe before a hand could run it dry. */
 const RESHUFFLE_AT = 80;
@@ -21,15 +21,16 @@ interface Seat {
   hand: Card[];
   /** Nothing more to choose this hand. */
   done: boolean;
-  /** How the latest hand went for it. */
+  /** How the latest hand went for it; it stays on the table, cards too, until the next deal. */
   outcome: Outcome | null;
+  /** What the latest hand made of its chips. */
+  net: number | null;
 }
 
 interface BlackjackState {
   seats: Seat[];
-  /** The second card stays face down until `shown`. */
+  /** The second card stays face down while the seats play. */
   dealer: Card[];
-  shown: boolean;
   /** What is left of the shoe. */
   shoe: Card[];
   phase: "bet" | "play" | "over";
@@ -48,6 +49,7 @@ export interface SeatView {
   hand: Card[];
   done: boolean;
   outcome: Outcome | null;
+  net: number | null;
 }
 
 export interface BlackjackView {
@@ -142,12 +144,12 @@ function settle(seat: Seat, dealer: readonly Card[]): Settlement {
               : ["lose", 0];
   seat.chips += back;
   seat.outcome = outcome;
-  return { outcome, net: back - seat.bet, chips: seat.chips };
+  seat.net = back - seat.bet;
+  return { outcome, net: seat.net, chips: seat.chips };
 }
 
 /** The dealer plays, everybody is paid, and the next hand opens, if there is one. */
 function finish(state: BlackjackState, rng: () => number): BlackjackEvent[] {
-  state.shown = true;
   const events: BlackjackEvent[] = [{ type: "reveal", card: state.dealer[1] }];
   // Nobody left to beat: the dealer keeps what it has.
   const contested = inHand(state).some((s) => !isBust(s.hand) && !isNatural(s.hand));
@@ -166,9 +168,7 @@ function finish(state: BlackjackState, rng: () => number): BlackjackEvent[] {
   }
   state.hand++;
   state.phase = "bet";
-  state.dealer = [];
-  state.shown = false;
-  for (const seat of state.seats) Object.assign(seat, { bet: 0, hand: [], done: false, outcome: null });
+  for (const seat of state.seats) Object.assign(seat, { bet: 0, done: false });
   return [...events, { type: "next", hand: state.hand }];
 }
 
@@ -187,6 +187,8 @@ function deal(state: BlackjackState, rng: () => number): BlackjackEvent[] {
     state.shoe = newShoe(rng);
     events.push({ type: "shuffle" });
   }
+  for (const seat of state.seats) Object.assign(seat, { hand: [], outcome: null, net: null });
+  state.dealer = [];
   const seats = inHand(state);
   for (let round = 0; round < 2; round++) {
     for (const seat of seats) seat.hand.push(draw(state, rng));
@@ -261,9 +263,8 @@ export const blackjack: GameRules<BlackjackState, BlackjackView, BlackjackEvent>
 
   start(ids, { hands, seconds }, { rng }) {
     const state: BlackjackState = {
-      seats: ids.map((id) => ({ id, chips: START_CHIPS, bet: 0, hand: [], done: false, outcome: null })),
+      seats: ids.map((id) => ({ id, chips: START_CHIPS, bet: 0, hand: [], done: false, outcome: null, net: null })),
       dealer: [],
-      shown: false,
       shoe: newShoe(rng),
       phase: "bet",
       at: 0,
@@ -320,12 +321,12 @@ export const blackjack: GameRules<BlackjackState, BlackjackView, BlackjackEvent>
     const acting = state.phase === "play" ? state.seats[state.at] : null;
     return {
       seats: Object.fromEntries(
-        state.seats.map(({ id, chips, bet, hand, done, outcome }): [string, SeatView] => [
+        state.seats.map(({ id, chips, bet, hand, done, outcome, net }): [string, SeatView] => [
           id,
-          { chips, bet, hand: [...hand], done, outcome },
+          { chips, bet, hand: [...hand], done, outcome, net },
         ]),
       ),
-      dealer: state.dealer.map((card, i) => (i === 1 && !state.shown ? null : card)),
+      dealer: state.dealer.map((card, i) => (i === 1 && state.phase === "play" ? null : card)),
       phase: state.phase,
       hand: state.hand,
       hands: state.hands,
