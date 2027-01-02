@@ -1031,3 +1031,10 @@ body:has(.home) {
   font-size: 0.9rem;
   line-height: 1.5;
 }
+
+.build {
+  align-self: center;
+  margin-bottom: 0.5rem;
+  color: rgb(255 255 255 / 0.35);
+  font-size: 0.7rem;
+}
