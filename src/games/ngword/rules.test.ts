@@ -42,7 +42,8 @@ describe("ngword", () => {
     for (const id of ids) {
       const view = ngword.view(state, id);
       expect(view.words[id]).toBeNull();
-      expect(JSON.stringify(view)).not.toContain(state.words[id][0]);
+      // In quotes: 「月」 is part of somebody else's 「お正月」.
+      expect(JSON.stringify(view)).not.toContain(JSON.stringify(state.words[id][0]));
       for (const other of ids) {
         if (other !== id) expect(view.words[other]).toBe(state.words[other][0]);
       }
