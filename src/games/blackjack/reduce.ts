@@ -45,14 +45,14 @@ export function reduceBlackjack(
       // Nobody in the hand has a choice left, even when a dealer's natural cut it short.
       return {
         ...table,
-        dealer: [table.dealer[0], event.card],
+        dealer: event.dealer,
         at: null,
         canDouble: false,
         seats: Object.fromEntries(Object.entries(table.seats).map(([id, seat]) => [id, seat.bet ? { ...seat, done: true } : seat])),
       };
     }
     case "draw":
-      return { ...table, dealer: [...table.dealer, event.card] };
+      return { ...table, dealer: event.dealer };
     case "settle":
       return {
         ...table,

@@ -84,8 +84,9 @@ export type BlackjackEvent =
   | { type: "double"; by: string; card: Card }
   | { type: "stand"; by: string }
   | { type: "bust"; by: string }
-  | { type: "reveal"; card: Card }
-  | { type: "draw"; card: Card }
+  /** `dealer` is its whole hand by then: a phone that just came back may have missed the deal. */
+  | { type: "reveal"; dealer: Card[] }
+  | { type: "draw"; dealer: Card[] }
   | { type: "settle"; results: Record<string, Settlement>; dealer: number }
   | { type: "next"; hand: number }
   | { type: "over" };
@@ -150,14 +151,13 @@ function settle(seat: Seat, dealer: readonly Card[]): Settlement {
 
 /** The dealer plays, everybody is paid, and the next hand opens, if there is one. */
 function finish(state: BlackjackState, rng: () => number): BlackjackEvent[] {
-  const events: BlackjackEvent[] = [{ type: "reveal", card: state.dealer[1] }];
+  const events: BlackjackEvent[] = [{ type: "reveal", dealer: [...state.dealer] }];
   // Nobody left to beat: the dealer keeps what it has.
   const contested = inHand(state).some((s) => !isBust(s.hand) && !isNatural(s.hand));
   if (contested)
     while (scoreOf(state.dealer).total < 17) {
-      const card = draw(state, rng);
-      state.dealer.push(card);
-      events.push({ type: "draw", card });
+      state.dealer.push(draw(state, rng));
+      events.push({ type: "draw", dealer: [...state.dealer] });
     }
   const results = Object.fromEntries(inHand(state).map((s) => [s.id, settle(s, state.dealer)]));
   events.push({ type: "settle", results, dealer: scoreOf(state.dealer).total });
@@ -313,6 +313,7 @@ export const blackjack: GameRules<BlackjackState, BlackjackView, BlackjackEvent>
 
   waiting: (state) =>
     state.phase === "bet" ? betting(state).map((s) => s.id) : state.phase === "play" ? [state.seats[state.at].id] : [],
+  inPlay: ({ seats }, id) => seats.some((s) => s.id === id && (s.bet > 0 || canPlay(s))),
   turn: ({ turn }) => turn,
   limit: ({ seconds }) => (seconds ? { ms: seconds * 1000 } : null),
   track: ({ hand, hands }) => (hand >= hands ? "pinch" : "battle"),

@@ -7,7 +7,7 @@ import { type Choice, choose } from "./bot.ts";
 import { reduceDice } from "./reduce.ts";
 import { dice, type DiceEvent, type DiceState } from "./rules.ts";
 
-const company: Company = { rng: Math.random, isCpu: () => false, isAway: () => false, now: 0, openedAt: 0 };
+const company: Company = { rng: Math.random, isCpu: () => false, isAway: () => false, now: 0, openedAt: 0, holds: 0 };
 /** Anything would do, so the tests can name their own dice. */
 type Hands = Record<string, number[]>;
 

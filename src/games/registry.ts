@@ -11,7 +11,9 @@ import { kakumei, type KakumeiView } from "./kakumei/rules.ts";
 import { ngword, type NgwordEvent, type NgwordView } from "./ngword/rules.ts";
 import { quiz, type QuizEvent, type QuizView } from "./quiz/rules.ts";
 import { rasuichi, type RasuichiEvent, type RasuichiView } from "./rasuichi/rules.ts";
+import { relay, type RelayEvent, type RelayView } from "./relay/rules.ts";
 import { sevens, type SevensEvent, type SevensView } from "./sevens/rules.ts";
+import { tap, type TapEvent, type TapView } from "./tap/rules.ts";
 import { wolf, type WolfEvent, type WolfView } from "./wolf/rules.ts";
 
 export const GAMES = {
@@ -28,6 +30,8 @@ export const GAMES = {
   rasuichi,
   blackjack,
   ippatsu,
+  relay,
+  tap,
 } as const;
 
 export type GameId = keyof typeof GAMES;
@@ -47,6 +51,8 @@ export interface Tables {
   dice: DiceView;
   baba: BabaView;
   sevens: SevensView;
+  relay: RelayView;
+  tap: TapView;
   blackjack: BlackjackView;
 }
 
@@ -64,6 +70,8 @@ export interface Events {
   dice: DiceEvent;
   baba: BabaEvent;
   sevens: SevensEvent;
+  relay: RelayEvent;
+  tap: TapEvent;
   blackjack: BlackjackEvent;
 }
 export type GameEvent = Events[GameId];

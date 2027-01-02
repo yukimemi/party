@@ -8,7 +8,7 @@ import type { RoomView } from "../../game/protocol.ts";
 import type { BlackjackEvent, Outcome } from "./rules.ts";
 
 export const BLACKJACK_SHOUTS =
-  "ブラックジャック!21回勝負シャッフルダブルスタンドバースト勝ち引き分け負け…ディーラーの決着戦0123456789+-";
+  "ブラックジャック!21回勝負シャッフルダブルスタンドバースト勝ち引き分け負け…ディーラーは決着戦0123456789+-";
 export const BLACKJACK_REFUSALS = { badMove: "その操作はできません", tooLate: "時間切れです" };
 
 const GREEN = ["#7dff9b", "#eafff0", "#38e8ff"];

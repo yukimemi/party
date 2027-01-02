@@ -4,7 +4,8 @@ import { hiss, midiToHz, tone } from "../../audio/synth.ts";
 import { type Banner, banner, buzz, flash, GOLD, PARTY, shake } from "../../fx/director.ts";
 import { particles } from "../../fx/particles.ts";
 import type { RoomView } from "../../game/protocol.ts";
-import { type DrawEvent, REPLAY_MS, type Task } from "./rules.ts";
+import { REPLAY_MS } from "../../sketch/art.ts";
+import type { DrawEvent, Task } from "./rules.ts";
 
 const CALLS: Record<Task["kind"], [text: string, tone: Banner["tone"]]> = {
   word: ["お題を決めよう", "gold"],

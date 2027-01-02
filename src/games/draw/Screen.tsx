@@ -5,10 +5,10 @@ import type { ServerClock } from "../../net/clock.ts";
 import type { RoomClient } from "../../net/roomClient.ts";
 import { Fuse } from "../../ui/Fuse.tsx";
 import type { ScreenProps } from "../screens.ts";
-import type { Stroke } from "./art.ts";
-import { Art } from "./Art.tsx";
-import { type DrawMove, type Page, REPLAY_MS, type Show, type Task, TEXT_LENGTH } from "./rules.ts";
-import { Sketch } from "./Sketch.tsx";
+import { REPLAY_MS, type Stroke } from "../../sketch/art.ts";
+import { Art } from "../../sketch/Art.tsx";
+import { Sketch } from "../../sketch/Sketch.tsx";
+import { type DrawMove, type Page, type Show, type Task, TEXT_LENGTH } from "./rules.ts";
 import "./style.css";
 
 type Send = (move: DrawMove) => void;
@@ -159,7 +159,7 @@ function Reveal({ view, show, clock, busy, send }: { view: RoomView; show: Show;
       </h2>
       <ol>
         {pages.map((page, i) => (
-          <Leaf key={i} page={page} first={i === 0} replay={page === latest && page.kind === "art" && turnAt !== null ? { at: turnAt, clock } : undefined} by={name(page.by)} you={view.you} onHeart={() => send({ t: "heart", book, page: i })} />
+          <Leaf key={i} page={page} first={i === 0} replay={page === latest && page.kind === "art" && turnAt !== null ? { at: turnAt, clock, ms: REPLAY_MS } : undefined} by={name(page.by)} you={view.you} onHeart={() => send({ t: "heart", book, page: i })} />
         ))}
       </ol>
       <div className="dock" ref={end}>
@@ -198,7 +198,7 @@ function Leaf({
 }: {
   page: Page;
   first: boolean;
-  replay?: { at: number; clock: ServerClock };
+  replay?: { at: number; clock: ServerClock; ms?: number };
   by: string;
   you: string;
   onHeart: () => void;

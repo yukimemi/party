@@ -8,7 +8,7 @@ import { scoreOf } from "./hand.ts";
 import { reduceBlackjack } from "./reduce.ts";
 import { blackjack, type BlackjackEvent, type BlackjackMove } from "./rules.ts";
 
-const company: Company = { rng: Math.random, isCpu: () => false, isAway: () => false, now: 0, openedAt: 0 };
+const company: Company = { rng: Math.random, isCpu: () => false, isAway: () => false, now: 0, openedAt: 0, holds: 0 };
 const [J, Q, K, A, TWO] = [11, 12, 13, 14, 15];
 const card = (rank: number): Card => makeCard(0, rank);
 const cards = (...ranks: number[]) => ranks.map(card);
@@ -187,6 +187,16 @@ it("lets a phone holding an older table skip events for seats it never saw", () 
     expect(reduceBlackjack(old, { ...event, at: 0 }, "a")).toBe(old);
 });
 
+it("shows the dealer's whole hand to a phone that came back after the deal", () => {
+  const { state } = blackjack.start(["p0"], defaultsOf(blackjack.options), company, null);
+  const missed = { game: "blackjack" as const, ...blackjack.view(state, "p0") };
+  const { move } = table([[10, 8]], [10, 6], [2]);
+  const shown = move("p0", { t: "stand" })
+    .filter((e) => e.type === "reveal" || e.type === "draw")
+    .reduce((t, event) => reduceBlackjack(t, { ...event, at: 0 }, "p0"), missed);
+  expect(shown.dealer).toEqual(cards(10, 6, 2));
+});
+
 it("plays by the book", () => {
   expect(choosePlay(cards(10, 6), card(5), true)).toBe("stand");
   expect(choosePlay(cards(10, 6), card(10), true)).toBe("hit");
@@ -262,6 +272,20 @@ describe("in the room", () => {
           expect(p.points).toBe(p.earned);
         }
       }
+  });
+
+  it("does not sit a latecomer down where the chips have run out", () => {
+    const room = createRoom("1234", 0);
+    const host = person(room, 0);
+    for (let i = 0; i < 2; i++) must(room, host, { t: "addBot" }, 0);
+    must(room, host, { t: "settings", game: "blackjack" }, 0);
+    must(room, host, { t: "start" }, 0);
+    const [broke, rich] = room.players.filter((p) => p.token === null).map((p) => p.id);
+    const { seats } = room.play!.state as { seats: { id: string; chips: number }[] };
+    seats.find((s) => s.id === broke)!.chips = 5;
+    expect(person(room, 1)).toBe(rich);
+    const waiting = person(room, 2);
+    expect(viewFor(room, waiting).players.find((p) => p.id === waiting)).toMatchObject({ waiting: true });
   });
 
   it("lets a latecomer take over a CPU, cards and chips and all, but not the hole card", () => {

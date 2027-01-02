@@ -36,6 +36,8 @@ export interface Company {
    * while events play out.
    */
   openedAt: number;
+  /** How many times the room has been on hold since the choice on the table came up. */
+  holds: number;
   /** Nobody is holding this seat's phone: a CPU, or one covering for somebody. */
   isCpu(id: string): boolean;
   /** As above, or the phone has only just dropped off. */
@@ -67,6 +69,8 @@ export interface GameRules<State, View extends object, Event extends { type: str
   bots: boolean;
   /** Somebody who arrives during a round takes over a CPU's seat, rather than wait. */
   takeover?: boolean;
+  /** Whether a seat still has anything to play for; nobody is put in one that has not. Every seat, when left out. */
+  inPlay?(state: State, id: string): boolean;
   options: readonly OptionInfo[];
   seats(options: Options): { min: number; max: number };
 

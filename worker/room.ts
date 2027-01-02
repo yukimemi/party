@@ -54,6 +54,8 @@ interface Play {
   state: unknown;
   /** When the current turn appears on stage, before any input delay. Time on hold moves it along. */
   turnAt?: number;
+  /** The holds that moved `turnAt` along. */
+  holds?: { at: number; ms: number }[];
   /** When the current choice opened, and how long a CPU mulls it over. */
   openedAt: number;
   thinkMs: number;
@@ -127,12 +129,19 @@ const actingHost = (room: RoomState) =>
   room.players.find((p) => p.id === room.host && p.connected) ??
   room.players.find((p) => p.connected);
 
-function companyOf(room: RoomState, rng: () => number, now: number, openedAt: number): Company {
+function companyOf(room: RoomState, rng: () => number, now: number, openedAt: number, holds = 0): Company {
   const isCpu = (id: string) => {
     const player = room.players.find((p) => p.id === id);
     return !player || player.token === null || player.auto;
   };
-  return { rng, now, openedAt, isCpu, isAway: (id) => isCpu(id) || !room.players.find((p) => p.id === id)!.connected };
+  return {
+    rng,
+    now,
+    openedAt,
+    holds,
+    isCpu,
+    isAway: (id) => isCpu(id) || !room.players.find((p) => p.id === id)!.connected,
+  };
 }
 
 /** Puts events on the shared clock, one after another. */
@@ -168,7 +177,13 @@ function newPlayer(room: RoomState, who: Pick<Player, "token" | "name" | "avatar
   return player;
 }
 
-const cpuInPlay = (room: RoomState) => room.players.find((p) => p.token === null && isPlaying(room, p.id));
+/** A CPU in a seat worth taking over. */
+function cpuInPlay({ players, play }: RoomState): Player | undefined {
+  const game = gameOf(play!.game);
+  return players.find(
+    (p) => p.token === null && play!.ids.includes(p.id) && (game.inPlay?.(play!.state, p.id) ?? true),
+  );
+}
 
 export function join(
   room: RoomState,
@@ -291,6 +306,7 @@ function advance(
   }
   if (before !== game.turn(play.state)) {
     play.turnAt = applyAt;
+    delete play.holds;
     play.openedAt = Math.max(now, room.busyUntil);
     play.thinkMs = 650 + rng() * 900;
   } else if (events.length) {
@@ -353,6 +369,9 @@ export function handle(
       }
       room.paused = null;
       room.play = null;
+      // Cues still to come belong to the game just left; a phone joining now
+      // would stage them as the game the room has moved on to.
+      delete room.pending;
       setTrack(room, "lobby", Math.max(now + LEAD_MS, room.busyUntil));
       return QUIET;
     case "pause":
@@ -365,6 +384,7 @@ export function handle(
         if (play) {
           play.openedAt += held;
           if (play.turnAt !== undefined) play.turnAt += held;
+          play.holds = [...(play.holds ?? []), { at: room.paused.at, ms: held }];
         }
         for (const player of room.players) if (!player.connected) player.droppedAt = now;
         room.paused = null;
@@ -377,7 +397,12 @@ export function handle(
       const limit = game.limit(play.state, id);
       if (limit && now >= dueAt(play, limit) && game.waiting(play.state).includes(id)) return "tooLate";
       const before = game.turn(play.state);
-      const events = game.move(play.state, id, message.move, companyOf(room, rng, now, play.openedAt));
+      const events = game.move(
+        play.state,
+        id,
+        message.move,
+        companyOf(room, rng, now, play.openedAt, play.holds?.length),
+      );
       if (typeof events === "string") return events;
       const fleeting = !events.length && before === game.turn(play.state) && game.isFleeting?.(play.state, message.move);
       const update = advance(room, play, events, now, rng, before);
@@ -432,7 +457,7 @@ export function tick(room: RoomState, now: number, rng: () => number): Update | 
   if (why === "dropped" && player) player.auto = true;
   const game = gameOf(play.game);
   const before = game.turn(play.state);
-  const events = game.act(play.state, id, companyOf(room, rng, now, play.openedAt), why === "late");
+  const events = game.act(play.state, id, companyOf(room, rng, now, play.openedAt, play.holds?.length), why === "late");
   return advance(room, play, events, now, rng, before);
 }
 
@@ -528,9 +553,12 @@ export function viewFor(room: RoomState, id: string): RoomView {
   };
 }
 
-function tableFor(room: RoomState, id: string): Pick<RoomView, "table" | "waitingFor" | "turn" | "turnAt" | "deadline"> {
+function tableFor(
+  room: RoomState,
+  id: string,
+): Pick<RoomView, "table" | "waitingFor" | "turn" | "turnAt" | "holds" | "deadline"> {
   const { play } = room;
-  if (!play) return { table: null, waitingFor: [], turn: 0, turnAt: null, deadline: null };
+  if (!play) return { table: null, waitingFor: [], turn: 0, turnAt: null, holds: [], deadline: null };
   const game = gameOf(play.game);
   const waitingFor = (game.waitingSeenBy ?? game.waiting)(play.state, id);
   const limit = waitingFor.includes(id) && !room.paused ? game.limit(play.state, id) : null;
@@ -540,6 +568,7 @@ function tableFor(room: RoomState, id: string): Pick<RoomView, "table" | "waitin
     waitingFor,
     turn: game.turn(play.state),
     turnAt: play.turnAt ?? null,
+    holds: play.holds ?? [],
     deadline: limit && !limit.silent ? play.openedAt + limit.ms : null,
   };
 }

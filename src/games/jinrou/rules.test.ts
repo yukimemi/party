@@ -6,7 +6,7 @@ import { castOf, type Role } from "./roles.ts";
 import { jinrou, type JinrouEvent, type JinrouMove, type JinrouState, MOON, NIGHT_BEAT_MS, NIGHT_MIN_MS } from "./rules.ts";
 
 const rng = Math.random;
-const company: Company = { rng, isCpu: () => false, isAway: () => false, now: 0, openedAt: 0 };
+const company: Company = { rng, isCpu: () => false, isAway: () => false, now: 0, openedAt: 0, holds: 0 };
 
 /** A village where `p0` has the first role given, and so on. */
 function village(cast: Role[], options: Options = {}) {

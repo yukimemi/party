@@ -1,6 +1,6 @@
 import { type GameRules, rank, type Refusal, shuffled } from "../../game/module.ts";
 import { cleanText, sameWord } from "../../game/text.ts";
-import { isArt, type Stroke } from "./art.ts";
+import { isArt, REPLAY_MS, type Stroke } from "../../sketch/art.ts";
 import { WORDS } from "./words.ts";
 
 export const TEXT_LENGTH = 20;
@@ -286,7 +286,5 @@ export const draw: GameRules<DrawState, DrawView, DrawEvent> = {
   },
 };
 
-/** How long a drawing takes to redraw itself. */
-export const REPLAY_MS = 2600;
 /** For everyone who worked on a book that came out right. */
 const MATCH_POINTS = 2;
