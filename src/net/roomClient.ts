@@ -338,14 +338,18 @@ export class RoomClient {
     // Missing on plain http, as on a home network.
     const worker = navigator.serviceWorker as ServiceWorkerContainer | undefined;
     worker?.addEventListener("controllerchange", reload, { once: true });
-    worker
+    // Settles once the new script is fetched and, if it changed, installing.
+    const checked = worker
       ?.getRegistration()
-      .then((registration) => registration?.update())
-      .catch(() => {});
-    // A slow install is still on its way: reloading now would bring back the old
-    // build, and nothing on it would notice the new one taking over.
+      .then(async (registration) => {
+        await registration?.update();
+        return registration;
+      })
+      .catch(() => undefined);
+    // A slow fetch or install is still on its way: reloading now would bring back
+    // the old build, and nothing on it would notice the new one taking over.
     setTimeout(async () => {
-      const registration = await worker?.getRegistration().catch(() => undefined);
+      const registration = await checked;
       const incoming = registration?.installing ?? registration?.waiting;
       if (!incoming) return reload();
       incoming.addEventListener("statechange", () => {
