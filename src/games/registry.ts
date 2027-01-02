@@ -8,6 +8,7 @@ import { ito, type ItoEvent, type ItoView } from "./ito/rules.ts";
 import { jinrou, type JinrouEvent, type JinrouView } from "./jinrou/rules.ts";
 import type { KakumeiEvent } from "./kakumei/engine.ts";
 import { kakumei, type KakumeiView } from "./kakumei/rules.ts";
+import { likely, type LikelyEvent, type LikelyView } from "./likely/rules.ts";
 import { minority, type MinorityEvent, type MinorityView } from "./minority/rules.ts";
 import { ngword, type NgwordEvent, type NgwordView } from "./ngword/rules.ts";
 import { quiz, type QuizEvent, type QuizView } from "./quiz/rules.ts";
@@ -24,6 +25,7 @@ export const GAMES = {
   ito,
   ngword,
   minority,
+  likely,
   jinrou,
   dice,
   baba,
@@ -46,6 +48,7 @@ export interface Tables {
   ito: ItoView;
   ngword: NgwordView;
   minority: MinorityView;
+  likely: LikelyView;
   kakumei: KakumeiView;
   rasuichi: RasuichiView;
   ippatsu: IppatsuView;
@@ -66,6 +69,7 @@ export interface Events {
   ito: ItoEvent;
   ngword: NgwordEvent;
   minority: MinorityEvent;
+  likely: LikelyEvent;
   kakumei: KakumeiEvent;
   rasuichi: RasuichiEvent;
   ippatsu: IppatsuEvent;

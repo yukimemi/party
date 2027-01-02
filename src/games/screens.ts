@@ -40,6 +40,8 @@ import { JINROU_SHOUTS, reduceJinrou, soundJinrou, stageJinrou } from "./jinrou/
 import { reduceMinority } from "./minority/reduce.ts";
 import { MinorityRecap, MinorityScreen } from "./minority/Screen.tsx";
 import { MINORITY_REFUSALS, MINORITY_SHOUTS, soundMinority, stageMinority } from "./minority/stage.ts";
+import { LikelyRecap, LikelyScreen } from "./likely/Screen.tsx";
+import { LIKELY_REFUSALS, LIKELY_SHOUTS, reduceLikely, soundLikely, stageLikely } from "./likely/stage.ts";
 import { NgwordRecap, NgwordScreen } from "./ngword/Screen.tsx";
 import { NGWORD_SHOUTS, soundNgword, stageNgword } from "./ngword/stage.ts";
 import type { Events, GameId } from "./registry.ts";
@@ -123,6 +125,16 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
     reduce: reduceMinority,
     refusals: MINORITY_REFUSALS,
     shouts: MINORITY_SHOUTS,
+  },
+  likely: {
+    Screen: LikelyScreen,
+    Recap: LikelyRecap,
+    stage: stageLikely,
+    sound: soundLikely,
+    reduce: reduceLikely,
+    score: (points) => `${points}票`,
+    refusals: LIKELY_REFUSALS,
+    shouts: LIKELY_SHOUTS,
   },
   kakumei: {
     Screen: KakumeiScreen,

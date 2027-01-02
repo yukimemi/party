@@ -1,0 +1,427 @@
+/* Nested, so that no two games can restyle each other. */
+.room[data-game="likely"] {
+  --bg-2: #4a1236;
+  --glow: #c43d74;
+
+  .likely {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-height: 0;
+    padding: 0.8rem 1rem max(1rem, env(safe-area-inset-bottom));
+    overflow: hidden auto;
+  }
+
+  .likely > *:not(.fuse) {
+    flex-shrink: 0;
+    width: min(100%, 440px);
+    margin-inline: auto;
+  }
+
+  .hint {
+    margin-top: 0;
+    text-align: center;
+  }
+
+  .likely-card {
+    padding: 0.7rem 0.9rem 0.8rem;
+    border-radius: 18px;
+    background: #fff6dc;
+    color: #2b1500;
+    text-align: center;
+  }
+
+  .likely-card[data-crowned="true"] {
+    background: linear-gradient(160deg, #ffe58a, #ffb52e);
+  }
+
+  .likely-card > p {
+    font-size: 0.8rem;
+    font-weight: 800;
+    opacity: 0.75;
+  }
+
+  .likely-card h2 {
+    margin: 0.1rem 0 0;
+    font-family: var(--display);
+    font-size: clamp(1.05rem, 5.2vw, 1.45rem);
+    font-weight: 400;
+    line-height: 1.35;
+    text-wrap: balance;
+    word-break: auto-phrase;
+  }
+
+  .likely-crown {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.8rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.4rem;
+    margin-top: 0.3rem;
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  .likely-crown li {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .likely-crown span {
+    font-size: 1.5em;
+    line-height: 1;
+  }
+
+  .likely-crown b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .likely-progress {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .likely-progress b {
+    margin-left: 0.3rem;
+    color: #7df0b5;
+  }
+
+  .likely-ballot {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .likely-ballot li[data-away="true"] span {
+    opacity: 0.4;
+  }
+
+  .likely-ballot button {
+    position: relative;
+    display: flex;
+    gap: 0.35rem;
+    align-items: center;
+    width: 100%;
+    min-height: 50px;
+    padding: 0.2rem 0.3rem;
+    border: 3px solid transparent;
+    border-radius: 14px;
+    background: var(--panel);
+    text-align: left;
+  }
+
+  .likely-ballot button[aria-checked="true"] {
+    border-color: var(--gold);
+    background: rgb(255 215 94 / 0.25);
+  }
+
+  .likely-ballot span {
+    position: relative;
+    font-size: 1.6rem;
+    line-height: 1;
+  }
+
+  .likely-ballot b {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.78rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Off to the corner: a full-width name needs the whole row. */
+  .likely-ballot em {
+    position: absolute;
+    top: -6px;
+    right: 6px;
+    padding: 0 0.4rem;
+    border-radius: 99px;
+    background: var(--cyan);
+    color: #06222b;
+    font-size: 0.65rem;
+    font-style: normal;
+    font-weight: 800;
+  }
+
+  .likely-ballot i {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: grid;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #5fe3a1;
+    color: #06281a;
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 800;
+    place-items: center;
+  }
+
+  .likely-wait {
+    padding: 0.7rem 0;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .likely > .btn-small {
+    margin-top: 0;
+  }
+
+  .likely-close {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .likely-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .likely-bars li {
+    display: grid;
+    grid-template-columns: 1.6rem 6.4rem minmax(0, 1fr) 2.2rem;
+    gap: 0 0.4rem;
+    align-items: center;
+    min-height: 34px;
+    padding: 0.15rem 0.5rem;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: rgb(0 0 0 / 0.28);
+  }
+
+  .likely-bars li[data-top="true"] {
+    min-height: 38px;
+    background: rgb(255 215 94 / 0.2);
+  }
+
+  .likely-bars li[data-me="true"] {
+    border-color: var(--cyan);
+  }
+
+  .likely-bars li[data-none="true"] > * {
+    opacity: 0.6;
+  }
+
+  .likely-bars i {
+    font-size: 1.25rem;
+    font-style: normal;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .likely-bars b {
+    overflow: hidden;
+    font-size: 0.78rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .likely-bars li > div {
+    height: 14px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  .likely-bars div div {
+    width: calc(var(--share) * 100%);
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #ff7bac, #ffb0cd);
+    transform-origin: left;
+  }
+
+  .likely-bars li[data-top="true"] div div {
+    background: linear-gradient(90deg, #ffb52e, #ffe58a);
+    animation: likely-grow 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
+  }
+
+  .likely-bars li[data-secret="true"] div div {
+    animation: likely-tease 0.5s ease-in-out infinite alternate;
+  }
+
+  .likely-bars em {
+    font-size: 0.85rem;
+    font-style: normal;
+    font-weight: 800;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .likely-bars small {
+    grid-column: 2 / -1;
+    color: var(--muted);
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+
+  .likely-bars small span {
+    display: inline-block;
+  }
+
+  .likely-bars small span:not(:last-child)::after {
+    content: "・";
+  }
+
+  /* Lowest first, in step with the bells. */
+  .likely-bars[data-hidden="true"] li[data-top="false"] {
+    animation: likely-in 0.35s var(--delay) cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+  }
+
+  .likely-bars[data-hidden="true"] li[data-top="false"] div div {
+    animation: likely-grow 0.45s calc(var(--delay) + 100ms) ease-out backwards;
+  }
+}
+
+@keyframes likely-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes likely-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes likely-tease {
+  from {
+    transform: scaleX(0.3);
+  }
+
+  to {
+    transform: scaleX(0.75);
+  }
+}
+
+/* On the result screen, which wears no game's colours. */
+.recap-likely {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+
+  h2 {
+    margin: 0;
+  }
+
+  .likely-holders {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .likely-holders > li {
+    display: block;
+    min-height: 0;
+    padding: 0.6rem 0.8rem;
+  }
+
+  .likely-holders p {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .likely-holders span {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .likely-holders b {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .likely-holders small {
+    color: var(--gold);
+    font-weight: 800;
+  }
+
+  .likely-holders ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-top: 0.4rem;
+  }
+
+  .likely-holders ul li {
+    display: block;
+    min-height: 0;
+    padding: 0.2rem 0.6rem;
+    border: 0;
+    border-radius: 10px;
+    background: #fff6dc;
+    color: #2b1500;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  summary {
+    min-height: 44px;
+    padding: 0.6rem 0.8rem;
+    border-radius: 14px;
+    background: var(--panel);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .likely-review {
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+  }
+
+  .likely-review li {
+    display: block;
+    min-height: 0;
+    padding: 0.5rem 0.8rem;
+  }
+
+  .likely-review p {
+    font-size: 0.85rem;
+  }
+
+  .likely-review b {
+    color: var(--gold);
+    font-size: 0.9rem;
+  }
+
+  .likely-review small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .likely-review em {
+    color: var(--ink);
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .likely-review span {
+    display: inline-block;
+  }
+
+  .likely-review span:not(:last-child)::after {
+    content: "・";
+  }
+}
