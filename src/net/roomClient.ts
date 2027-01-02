@@ -35,7 +35,7 @@ const PONG_MS = 4000;
 const TOO_LATE_MS = 150;
 /** From the first beep of a sound check to the end of the last. */
 const SOUNDCHECK_MS = 2000;
-/** How long a newer build gets to install itself before the page reloads regardless. */
+/** How long a newer build gets to start installing before the page reloads regardless. */
 const UPDATE_MS = 5000;
 
 let nextKey = 1;
@@ -342,7 +342,16 @@ export class RoomClient {
       ?.getRegistration()
       .then((registration) => registration?.update())
       .catch(() => {});
-    setTimeout(reload, UPDATE_MS);
+    // A slow install is still on its way: reloading now would bring back the old
+    // build, and nothing on it would notice the new one taking over.
+    setTimeout(async () => {
+      const registration = await worker?.getRegistration().catch(() => undefined);
+      const incoming = registration?.installing ?? registration?.waiting;
+      if (!incoming) return reload();
+      incoming.addEventListener("statechange", () => {
+        if (incoming.state === "redundant") reload();
+      });
+    }, UPDATE_MS);
   }
 
   private enqueue(view: RoomView, events: TimedEvent[], applyAt: number) {
