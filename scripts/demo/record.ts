@@ -68,6 +68,11 @@ export class Phone {
     await this.find(`[role="radio"]:text-is("${avatar}")`).click();
     await this.find(submit).click();
     await this.find(".room-code").waitFor();
+    // A fresh profile gets each game's how-to page first, and it is modal.
+    const howTo = this.find("dialog.howto[open]");
+    await howTo.waitFor();
+    await howTo.locator(".btn-go").click();
+    await howTo.waitFor({ state: "detached" });
   }
 
   /** Draws lines given in hundredths of the paper, at the pace of a quick hand. */
