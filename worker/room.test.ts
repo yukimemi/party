@@ -5,7 +5,6 @@ import {
   createRoom,
   drop,
   finishTuning,
-  gamesOf,
   handle,
   join,
   nextAction,
@@ -38,12 +37,6 @@ function roomOf(...names: string[]) {
 }
 
 describe("room", () => {
-  it("takes a phone whose hello lists no games for one that cannot show relay", () => {
-    expect(gamesOf(undefined)).not.toContain("relay");
-    expect(gamesOf(undefined)).toContain("draw");
-    expect(gamesOf(["draw", "relay", 3])).toEqual(["draw", "relay"]);
-  });
-
   it("never shows a token, or what others are working on", () => {
     const { room, ids: [a, b] } = roomOf("a", "b");
     must(room, a, { t: "start" });

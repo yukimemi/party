@@ -171,6 +171,15 @@ function advancePicture(state: RelayState): RelayEvent[] {
 export const relay: GameRules<RelayState, RelayView, RelayEvent> = {
   name: "協力お絵かき",
   summary: "みんなで1枚の絵をリレーで描いて、当てる人に伝えよう! 早く当たるほど高得点",
+  howTo: {
+    goal: "みんなで1枚の絵を描き足して、当てる人にお題を伝える。",
+    flow: [
+      "お題が見えるのは描く人だけ。当てる人は絵だけを見る",
+      "1人ずつ順番に、短い時間で線を描き足していく",
+      "当てる人は、絵が増えるたびに1回だけ答えられる",
+      "少ない線で当たるほど、チームの得点が高い",
+    ],
+  },
   icon: "🖍️",
   bots: false,
   options: [

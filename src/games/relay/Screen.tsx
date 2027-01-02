@@ -10,6 +10,13 @@ import type { ScreenProps } from "../screens.ts";
 import { type GuessEntry, type RelayMove, STROKE_REPLAY_MS, TEXT_LENGTH } from "./rules.ts";
 import "./style.css";
 
+/**
+ * How long past the deadline an unfinished drawing waits to be handed in. A wrong
+ * guess at the last moment puts the deadline off, and news of it takes a while to
+ * arrive. Well within the grace the server gives.
+ */
+const LATE_NEWS_MS = 600;
+
 type Props = ScreenProps<"relay">;
 type Table = Props["table"];
 type Send = (move: RelayMove) => void;
@@ -49,7 +56,8 @@ export function RelayScreen({ client, snapshot, view, table }: Props) {
         <Reveal view={view} table={table} clock={client.clock} busy={snapshot.busy} send={send} />
       ) : isDrawing ? (
         <DrawDesk
-          key={`${picture}:${step}`}
+          // The prompt tells a new match from an abandoned one.
+          key={`${word}:${picture}:${step}`}
           client={client}
           deadline={view.deadline}
           picture={picture}
@@ -208,7 +216,7 @@ function DrawDesk({
   const expire = useEffectEvent(handIn);
   useEffect(() => {
     if (deadline === null || busy) return;
-    const timer = setTimeout(() => expire(), Math.max(0, deadline - client.clock.now()));
+    const timer = setTimeout(() => expire(), Math.max(0, deadline + LATE_NEWS_MS - client.clock.now()));
     return () => clearTimeout(timer);
   }, [client, deadline, busy]);
 

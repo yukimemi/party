@@ -110,6 +110,14 @@ function reveal(state: ItoState): ItoEvent[] {
 export const ito: GameRules<ItoState, ItoView, ItoEvent> = {
   name: "ito",
   summary: "1〜100の秘密の数字を言葉だけでたとえて、小さい順に並べよう。全員協力ゲーム!",
+  howTo: {
+    goal: "全員で協力して、秘密の数字を小さい順に並べきる。",
+    flow: [
+      "1〜100の数字が、1人ずつ配られる",
+      "お題に合わせて、自分の数字を言葉でたとえる",
+      "たとえを聞いて、場に小さい順にカードを出していく",
+    ],
+  },
   icon: "🧵",
   bots: true,
   takeover: true,

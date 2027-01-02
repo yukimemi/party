@@ -4,3 +4,6 @@
 interface Navigator {
   readonly audioSession?: { type: "auto" | "playback" | "ambient" | "play-and-record" };
 }
+
+/** Short commit hash of this build, injected by vite.config.ts. */
+declare const __BUILD__: string;

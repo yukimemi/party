@@ -33,9 +33,6 @@ export const GAMES = {
 export type GameId = keyof typeof GAMES;
 export const GAME_IDS = Object.keys(GAMES) as GameId[];
 
-/** What a phone shows from a build whose hello did not list its games yet. */
-export const UNLISTED_GAMES: readonly GameId[] = GAME_IDS.filter((id) => id !== "relay");
-
 /** What each game puts on the table. */
 export interface Tables {
   draw: DrawView;

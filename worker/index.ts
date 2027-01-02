@@ -1,12 +1,9 @@
 import { DurableObject } from "cloudflare:workers";
 import type { ClientMessage, ServerMessage } from "../src/game/protocol.ts";
-import { GAME_IDS } from "../src/games/registry.ts";
 import {
   createRoom,
   drop,
   finishTuning,
-  gamesOf,
-  gamesOn,
   handle,
   join,
   nextAction,
@@ -67,8 +64,6 @@ interface Seated {
   id: string;
   /** When the phone last pinged. */
   heard: number;
-  /** What its build can show; a phone that is sent any other game breaks. */
-  games: readonly string[];
 }
 
 const seatedOn = (ws: WebSocket) => ws.deserializeAttachment() as Seated | null;
@@ -125,18 +120,12 @@ export class Room extends DurableObject<Env> {
     if (message.t === "hello") {
       if (typeof message.token !== "string" || message.token.length < 16)
         return send(ws, { t: "denied", reason: "badMessage" });
-      const games = gamesOf(message.games);
-      // Until it is reloaded, the phone keeps retrying and gets in once the room is back on a game it knows.
-      if (!gamesOn(room).every((game) => games.includes(game))) {
-        send(ws, { t: "denied", reason: "outdated" });
-        return ws.close(4005, "outdated");
-      }
       const player = join(room, message.token, message.name, message.avatar);
       if (typeof player === "string") {
         send(ws, { t: "denied", reason: player });
         return ws.close(4003, player);
       }
-      ws.serializeAttachment({ id: player.id, heard: now, games } satisfies Seated);
+      ws.serializeAttachment({ id: player.id, heard: now } satisfies Seated);
       this.reconcileConnections(now);
       return this.commit({ events: [], applyAt: 0 }, { ws, now });
     }
@@ -171,15 +160,6 @@ export class Room extends DurableObject<Env> {
         if (result) send(peer, { t: "tuned", ...result, faults });
       }
       return this.save();
-    }
-
-    const picked = message.t === "settings" ? GAME_IDS.find((game) => game === message.game) : undefined;
-    if (picked && picked !== room.game) {
-      const behind = this.ctx.getWebSockets().some((peer) => {
-        const seated = seatedOn(peer);
-        return seated && !seated.games.includes(picked);
-      });
-      if (behind) return send(ws, { t: "denied", reason: "outdated" });
     }
 
     const result = handle(room, id, message, now, random);

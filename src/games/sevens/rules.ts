@@ -163,6 +163,14 @@ function pass(state: SevensState, seat: Seat): SevensEvent[] {
 export const sevens: GameRules<SevensState, SevensView, SevensEvent> = {
   name: "七並べ",
   summary: "7からとなりへ、順番にカードを並べる。止めたいカードは、にぎりしめて…パス!",
+  howTo: {
+    goal: "手札を先に出し切る。",
+    flow: [
+      "7のカードから、となりの数字へ順番に並べる",
+      "出せるカードがないときはパスする",
+      "パスできる回数には限りがある。使いすぎに注意",
+    ],
+  },
   icon: "7️⃣",
   bots: true,
   options: [

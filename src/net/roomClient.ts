@@ -4,7 +4,7 @@ import { contextTimeAt, getAudio, holdAudio, unlockAudio } from "../audio/engine
 import { Mic } from "../audio/mic.ts";
 import { type Banner, celebrate } from "../fx/director.ts";
 import type { ClientMessage, Denial, RoomView, ServerMessage, TimedEvent } from "../game/protocol.ts";
-import { GAME_IDS, type GameId } from "../games/registry.ts";
+import type { GameId } from "../games/registry.ts";
 import { type GameScreen, SCREENS } from "../games/screens.ts";
 import { AUDIO_OFFSET_LIMIT, getPrefs, setPrefs } from "../prefs.ts";
 import { ServerClock } from "./clock.ts";
@@ -35,6 +35,8 @@ const PONG_MS = 4000;
 const TOO_LATE_MS = 150;
 /** From the first beep of a sound check to the end of the last. */
 const SOUNDCHECK_MS = 2000;
+/** How long a newer build gets to start installing before the page reloads regardless. */
+const UPDATE_MS = 5000;
 
 let nextKey = 1;
 
@@ -237,7 +239,7 @@ export class RoomClient {
         // Seating can bring timed cues with it. Don't ask until we can place them on the server clock.
         sampled = true;
         const { token, name, avatar } = getPrefs();
-        this.send({ t: "hello", token, name, avatar, games: GAME_IDS });
+        this.send({ t: "hello", token, name, avatar });
       }
     };
     ws.onclose = () => this.lost(ws);
@@ -326,7 +328,39 @@ export class RoomClient {
     }
   }
 
+  /**
+   * Fetches the build the room is on. The service worker goes first: until it
+   * has the new one, a reload would only bring the old one back.
+   */
+  private update() {
+    this.close();
+    const reload = () => location.reload();
+    // Missing on plain http, as on a home network.
+    const worker = navigator.serviceWorker as ServiceWorkerContainer | undefined;
+    worker?.addEventListener("controllerchange", reload, { once: true });
+    // Settles once the new script is fetched and, if it changed, installing.
+    const checked = worker
+      ?.getRegistration()
+      .then(async (registration) => {
+        await registration?.update();
+        return registration;
+      })
+      .catch(() => undefined);
+    // A slow fetch or install is still on its way: reloading now would bring back
+    // the old build, and nothing on it would notice the new one taking over.
+    setTimeout(async () => {
+      const registration = await checked;
+      const incoming = registration?.installing ?? registration?.waiting;
+      if (!incoming) return reload();
+      incoming.addEventListener("statechange", () => {
+        if (incoming.state === "redundant") reload();
+      });
+    }, UPDATE_MS);
+  }
+
   private enqueue(view: RoomView, events: TimedEvent[], applyAt: number) {
+    // A game added since this page was loaded: there is no screen for it here.
+    if (!(view.game in SCREENS)) return this.update();
     // Another tab of this browser is the same player; when it goes to sleep it
     // drops the part for this one too, so a tab still sounding claims it back.
     // Checked here, not on the staged view, so it happens before the music runs out.
