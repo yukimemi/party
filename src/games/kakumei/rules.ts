@@ -118,6 +118,14 @@ function pendingView({ seats, pending, dir, finished, fallen }: Game): KakumeiVi
 export const kakumei: GameRules<KakumeiState, KakumeiView, KakumeiEvent> = {
   name: "革命",
   summary: "みんなで大富豪。同じ数字を4枚出せば、強さがまるごとひっくり返る",
+  howTo: {
+    goal: "手札を出し切って、いちばん早くあがる。",
+    flow: [
+      "場より強い同じ枚数のカードを順に出す",
+      "出せないときはパス。全員パスで場が流れる",
+      "同じ数字を4枚出すと革命。強さが逆転する",
+    ],
+  },
   icon: "👑",
   bots: true,
   options: OPTIONS,

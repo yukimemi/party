@@ -165,6 +165,14 @@ function take(game: Game, seat: number, move: unknown, { rng, isAway }: Company)
 export const ippatsu: GameRules<IppatsuState, IppatsuView, GameEvent> = {
   name: "一発",
   summary: "リーチ麻雀。空いた席には CPU が座り、あとから来た人は CPU と交代できる",
+  howTo: {
+    goal: "リーチ麻雀で、持ち点の多い順位を目指して和了する。",
+    flow: [
+      "牌を1枚引いて、1枚捨てる",
+      "手牌を4組+雀頭にそろえたら、ツモかロンで和了",
+      "空席はCPUが座り、あとから来た人は交代できる",
+    ],
+  },
   icon: "🀄",
   bots: true,
   takeover: true,

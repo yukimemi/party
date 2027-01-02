@@ -131,6 +131,14 @@ function eliminate(state: NgwordState, who: string, reason: OutReason, guess?: s
 export const ngword: GameRules<NgwordState, NgwordView, NgwordEvent> = {
   name: "NGワード",
   summary: "みんなのNGワードは見えるのに、自分のだけはわからない。会話で自分のワードを当てよう。言ったらアウト!",
+  howTo: {
+    goal: "会話の中で自分のNGワードを当てる。言ったらアウト。",
+    flow: [
+      "自分以外の人のNGワードが見える",
+      "自分のワードは見えないので、会話でヒントを探る",
+      "自分のワードがわかったら答える",
+    ],
+  },
   icon: "🤐",
   bots: false,
   options: [
