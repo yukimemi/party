@@ -1,6 +1,7 @@
 import type { GameRules } from "../game/module.ts";
 import { baba, type BabaEvent, type BabaView } from "./baba/rules.ts";
 import { blackjack, type BlackjackEvent, type BlackjackView } from "./blackjack/rules.ts";
+import { dare, type DareEvent, type DareView } from "./dare/rules.ts";
 import { dice, type DiceEvent, type DiceView } from "./dice/rules.ts";
 import { draw, type DrawEvent, type DrawView } from "./draw/rules.ts";
 import { ippatsu, type IppatsuEvent, type IppatsuView } from "./ippatsu/rules.ts";
@@ -26,6 +27,7 @@ export const GAMES = {
   ngword,
   minority,
   likely,
+  dare,
   jinrou,
   dice,
   baba,
@@ -49,6 +51,7 @@ export interface Tables {
   ngword: NgwordView;
   minority: MinorityView;
   likely: LikelyView;
+  dare: DareView;
   kakumei: KakumeiView;
   rasuichi: RasuichiView;
   ippatsu: IppatsuView;
@@ -70,6 +73,7 @@ export interface Events {
   ngword: NgwordEvent;
   minority: MinorityEvent;
   likely: LikelyEvent;
+  dare: DareEvent;
   kakumei: KakumeiEvent;
   rasuichi: RasuichiEvent;
   ippatsu: IppatsuEvent;
