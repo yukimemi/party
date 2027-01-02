@@ -16,6 +16,8 @@ export interface Prefs {
   showYaku: boolean;
   /** The room to offer on the home screen, or null after leaving it. */
   lastRoom: string | null;
+  /** Games whose how-to page this phone has already shown. */
+  seenHowTo: string[];
 }
 
 export const AUDIO_OFFSET_LIMIT = 300;
@@ -34,6 +36,7 @@ function load(): Prefs {
     assist: true,
     showYaku: true,
     lastRoom: null,
+    seenHowTo: [],
   };
   try {
     return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Prefs>) };

@@ -20,6 +20,8 @@ import { QUIZ_SHOUTS, soundQuiz, stageQuiz } from "./quiz/stage.ts";
 import { reduceRasuichi } from "./rasuichi/reduce.ts";
 import { RasuichiScreen } from "./rasuichi/Screen.tsx";
 import { RASUICHI_SHOUTS, soundRasuichi, stageRasuichi } from "./rasuichi/stage.ts";
+import { RelayRecap, RelayScreen } from "./relay/Screen.tsx";
+import { RELAY_SHOUTS, soundRelay, stageRelay } from "./relay/stage.ts";
 import { IppatsuRecap } from "./ippatsu/Recap.tsx";
 import { reduceIto } from "./ito/reduce.ts";
 import { ItoRecap, ItoScreen } from "./ito/Screen.tsx";
@@ -172,6 +174,17 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
     reduce: reduceSevens,
     refusals: SEVENS_REFUSALS,
     shouts: SEVENS_SHOUTS,
+  },
+  relay: {
+    Screen: RelayScreen,
+    Recap: RelayRecap,
+    stage: stageRelay,
+    sound: soundRelay,
+    refusals: {
+      tooLate: "ひと足遅かった!",
+      alreadyGuessed: "この手番はもう答えました",
+    },
+    shouts: RELAY_SHOUTS,
   },
   tap: {
     Screen: TapScreen,

@@ -1000,3 +1000,41 @@ body:has(.home) {
     animation-delay: 0ms;
   }
 }
+
+/* ---------- how to play ---------- */
+
+.howto h3 {
+  margin-top: 0.9rem;
+}
+
+/* Long rules scroll; the way out stays in reach below them. */
+.howto[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.howto > div {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.settings.howto > .buttons {
+  margin: 0;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.howto-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-left: 1.4rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.build {
+  align-self: center;
+  margin-bottom: 0.5rem;
+  color: rgb(255 255 255 / 0.35);
+  font-size: 0.7rem;
+}

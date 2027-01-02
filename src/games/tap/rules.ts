@@ -90,7 +90,14 @@ export type TapEvent =
  * (1-based) of the match started at `match`. Times are relative, so only
  * these two can tell a late hand-in for another round from one for this.
  */
-export type TapMove = { t: "taps"; match: number; round: number; ms: number[] };
+export type TapMove = {
+  t: "taps";
+  match: number;
+  round: number;
+  ms: number[];
+  /** How many holds of the round the times leave out. */
+  holds: number;
+};
 
 /** How long a round takes, from its start. */
 export function windowOf({ kind, targetMs, beatMs }: Round): number {
@@ -222,12 +229,15 @@ function record(state: TapState, id: string, ms: number[]): TapEvent[] {
 function submit(
   state: TapState,
   id: string,
-  { match, round: number, ms }: Partial<Record<string, unknown>>,
-  { now, openedAt }: Company,
+  { match, round: number, ms, holds }: Partial<Record<string, unknown>>,
+  company: Company,
 ): TapEvent[] | Refusal {
+  const { now, openedAt } = company;
   if (
     typeof match !== "number" ||
     !Number.isInteger(number) ||
+    !Number.isInteger(holds) ||
+    (holds as number) > company.holds ||
     !Array.isArray(ms) ||
     ms.length > MAX_TAPS ||
     !ms.every((t, i) => typeof t === "number" && Number.isFinite(t) && (i === 0 || t >= ms[i - 1]))
@@ -241,6 +251,9 @@ function submit(
     now < openedAt
   )
     return "tooLate";
+  // Timed before the phone heard of a hold: some of it may have been pressed
+  // while the room stood still. It is sent again, timed afresh.
+  if ((holds as number) < company.holds) return "missedHold";
   // Nobody can claim a press that is still to come.
   const upTo = Math.min(windowOf(round(state)), now - openedAt);
   return record(state, id, (ms as number[]).map((t) => Math.max(0, Math.min(upTo, t))));
@@ -282,6 +295,15 @@ function limitOf(state: TapState): Required<Limit> {
 export const tap: GameRules<TapState, TapView, TapEvent> = {
   name: "連打・タイミング",
   summary: "連打に、ぴったり何秒、リズムキープ。全員いっせいに押して、指先で勝負!",
+  howTo: {
+    goal: "全員いっせいにボタンを押して、うまく押せた順に点が入る。",
+    flow: [
+      "「連打」は、5秒間でいちばん多く押した人が勝ち",
+      "「ぴったり」は、決められた秒数になったと思った瞬間に1回押す",
+      "「リズム」は、4拍きいたら、音が消えても同じテンポで8回押す",
+      "押した時刻で決まるので、通信が遅くても不利にならない",
+    ],
+  },
   icon: "⏱️",
   bots: true,
   takeover: true,

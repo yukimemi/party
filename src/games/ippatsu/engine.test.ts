@@ -491,5 +491,5 @@ describe("whole games", () => {
       for (const win of game.outcome?.wins ?? []) for (const { name } of win.value.yaku) seen.add(name);
     }
     expect(seen.size).toBeGreaterThan(8);
-  }, 60_000);
+  });
 });

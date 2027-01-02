@@ -156,6 +156,14 @@ const isOver = ({ ids, out }: DiceState) => out.length === ids.length - 1;
 export const dice: GameRules<DiceState, DiceView, DiceEvent> = {
   name: "ダウトダイス",
   summary: "サイコロはコップの中。全員の目を読んで数を競り上げ、ウソだと思ったら「ダウト!」",
+  howTo: {
+    goal: "自分のサイコロの目と相手の宣言から、ウソを見抜いて勝ち残る。",
+    flow: [
+      "各自のサイコロを、自分だけがこっそり見る",
+      "順番に、全員のサイコロに「◯の目が□個ある」と競り上げる",
+      "ウソだと思ったら「ダウト!」。負けた人がサイコロを1つ失う",
+    ],
+  },
   icon: "🎲",
   bots: true,
   options: [

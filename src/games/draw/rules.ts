@@ -1,6 +1,6 @@
 import { type GameRules, rank, type Refusal, shuffled } from "../../game/module.ts";
 import { cleanText, sameWord } from "../../game/text.ts";
-import { isArt, type Stroke } from "./art.ts";
+import { isArt, REPLAY_MS, type Stroke } from "../../sketch/art.ts";
 import { WORDS } from "./words.ts";
 
 export const TEXT_LENGTH = 20;
@@ -151,6 +151,14 @@ function heart(state: DrawState, id: string, index: number): DrawEvent[] | Refus
 export const draw: GameRules<DrawState, DrawView, DrawEvent> = {
   name: "お絵かき伝言",
   summary: "お題を絵にして、次の人が当てて、また絵にして…。最後は何になっている?",
+  howTo: {
+    goal: "お題が、絵と答えの伝言を経て何に変わるかを楽しむ。",
+    flow: [
+      "お題を絵にして、次の人に渡す",
+      "絵を見た人が、それが何かを答える",
+      "答えをまた絵にして渡し、最後に全員分の流れを見る",
+    ],
+  },
   icon: "🎨",
   bots: false,
   options: [
@@ -278,7 +286,5 @@ export const draw: GameRules<DrawState, DrawView, DrawEvent> = {
   },
 };
 
-/** How long a drawing takes to redraw itself. */
-export const REPLAY_MS = 2600;
 /** For everyone who worked on a book that came out right. */
 const MATCH_POINTS = 2;

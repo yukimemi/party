@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type Company, defaultsOf } from "../../game/module.ts";
 import { wolf, type WolfMove } from "./rules.ts";
 
-const company: Company = { rng: Math.random, now: 0, openedAt: 0, isCpu: () => false, isAway: () => false };
+const company: Company = { rng: Math.random, now: 0, openedAt: 0, holds: 0, isCpu: () => false, isAway: () => false };
 
 function begin(players: number, options = {}) {
   const ids = Array.from({ length: players }, (_, i) => `p${i}`);

@@ -252,7 +252,7 @@ describe("room", () => {
     const { turnAt } = viewFor(room, a);
     must(room, a, { t: "pause" }, open + 1000);
     must(room, a, { t: "resume" }, open + 61_000);
-    expect(viewFor(room, a).turnAt).toBe(turnAt! + 60_000);
+    expect(viewFor(room, a)).toMatchObject({ turnAt: turnAt! + 60_000, holds: [{ at: open + 1000, ms: 60_000 }] });
     const move = vi.spyOn(gameOf("draw"), "move");
     must(room, a, write(0, "犬"), open + 62_000);
     expect(move.mock.lastCall![3]).toMatchObject({ now: open + 62_000, openedAt: open + 60_000 });
@@ -261,11 +261,13 @@ describe("room", () => {
 
   it("lets only the host abandon a round, which then never counted", () => {
     const { room, ids: [a, b] } = roomOf("a", "b");
-    must(room, a, { t: "start" });
+    room.pending = must(room, a, { t: "start" });
     must(room, b, { t: "pause" });
     expect(handle(room, b, { t: "lobby" }, 0, rng)).toBe("notHost");
     must(room, a, { t: "lobby" });
     expect(viewFor(room, a)).toMatchObject({ phase: "lobby", paused: null, round: 0 });
+    // The abandoned game's cues are not handed to a phone joining the lobby.
+    expect(room.pending).toBeUndefined();
     must(room, a, { t: "start" });
     expect(viewFor(room, a)).toMatchObject({ phase: "play", round: 1 });
   });

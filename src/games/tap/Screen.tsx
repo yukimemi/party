@@ -67,7 +67,11 @@ export function TapScreen({ client, snapshot, view, table }: Props) {
           view={view}
           table={table}
           online={snapshot.status === "online"}
-          refused={snapshot.notice?.reason === "paused" ? snapshot.notice.key : null}
+          refused={
+            snapshot.notice?.reason === "paused" || snapshot.notice?.reason === "missedHold"
+              ? snapshot.notice.key
+              : null
+          }
           send={(move: TapMove) => client.send({ t: "move", move })}
         />
       ) : (
@@ -125,7 +129,7 @@ function Play({
   view: RoomView;
   table: Table;
   online: boolean;
-  /** The latest move this phone had turned down for the room being on hold. */
+  /** The latest move this phone had turned down for a hold, current or missed. */
   refused: number | null;
   send: (move: TapMove) => void;
 }) {
@@ -135,10 +139,20 @@ function Play({
   const windowMs = windowOf(round);
   const seated = view.you in table.scores;
   const paused = view.paused !== null;
-  /** Milliseconds from the start of the round, in the order pressed. */
-  const [taps, setTaps] = useState<number[]>([]);
+  /** Server time of each press, in the order pressed. */
+  const [stamps, setStamps] = useState<number[]>([]);
+  /** Milliseconds from the start of the round, with the time on hold left out. */
+  const taps = sinceStart(stamps, startAt, view.holds);
+  /** A "just" round takes one press. */
+  const pressedOut = kind === "just" && taps.length > 0;
+  /**
+   * The end of the round this phone saw go by. A pause it had not heard of
+   * in time puts the end off, and so gives back the time that was left.
+   */
+  const [passedEnd, setPassedEnd] = useState<number | null>(null);
+  const endAt = startAt + windowMs;
   /** Nothing more to press: the round is over for this phone. */
-  const [final, setFinal] = useState(false);
+  const final = pressedOut || passedEnd === endAt;
   const now = useNow(clock, !paused);
   const elapsed = now - startAt;
   const started = elapsed >= 0;
@@ -150,13 +164,13 @@ function Play({
     if (paused || final) return;
     let timer = 0;
     const check = () => {
-      const left = startAt + windowMs - clock.now();
-      if (left <= 0) setFinal(true);
+      const left = endAt - clock.now();
+      if (left <= 0) setPassedEnd(endAt);
       else timer = window.setTimeout(check, left);
     };
-    timer = window.setTimeout(check, Math.max(0, startAt + windowMs - clock.now()));
+    timer = window.setTimeout(check, Math.max(0, endAt - clock.now()));
     return () => clearTimeout(timer);
-  }, [clock, startAt, windowMs, paused, final]);
+  }, [clock, endAt, paused, final]);
 
   // Handed in once; again only if the connection may have lost it, or the
   // room turned it down while on hold, and only while the server still waits for it.
@@ -165,7 +179,7 @@ function Play({
   const handIn = useEffectEvent(() => {
     if (sentRef.current || clock.now() >= startAt + windowMs + GRACE_MS) return;
     sentRef.current = true;
-    send({ t: "taps", match: table.match, round: table.number, ms: taps });
+    send({ t: "taps", match: table.match, round: table.number, ms: taps, holds: view.holds.length });
   });
   useEffect(() => {
     if (!online || refused !== refusedRef.current) {
@@ -199,12 +213,12 @@ function Play({
 
   const press = (age: number) => {
     if (!live) return;
-    const at = Math.round(clock.now() - age - startAt);
+    const stamp = clock.now() - age;
+    const at = stamp - startAt;
     if (at < 0 || at > windowMs) return;
-    setTaps((before) =>
-      before.length >= MAX_TAPS ? before : [...before, Math.max(before.at(-1) ?? 0, at)],
+    setStamps((before) =>
+      before.length >= MAX_TAPS ? before : [...before, Math.max(before.at(-1) ?? stamp, stamp)],
     );
-    if (kind === "just") setFinal(true);
     buzz([15]);
     const audio = getAudio();
     if (audio) playPress(audio);
@@ -265,6 +279,23 @@ function Play({
       </div>
     </>
   );
+}
+
+/**
+ * Presses as the round counts them. A press made while the room was on hold,
+ * which a phone that was offline or slow to hear of the hold can make, never
+ * happened, nor did one that a hold before the start turns into a press
+ * before it; one made after a hold is as far in as the time that ran.
+ */
+function sinceStart(stamps: number[], startAt: number, holds: RoomView["holds"]): number[] {
+  const taps: number[] = [];
+  for (const stamp of stamps) {
+    if (holds.some(({ at, ms }) => stamp >= at && stamp < at + ms)) continue;
+    const later = holds.reduce((sum, { at, ms }) => (at > stamp ? sum + ms : sum), 0);
+    const since = Math.round(stamp - startAt + later);
+    if (since >= 0) taps.push(since);
+  }
+  return taps;
 }
 
 /** What the round looks like so far. */

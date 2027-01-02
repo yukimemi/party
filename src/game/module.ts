@@ -36,6 +36,8 @@ export interface Company {
    * while events play out.
    */
   openedAt: number;
+  /** How many times the room has been on hold since the choice on the table came up. */
+  holds: number;
   /** Nobody is holding this seat's phone: a CPU, or one covering for somebody. */
   isCpu(id: string): boolean;
   /** As above, or the phone has only just dropped off. */
@@ -60,6 +62,8 @@ export interface GameRules<State, View extends object, Event extends { type: str
   name: string;
   /** One line under the name in the lobby. */
   summary: string;
+  /** The one-screen rules shown to first-time players. Japanese, each step short. */
+  howTo: { goal: string; flow: readonly string[] };
   icon: string;
   /** Whether the CPU can sit in from the start. */
   bots: boolean;

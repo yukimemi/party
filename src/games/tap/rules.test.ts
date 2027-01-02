@@ -19,8 +19,14 @@ function begin(players: number, options: Record<string, number> = {}) {
   say(ids[0], { t: "settings", game: "tap", options }, 0);
   say(ids[0], { t: "start" }, 0);
   const move = (id: string, m: unknown, now: number) => say(id, { t: "move", move: m as TapMove }, now);
-  const taps = (id: string, ms: unknown, now: number, round = table().number, match = table().match) =>
-    move(id, { t: "taps", match, round, ms }, now);
+  const taps = (
+    id: string,
+    ms: unknown,
+    now: number,
+    round = table().number,
+    match = table().match,
+    holds = viewFor(room, ids[0]).holds.length,
+  ) => move(id, { t: "taps", match, round, ms, holds }, now);
   const table = (id = ids[0]) => viewFor(room, id).table as TableOf<"tap">;
   /** Runs the clock to the next thing that happens by itself. */
   const pass = () => {
@@ -204,6 +210,11 @@ describe("tap", () => {
     say(b, { t: "resume" }, at + 60_600);
     expect(opens()).toBe(at + 60_000);
     expect(nextAction(room)!.at).toBe(due + 60_000);
+    // Timed by a phone that never heard of the hold: it may have been pressed during it.
+    const before = structuredClone(room);
+    expect(taps(a, [targetMs], at + 60_000 + targetMs + 100, undefined, undefined, 0)).toBe("missedHold");
+    expect(room).toEqual(before);
+    expect(taps(a, [targetMs], at + 60_000 + targetMs + 100, undefined, undefined, 2)).toBe("badMove");
     taps(a, [targetMs + 40], at + 60_000 + targetMs + 100);
     taps(b, [targetMs - 80], at + 60_000 + targetMs + 100);
     expect(table().settled!.values).toEqual({ [a]: 40, [b]: -80 });
