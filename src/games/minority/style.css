@@ -1,0 +1,449 @@
+/* Nested, so that no two games can restyle each other. */
+.room[data-game="minority"] {
+  --bg-2: #23252f;
+  --glow: #5d6177;
+
+  .minority {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(100%, 520px);
+    min-height: 0;
+    margin-inline: auto;
+    padding: 0.5rem 0.9rem max(0.9rem, env(safe-area-inset-bottom));
+    overflow: hidden auto;
+  }
+
+  .minority-scores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    justify-content: center;
+  }
+
+  .minority-scores li {
+    display: grid;
+    flex: 0 1 calc(20% - 0.25rem);
+    grid-template-columns: auto auto;
+    gap: 0 0.3rem;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 0.15rem 0.2rem;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: rgb(0 0 0 / 0.3);
+    transition: background 0.2s;
+  }
+
+  .minority-scores li[data-me="true"] {
+    border-color: var(--cyan);
+  }
+
+  .minority-scores li[data-done="true"] {
+    background: rgb(95 227 161 / 0.28);
+  }
+
+  .minority-scores li[data-won="true"] {
+    background: rgb(255 215 94 / 0.38);
+  }
+
+  .minority-scores li[data-away="true"] {
+    opacity: 0.5;
+  }
+
+  .minority-scores span {
+    position: relative;
+    font-size: 1.15rem;
+    line-height: 1.35;
+  }
+
+  .minority-scores i {
+    position: absolute;
+    bottom: -0.1rem;
+    left: -0.45rem;
+    display: grid;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
+    background: #5fe3a1;
+    color: #0b2416;
+    font-size: 0.6rem;
+    font-style: normal;
+    line-height: 1;
+    animation: pop 0.25s cubic-bezier(0.2, 1.5, 0.4, 1);
+    place-items: center;
+  }
+
+  .minority-scores b {
+    font-size: 1rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    animation: pop 0.4s cubic-bezier(0.2, 1.8, 0.4, 1);
+  }
+
+  .minority-scores small {
+    grid-column: 1 / -1;
+    overflow: hidden;
+    font-size: 0.68rem;
+    line-height: 1.3;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ask {
+    flex-shrink: 0;
+    padding: 0.55rem 0.9rem 0.7rem;
+    border: 3px solid #15161c;
+    border-radius: 20px;
+    background: #f7f5ef;
+    color: #15161c;
+    box-shadow:
+      0 0 0 3px #f7f5ef,
+      0 8px 24px rgb(0 0 0 / 0.35);
+    margin: 3px;
+  }
+
+  .ask > p {
+    display: flex;
+    gap: 0.35rem;
+    align-items: baseline;
+  }
+
+  .ask > p b {
+    font-family: var(--display);
+    font-weight: 400;
+  }
+
+  .ask > p small {
+    color: #5c5f6e;
+    font-size: 0.78rem;
+  }
+
+  .ask > p span {
+    margin-left: auto;
+    padding: 0.05rem 0.55rem;
+    border-radius: 99px;
+    background: #15161c;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .ask h2 {
+    margin: 0.35rem 0 0;
+    font-size: clamp(1.2rem, 6.2vw, 1.7rem);
+    line-height: 1.35;
+    text-align: center;
+    word-break: auto-phrase;
+  }
+
+  .minority-status {
+    flex-shrink: 0;
+    font-size: 1.02rem;
+    font-weight: 800;
+    line-height: 1.7rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .minority[data-phase="show"] .minority-status {
+    color: var(--gold);
+  }
+
+  .sides {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+    min-height: 190px;
+    max-height: 400px;
+  }
+
+  .sides > li {
+    min-width: 0;
+    min-height: 0;
+    container-type: inline-size;
+  }
+
+  .side {
+    --tone: #e2521d;
+    --edge: #8c2a06;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 0.5rem 0.35rem;
+    border: 3px solid transparent;
+    border-radius: 22px;
+    background: var(--tone);
+    box-shadow: 0 6px 0 var(--edge);
+    color: #fff;
+    transition:
+      transform 0.06s,
+      opacity 0.2s;
+  }
+
+  .side[data-side="1"] {
+    --tone: #1470c9;
+    --edge: #073d76;
+  }
+
+  .side > b {
+    /* As big as its one line allows. */
+    font-size: min(var(--most, 1.3rem), 84cqi / var(--chars));
+    font-weight: 800;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  button.side {
+    --most: 2.4rem;
+
+    gap: 0.5rem;
+    justify-content: center;
+  }
+
+  button.side:active:not(:disabled),
+  button.side[data-mine="true"] {
+    box-shadow: 0 1px 0 var(--edge);
+    transform: translateY(5px);
+  }
+
+  button.side > small {
+    padding: 0.1rem 0.7rem;
+    border-radius: 99px;
+    background: #fff;
+    color: #15161c;
+    font-size: 0.8rem;
+    font-weight: 800;
+    animation: pop 0.25s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+
+  .side[data-mine="true"] {
+    border-color: #fff;
+  }
+
+  .side[data-other="true"] {
+    opacity: 0.5;
+  }
+
+  .side[data-won="false"] {
+    opacity: 0.65;
+  }
+
+  .side[data-won="true"] {
+    border-color: var(--gold);
+    box-shadow:
+      0 6px 0 var(--edge),
+      0 0 30px rgb(255 215 94 / 0.6);
+  }
+
+  .side strong {
+    font-family: var(--display);
+    font-size: 2.6rem;
+    font-weight: 400;
+    line-height: 1.15;
+    animation: thump 0.45s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+
+  .minority[data-phase="count"] .side strong {
+    margin-block: auto;
+    font-size: 4.5rem;
+    animation: wonder 0.32s ease-in-out infinite alternate;
+  }
+
+  .minority[data-phase="count"] li + li .side strong {
+    animation-delay: -0.32s;
+  }
+
+  .voters {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    margin-top: 0.2rem;
+    overflow: hidden auto;
+  }
+
+  .voters li {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    padding: 0 0.4rem;
+    border-radius: 8px;
+    line-height: 1.45;
+    animation: pop 0.35s 0.15s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+  }
+
+  .voters li[data-me="true"] {
+    background: rgb(255 255 255 / 0.28);
+  }
+
+  .voters span {
+    font-size: 0.95rem;
+  }
+
+  .voters small {
+    overflow: hidden;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .minority-missed {
+    flex-shrink: 0;
+    overflow: hidden;
+    margin-top: 0.3rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    .minority-scores li {
+      flex-basis: calc(10% - 0.25rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .side strong,
+    .minority[data-phase="count"] .side strong,
+    .voters li,
+    .minority-scores b,
+    .minority-scores i {
+      animation: none;
+    }
+  }
+}
+
+@keyframes thump {
+  from {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+@keyframes wonder {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg) scale(1.08);
+  }
+}
+
+/* On the result screen, which wears no game's colours. */
+.recap-minority {
+  > ul {
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  > ul li {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 0.5rem;
+    border-radius: 16px;
+    background: var(--panel);
+    text-align: center;
+  }
+
+  > ul small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  > ul b {
+    display: block;
+    overflow: hidden;
+    font-family: var(--display);
+    font-size: 1.05rem;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  details {
+    margin-top: 0.6rem;
+    border-radius: 16px;
+    background: var(--panel);
+  }
+
+  summary {
+    min-height: 44px;
+    padding: 0.6rem 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+/* The standings style every list on that screen. */
+.result .recap-minority {
+  ul li {
+    display: block;
+    animation: none;
+  }
+
+  ol {
+    gap: 0;
+    padding: 0 1rem 0.6rem;
+  }
+
+  ol li {
+    display: block;
+    min-height: 0;
+    padding: 0.55rem 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    animation: none;
+  }
+
+  ol p {
+    font-size: 0.9rem;
+  }
+
+  ol div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+  }
+
+  ol span {
+    display: flex;
+    gap: 0.4rem;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0.1rem 0.6rem;
+    border-radius: 10px;
+    background: rgb(0 0 0 / 0.28);
+    font-size: 0.82rem;
+  }
+
+  ol span b {
+    font-family: var(--display);
+    font-weight: 400;
+  }
+
+  ol span[data-won="true"] {
+    background: rgb(255 215 94 / 0.24);
+    color: var(--gold);
+  }
+
+  ol small {
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+}
