@@ -20,6 +20,7 @@ const NOTICES: Partial<Record<Denial, string>> = {
   paused: "中断中です",
   playing: "ゲームを中断してから試してください",
   tuning: "いま音を合わせているところです",
+  outdated: "古い画面のままの人がいます。ページを読み込み直してもらってください",
 };
 
 export function Room({ client }: { client: RoomClient }) {

@@ -14,7 +14,7 @@ import {
   type TuningFault,
   type TuningSlot,
 } from "../src/game/protocol.ts";
-import { type AnyGame, GAME_IDS, type GameEvent, type GameId, gameOf } from "../src/games/registry.ts";
+import { type AnyGame, GAME_IDS, type GameEvent, type GameId, gameOf, UNLISTED_GAMES } from "../src/games/registry.ts";
 import type { Track } from "../src/games/songs.ts";
 
 /** How long after a phone was last heard from the CPU steps in for it. */
@@ -169,6 +169,16 @@ function newPlayer(room: RoomState, who: Pick<Player, "token" | "name" | "avatar
 }
 
 const cpuInPlay = (room: RoomState) => room.players.find((p) => p.token === null && isPlaying(room, p.id));
+
+/** The games a phone can show, going by what its hello listed. */
+export function gamesOf(listed: unknown): readonly string[] {
+  if (!Array.isArray(listed)) return UNLISTED_GAMES;
+  return listed.filter((game): game is string => typeof game === "string").slice(0, GAME_IDS.length);
+}
+
+/** Every game a phone in this room may be shown before the host picks another. */
+export const gamesOn = (room: RoomState): GameId[] =>
+  room.play && room.play.game !== room.game ? [room.play.game, room.game] : [room.game];
 
 export function join(
   room: RoomState,

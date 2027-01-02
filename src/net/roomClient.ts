@@ -4,7 +4,7 @@ import { contextTimeAt, getAudio, holdAudio, unlockAudio } from "../audio/engine
 import { Mic } from "../audio/mic.ts";
 import { type Banner, celebrate } from "../fx/director.ts";
 import type { ClientMessage, Denial, RoomView, ServerMessage, TimedEvent } from "../game/protocol.ts";
-import type { GameId } from "../games/registry.ts";
+import { GAME_IDS, type GameId } from "../games/registry.ts";
 import { type GameScreen, SCREENS } from "../games/screens.ts";
 import { AUDIO_OFFSET_LIMIT, getPrefs, setPrefs } from "../prefs.ts";
 import { ServerClock } from "./clock.ts";
@@ -237,7 +237,7 @@ export class RoomClient {
         // Seating can bring timed cues with it. Don't ask until we can place them on the server clock.
         sampled = true;
         const { token, name, avatar } = getPrefs();
-        this.send({ t: "hello", token, name, avatar });
+        this.send({ t: "hello", token, name, avatar, games: GAME_IDS });
       }
     };
     ws.onclose = () => this.lost(ws);

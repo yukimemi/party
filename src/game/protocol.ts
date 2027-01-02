@@ -77,7 +77,8 @@ export interface TuningSlot {
 export type TuningFault = "unheard" | "unsteady";
 
 export type ClientMessage =
-  | { t: "hello"; token: string; name: string; avatar: string }
+  /** `games` lists what this build can show; builds from before it leave it out. */
+  | { t: "hello"; token: string; name: string; avatar: string; games?: readonly string[] }
   | { t: "ping"; c: number }
   | { t: "sound"; on: boolean }
   /** `options` belong to `game`, or to the one already picked. */
@@ -110,6 +111,8 @@ export type Denial =
   | "paused"
   | "playing"
   | "tuning"
+  /** Some phone still runs a build that cannot show that game. */
+  | "outdated"
   | "badMessage";
 
 export type ServerMessage =
