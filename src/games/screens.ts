@@ -4,6 +4,8 @@ import type { Audio } from "../audio/engine.ts";
 import type { Banner } from "../fx/director.ts";
 import type { RoomView, TableOf, TimedEvent } from "../game/protocol.ts";
 import type { RoomClient, Snapshot } from "../net/roomClient.ts";
+import { DareRecap, DareScreen } from "./dare/Screen.tsx";
+import { DARE_REFUSALS, DARE_SHOUTS, soundDare, stageDare } from "./dare/stage.ts";
 import { reduceDice } from "./dice/reduce.ts";
 import { DiceScreen } from "./dice/Screen.tsx";
 import { DiceRecap } from "./dice/Showdown.tsx";
@@ -135,6 +137,14 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
     score: (points) => `${points}票`,
     refusals: LIKELY_REFUSALS,
     shouts: LIKELY_SHOUTS,
+  },
+  dare: {
+    Screen: DareScreen,
+    Recap: DareRecap,
+    stage: stageDare,
+    sound: soundDare,
+    refusals: DARE_REFUSALS,
+    shouts: DARE_SHOUTS,
   },
   kakumei: {
     Screen: KakumeiScreen,
