@@ -35,6 +35,8 @@ const PONG_MS = 4000;
 const TOO_LATE_MS = 150;
 /** From the first beep of a sound check to the end of the last. */
 const SOUNDCHECK_MS = 2000;
+/** How long a newer build gets to install itself before the page reloads regardless. */
+const UPDATE_MS = 5000;
 
 let nextKey = 1;
 
@@ -326,7 +328,26 @@ export class RoomClient {
     }
   }
 
+  /**
+   * Fetches the build the room is on. The service worker goes first: until it
+   * has the new one, a reload would only bring the old one back.
+   */
+  private update() {
+    this.close();
+    const reload = () => location.reload();
+    // Missing on plain http, as on a home network.
+    const worker = navigator.serviceWorker as ServiceWorkerContainer | undefined;
+    worker?.addEventListener("controllerchange", reload, { once: true });
+    worker
+      ?.getRegistration()
+      .then((registration) => registration?.update())
+      .catch(() => {});
+    setTimeout(reload, UPDATE_MS);
+  }
+
   private enqueue(view: RoomView, events: TimedEvent[], applyAt: number) {
+    // A game added since this page was loaded: there is no screen for it here.
+    if (!(view.game in SCREENS)) return this.update();
     // Another tab of this browser is the same player; when it goes to sleep it
     // drops the part for this one too, so a tab still sounding claims it back.
     // Checked here, not on the staged view, so it happens before the music runs out.
