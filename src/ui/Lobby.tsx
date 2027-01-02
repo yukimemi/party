@@ -4,7 +4,7 @@ import type { OptionInfo } from "../game/module.ts";
 import { type BgmMode, MAX_PLAYERS, type RoomView } from "../game/protocol.ts";
 import { seatsLabel } from "../game/text.ts";
 import { GAME_IDS, gameOf } from "../games/registry.ts";
-import { setPrefs, usePrefs } from "../prefs.ts";
+import { usePrefs } from "../prefs.ts";
 import { HowTo } from "./HowTo.tsx";
 import type { RoomClient } from "../net/roomClient.ts";
 import { SyncTools } from "./SyncTools.tsx";
@@ -128,10 +128,7 @@ export function Lobby({
             game={view.game}
             options={view.options}
             skip="スキップ"
-            onClose={() => {
-              setAsked(false);
-              if (!seenHowTo.includes(view.game)) setPrefs({ seenHowTo: [...seenHowTo, view.game] });
-            }}
+            onClose={() => setAsked(false)}
           />
         )}
       </section>

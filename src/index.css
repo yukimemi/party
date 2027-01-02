@@ -1007,6 +1007,22 @@ body:has(.home) {
   margin-top: 0.9rem;
 }
 
+/* Long rules scroll; the way out stays in reach below them. */
+.howto[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.howto > div {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.settings.howto > .buttons {
+  margin: 0;
+  padding: 0 1.25rem 1.25rem;
+}
+
 .howto-flow {
   display: flex;
   flex-direction: column;

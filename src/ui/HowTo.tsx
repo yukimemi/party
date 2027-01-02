@@ -1,8 +1,9 @@
 import type { Options } from "../game/module.ts";
 import { seatsLabel } from "../game/text.ts";
 import { gameOf, type GameId } from "../games/registry.ts";
+import { getPrefs, setPrefs } from "../prefs.ts";
 
-/** One page of rules for any game; `skip` is what the close button says. */
+/** One page of rules for any game; `skip` is what the close button says. Closing it counts as read on this phone. */
 export function HowTo({
   game,
   options,
@@ -18,8 +19,13 @@ export function HowTo({
   return (
     <dialog
       className="settings howto"
+      aria-label={`${name}のあそびかた`}
       ref={(el) => el?.showModal()}
-      onClose={onClose}
+      onClose={() => {
+        const { seenHowTo } = getPrefs();
+        if (!seenHowTo.includes(game)) setPrefs({ seenHowTo: [...seenHowTo, game] });
+        onClose();
+      }}
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
     >
       <div>
@@ -34,16 +40,17 @@ export function HowTo({
             <li key={step}>{step}</li>
           ))}
         </ol>
-        <p className="hint">
+        <h3>人数</h3>
+        <p>
           {seatsLabel(seats(options))}
           {bots && "(CPUも参加できます)"}
         </p>
-        <form method="dialog" className="dock">
-          <button type="submit" className="btn btn-go">
-            {skip}
-          </button>
-        </form>
       </div>
+      <form method="dialog" className="buttons">
+        <button type="submit" className="btn btn-go">
+          {skip}
+        </button>
+      </form>
     </dialog>
   );
 }
