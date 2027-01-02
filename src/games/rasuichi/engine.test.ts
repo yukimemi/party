@@ -358,5 +358,5 @@ describe("whole rounds", () => {
       }
       expect(new Set(finalOrder(game))).toEqual(new Set(ids));
     }
-  }, 60_000);
+  });
 });
