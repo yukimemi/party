@@ -1,8 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { renderSVG } from "uqr";
 import type { OptionInfo } from "../game/module.ts";
 import { type BgmMode, MAX_PLAYERS, type RoomView } from "../game/protocol.ts";
+import { seatsLabel } from "../game/text.ts";
 import { GAME_IDS, gameOf } from "../games/registry.ts";
+import { setPrefs, usePrefs } from "../prefs.ts";
+import { HowTo } from "./HowTo.tsx";
 import type { RoomClient } from "../net/roomClient.ts";
 import { SyncTools } from "./SyncTools.tsx";
 
@@ -28,6 +31,9 @@ export function Lobby({
   const { min, max } = game.seats(view.options);
   const people = view.players.filter((p) => !p.bot).length;
   const missing = game.bots ? 0 : min - people;
+  const { seenHowTo } = usePrefs();
+  const [asked, setAsked] = useState(false);
+  const showHowTo = asked || !seenHowTo.includes(view.game);
 
   return (
     <div className="lobby">
@@ -108,11 +114,26 @@ export function Lobby({
         <p className="shelf-about" aria-live="polite">
           {game.summary}
         </p>
+        <button type="button" className="btn btn-small" onClick={() => setAsked(true)}>
+          あそびかた
+        </button>
         <p className="hint">
-          {min === max ? `${max}人用` : `${min}〜${max}人用`}
+          {seatsLabel({ min, max })}
           {people > max && "。多いぶんは交代で休みます"}
         </p>
         <OptionsPanel client={client} view={view} infos={game.options} editable={isHost} />
+        {showHowTo && (
+          <HowTo
+            key={view.game}
+            game={view.game}
+            options={view.options}
+            skip="スキップ"
+            onClose={() => {
+              setAsked(false);
+              if (!seenHowTo.includes(view.game)) setPrefs({ seenHowTo: [...seenHowTo, view.game] });
+            }}
+          />
+        )}
       </section>
 
       <section>

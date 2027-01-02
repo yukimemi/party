@@ -13,3 +13,7 @@ export function cleanText(value: unknown, length: number): string | null {
   const text = typeof value === "string" ? [...value.trim()].slice(0, length).join("") : "";
   return text || null;
 }
+
+/** How many people a game seats, as the lobby and the how-to page say it. */
+export const seatsLabel = ({ min, max }: { min: number; max: number }) =>
+  min === max ? `${max}人用` : `${min}〜${max}人用`;

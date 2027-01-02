@@ -215,6 +215,14 @@ function limitOf(state: QuizState): Required<Limit> {
 export const quiz: GameRules<QuizState, QuizView, QuizEvent> = {
   name: "早押しクイズ",
   summary: "問題が1文字ずつあらわれる。わかった瞬間、だれよりも早くボタンを押せ!",
+  howTo: {
+    goal: "だれよりも早く、正しく答えてポイントを集める。",
+    flow: [
+      "問題が1文字ずつあらわれる",
+      "わかったらすぐにボタンを押す",
+      "答えが合えば得点。まちがえると休みになる",
+    ],
+  },
   icon: "⚡",
   bots: false,
   options: [

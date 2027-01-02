@@ -122,6 +122,14 @@ function play(game: Game, seat: number, move: unknown, rng: () => number): Rasui
 export const rasuichi: GameRules<RasuichiState, RasuichiView, RasuichiEvent> = {
   name: "ラスイチ",
   summary: "色か数字を合わせて出していく。最後の1枚になったら「ラスイチ!」と叫ぶ",
+  howTo: {
+    goal: "手札をいちばん早くなくす。",
+    flow: [
+      "場と同じ色か数字のカードを順に出す",
+      "出せないときは、山札から1枚引く",
+      "残り1枚になったら「ラスイチ!」と叫ぶ",
+    ],
+  },
   icon: "☝️",
   bots: true,
   options: OPTIONS,
