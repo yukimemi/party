@@ -7,6 +7,7 @@ import type { GameId } from "../games/registry.ts";
 import { type GameScreen, SCREENS } from "../games/screens.ts";
 import type { RoomClient, Snapshot } from "../net/roomClient.ts";
 import { AUDIO_OFFSET_LIMIT, setPrefs, usePrefs } from "../prefs.ts";
+import { HowTo } from "./HowTo.tsx";
 import { Lobby } from "./Lobby.tsx";
 import { Paused } from "./Paused.tsx";
 import { Result } from "./Result.tsx";
@@ -26,6 +27,7 @@ export function Room({ client }: { client: RoomClient }) {
   const snapshot = useSyncExternalStore(client.subscribe, client.getSnapshot);
   const { bgmVolume } = usePrefs();
   const [panel, setPanel] = useState(false);
+  const [rules, setRules] = useState(false);
   const { view, banner, notice, status, tuning } = snapshot;
   const online = status === "online";
   const audible = bgmVolume > 0;
@@ -59,6 +61,11 @@ export function Room({ client }: { client: RoomClient }) {
           <span className="bar-code">#{client.code}</span>
           {!online && <span className="bar-status">再接続中…</span>}
           <span className="bar-gap" />
+          {view && (
+            <button type="button" className="icon" aria-label="あそびかた" onClick={() => setRules(true)}>
+              ?
+            </button>
+          )}
           {view && screen?.help && <Help key={view.game} view={view} {...screen.help} />}
           {playing && !view.paused && (
             <button type="button" className="icon" aria-label="中断" onClick={() => client.send({ t: "pause" })}>
@@ -90,6 +97,7 @@ export function Room({ client }: { client: RoomClient }) {
           {refusal}
         </p>
       )}
+      {view && rules && <HowTo game={view.game} options={view.options} skip="とじる" onClose={() => setRules(false)} />}
       {panel && (
         <Settings client={client} tuning={tuning?.live ?? false} Extra={screen?.Settings} onClose={() => setPanel(false)} />
       )}

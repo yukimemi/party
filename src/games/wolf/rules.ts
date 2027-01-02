@@ -124,6 +124,15 @@ function answer(state: WolfState, text: string | null): WolfEvent[] {
 export const wolf: GameRules<WolfState, WolfView, WolfEvent> = {
   name: "ワードウルフ",
   summary: "1人だけ、みんなと違うお題。話しながら仲間はずれを探せ。自分かもしれない!",
+  howTo: {
+    goal: "仲間はずれ(ウルフ)を見つける。ウルフは隠れ通すか、みんなのお題を当てれば勝ち。",
+    flow: [
+      "全員にお題が配られる。1人(設定で2人)だけ違うお題",
+      "お題そのものは言わずに、話し合ってウルフを探る",
+      "時間になったら投票。いちばん票を集めた人が指名される",
+      "ウルフが指名されても、みんなのお題を当てれば逆転勝ち",
+    ],
+  },
   icon: "🐺",
   bots: false,
   options: [

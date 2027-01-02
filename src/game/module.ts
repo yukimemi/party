@@ -60,6 +60,8 @@ export interface GameRules<State, View extends object, Event extends { type: str
   name: string;
   /** One line under the name in the lobby. */
   summary: string;
+  /** The one-screen rules shown to first-time players. Japanese, each step short. */
+  howTo: { goal: string; flow: readonly string[] };
   icon: string;
   /** Whether the CPU can sit in from the start. */
   bots: boolean;

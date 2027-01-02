@@ -218,6 +218,14 @@ const EVENT_MS: Record<Exclude<BabaEvent["type"], "pairs">, number> = {
 export const baba: GameRules<BabaState, BabaView, BabaEvent> = {
   name: "ババ抜き",
   summary: "となりの手札から1枚引く。指でなぞると、相手のスマホでもカードが動く。顔に出すな!",
+  howTo: {
+    goal: "手札を早くなくして、最後にジョーカーを持たない人になる。",
+    flow: [
+      "同じ数字のペアを捨てて、手札をそろえる",
+      "順番に、となりの人の手札から1枚引く",
+      "手札がなくなった人から勝ち抜け。最後まで残った人の負け",
+    ],
+  },
   icon: "🃏",
   bots: true,
   options: [

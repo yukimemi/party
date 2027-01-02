@@ -290,6 +290,15 @@ const isHushed = ({ phase }: JinrouState) => phase === "role" || phase === "nigh
 export const jinrou: GameRules<JinrouState, JinrouView, JinrouEvent> = {
   name: "人狼",
   summary: "夜ごと村をおそう人狼を、昼の話し合いと投票で追放する。占い師や騎士の力がたより。お題は出ません",
+  howTo: {
+    goal: "村人は人狼を見つけ出し、人狼は正体を隠して村人を減らす。",
+    flow: [
+      "🌙 夜は、人狼がこっそり1人をおそう。ほかの人も、あやしい人を1人選ぶ",
+      "☀️ 昼は、声を出して話し合い。人狼はだれだ?",
+      "🗳️ 投票でいちばん票を集めた人を、村から追放する",
+      "🏁 人狼がいなくなれば村の勝ち。人狼とほかの人が同じ数になれば人狼の勝ち",
+    ],
+  },
   icon: "🌕",
   bots: false,
   options: [
