@@ -37,6 +37,9 @@ import { RoleGuide } from "./jinrou/Guide.tsx";
 import { JinrouRecap } from "./jinrou/Recap.tsx";
 import { JinrouScreen } from "./jinrou/Screen.tsx";
 import { JINROU_SHOUTS, reduceJinrou, soundJinrou, stageJinrou } from "./jinrou/stage.ts";
+import { reduceMinority } from "./minority/reduce.ts";
+import { MinorityRecap, MinorityScreen } from "./minority/Screen.tsx";
+import { MINORITY_REFUSALS, MINORITY_SHOUTS, soundMinority, stageMinority } from "./minority/stage.ts";
 import { NgwordRecap, NgwordScreen } from "./ngword/Screen.tsx";
 import { NGWORD_SHOUTS, soundNgword, stageNgword } from "./ngword/stage.ts";
 import type { Events, GameId } from "./registry.ts";
@@ -111,6 +114,15 @@ export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
     sound: soundNgword,
     refusals: { tooLate: "もう間に合いません", badMove: "その操作はできません" },
     shouts: NGWORD_SHOUTS,
+  },
+  minority: {
+    Screen: MinorityScreen,
+    Recap: MinorityRecap,
+    stage: stageMinority,
+    sound: soundMinority,
+    reduce: reduceMinority,
+    refusals: MINORITY_REFUSALS,
+    shouts: MINORITY_SHOUTS,
   },
   kakumei: {
     Screen: KakumeiScreen,
