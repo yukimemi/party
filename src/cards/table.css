@@ -1,5 +1,5 @@
 /* Everybody on top, the table in the middle, your own cards under your thumb. */
-:is(.room[data-game="baba"], .room[data-game="sevens"]) {
+:is(.room[data-game="baba"], .room[data-game="sevens"], .room[data-game="blackjack"]) {
   --card-w: clamp(44px, min(14.6vw, 8.6vh), 64px);
   --card-h: calc(var(--card-w) * 1.42);
 
