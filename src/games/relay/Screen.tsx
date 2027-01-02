@@ -189,10 +189,12 @@ function DrawDesk({
   const sent = useRef(false);
   const [done, setDone] = useState(false);
 
-  if (paused && done) setDone(false);
+  // A pause or a dropped connection may have swallowed the hand-in: allow it again.
+  const stalled = paused || !online;
+  if (stalled && done) setDone(false);
   useEffect(() => {
-    if (paused) sent.current = false;
-  }, [paused]);
+    if (stalled) sent.current = false;
+  }, [stalled]);
 
   const handIn = () => {
     if (sent.current || !online || paused) return;
@@ -252,9 +254,10 @@ function GuessDesk({
   const [text, setText] = useState("");
   const sent = useRef(false);
 
+  const stalled = paused || !online;
   useEffect(() => {
-    if (paused) sent.current = false;
-  }, [paused]);
+    if (stalled) sent.current = false;
+  }, [stalled]);
 
   const submit = () => {
     if (sent.current || !online || paused || !text.trim()) return;
