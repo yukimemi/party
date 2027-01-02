@@ -1,29 +1,44 @@
 import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { COLORS, INK, inkOf, PAPER, type Stroke, WIDTHS } from "./art.ts";
 import { CANVAS, paint } from "./paint.ts";
+import "./style.css";
 
 /** Points closer together than this say nothing new. */
 const STEP = 4;
+const EMPTY: readonly Stroke[] = [];
 const COLOR_NAMES = ["消しゴム", "黒", "赤", "オレンジ", "黄", "緑", "水色", "青", "紫", "ピンク", "茶", "肌色"];
 
-/** The easel. Keeps `onChange` up to date, the line being drawn included. */
-export function Sketch({ onChange }: { onChange: (strokes: Stroke[]) => void }) {
-  const base = useRef<HTMLCanvasElement>(null);
-  const top = useRef<HTMLCanvasElement>(null);
+/**
+ * The easel. Keeps `onChange` up to date with newly added strokes (the line
+ * being drawn included). `base` stays fixed underneath and is untouched by
+ * undo or clear.
+ */
+export function Sketch({
+  base = EMPTY,
+  ink = INK,
+  onChange,
+}: {
+  base?: readonly Stroke[];
+  ink?: number;
+  onChange: (strokes: Stroke[]) => void;
+}) {
+  const baseRef = useRef<HTMLCanvasElement>(null);
+  const topRef = useRef<HTMLCanvasElement>(null);
   const live = useRef<{ pointer: number; stroke: Stroke } | null>(null);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [color, setColor] = useState(1);
   const [width, setWidth] = useState(0);
-  const left = INK - inkOf(strokes);
+  const left = Math.max(0, ink - inkOf(strokes));
+  const ratio = ink > 0 ? left / ink : 0;
 
-  useEffect(() => paint(base.current!, strokes), [strokes]);
+  useEffect(() => paint(baseRef.current!, [...base, ...strokes]), [base, strokes]);
 
   const change = (next: Stroke[]) => {
     setStrokes(next);
     onChange(next);
   };
   const extend = (e: PointerEvent, stroke: Stroke) => {
-    const box = top.current!.getBoundingClientRect();
+    const box = topRef.current!.getBoundingClientRect();
     const events = e.nativeEvent.getCoalescedEvents?.() ?? [];
     for (const { clientX, clientY } of events.length ? events : [e]) {
       const clamp = (v: number) => Math.max(0, Math.min(PAPER, Math.round(v * PAPER)));
@@ -33,23 +48,23 @@ export function Sketch({ onChange }: { onChange: (strokes: Stroke[]) => void }) 
       if (n > 2 && Math.hypot(x - stroke[n - 2], y - stroke[n - 1]) < STEP) continue;
       if (n + 2 <= left) stroke.push(x, y);
     }
-    paint(top.current!, [stroke]);
+    paint(topRef.current!, [stroke]);
     if (stroke.length >= 4) onChange([...strokes, stroke]);
   };
   const finish = (e: PointerEvent) => {
     const { current } = live;
     if (current?.pointer !== e.pointerId) return;
     live.current = null;
-    paint(top.current!, []);
+    paint(topRef.current!, []);
     if (current.stroke.length >= 4) change([...strokes, current.stroke]);
   };
 
   return (
     <div className="sketch">
       <div className="paper">
-        <canvas ref={base} width={CANVAS} height={CANVAS} />
+        <canvas ref={baseRef} width={CANVAS} height={CANVAS} />
         <canvas
-          ref={top}
+          ref={topRef}
           width={CANVAS}
           height={CANVAS}
           aria-label="お絵かき用紙"
@@ -67,18 +82,26 @@ export function Sketch({ onChange }: { onChange: (strokes: Stroke[]) => void }) 
           onPointerCancel={finish}
         />
       </div>
-      <div className="ink" data-low={left < INK * 0.15} role="meter" aria-label="インクの残り" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((left / INK) * 100)}>
-        <i style={{ width: `${(left / INK) * 100}%` }} />
+      <div
+        className="ink"
+        data-low={ratio < 0.15}
+        role="meter"
+        aria-label="インクの残り"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(ratio * 100)}
+      >
+        <i style={{ width: `${ratio * 100}%` }} />
       </div>
       <div className="palette" role="radiogroup" aria-label="色">
-        {COLORS.map((paint, i) => (
+        {COLORS.map((swatch, i) => (
           <button
             type="button"
-            key={paint}
+            key={swatch}
             role="radio"
             aria-checked={i === color}
             aria-label={COLOR_NAMES[i]}
-            style={{ background: paint }}
+            style={{ background: swatch }}
             onClick={() => setColor(i)}
           >
             {i === 0 && "消"}
@@ -88,7 +111,14 @@ export function Sketch({ onChange }: { onChange: (strokes: Stroke[]) => void }) 
       <div className="pens">
         <div role="radiogroup" aria-label="太さ">
           {WIDTHS.map((w, i) => (
-            <button type="button" key={w} role="radio" aria-checked={i === width} aria-label={["細い", "ふつう", "太い"][i]} onClick={() => setWidth(i)}>
+            <button
+              type="button"
+              key={w}
+              role="radio"
+              aria-checked={i === width}
+              aria-label={["細い", "ふつう", "太い"][i]}
+              onClick={() => setWidth(i)}
+            >
               <i style={{ width: 5 + w * 0.6, height: 5 + w * 0.6 }} />
             </button>
           ))}
@@ -101,10 +131,10 @@ export function Sketch({ onChange }: { onChange: (strokes: Stroke[]) => void }) 
           className="btn"
           disabled={!strokes.length}
           onClick={() => {
-            if (confirm("ぜんぶ消しますか?")) change([]);
+            if (confirm(base.length ? "この手番で描いた線を消しますか?" : "ぜんぶ消しますか?")) change([]);
           }}
         >
-          全消し
+          {base.length ? "描き直す" : "全消し"}
         </button>
       </div>
     </div>

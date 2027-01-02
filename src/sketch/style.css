@@ -1,0 +1,135 @@
+/*
+ * Shared drawing canvas and tools for every drawing game.
+ * Each game can restyle or override sizing under its own `data-game`.
+ */
+:is(.room[data-game="draw"], .room[data-game="relay"], .recap-relay) {
+  .paper {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 8px 30px rgb(0 0 0 / 0.35);
+  }
+
+  .paper canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .paper-blank {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    color: #a39fb0;
+    font-weight: 700;
+    place-items: center;
+  }
+
+  .sketch {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  /* As big as fits with every tool still on screen. */
+  .sketch .paper {
+    width: min(100%, 100dvh - 365px);
+    min-width: 200px;
+    margin: 0 auto;
+  }
+
+  .sketch canvas {
+    touch-action: none;
+  }
+
+  .ink {
+    height: 5px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: rgb(0 0 0 / 0.35);
+  }
+
+  .ink i {
+    display: block;
+    height: 100%;
+    background: var(--cyan);
+  }
+
+  .ink[data-low="true"] i {
+    background: var(--crimson);
+  }
+
+  .palette {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.35rem;
+  }
+
+  .palette button {
+    height: 38px;
+    border: 3px solid rgb(0 0 0 / 0.3);
+    border-radius: 11px;
+    color: #6b6678;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  .palette button[aria-checked="true"] {
+    border-color: #fff;
+    box-shadow: 0 0 0 3px var(--gold);
+  }
+
+  .pens,
+  .pens > div {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .pens > div button {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: var(--panel);
+    place-items: center;
+  }
+
+  .pens > div button[aria-checked="true"] {
+    border-color: var(--gold);
+  }
+
+  .pens i {
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  .pens .btn {
+    flex: 1;
+    min-height: 44px;
+    padding: 0 0.3rem;
+    font-size: 0.9rem;
+  }
+
+  /* Paper on one side, tools on the other. */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .sketch {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      gap: 0.5rem 1rem;
+    }
+
+    .sketch .paper {
+      grid-row: 1 / 4;
+      width: calc(100dvh - 195px);
+    }
+
+    .pens {
+      align-self: start;
+    }
+  }
+}
