@@ -187,9 +187,14 @@ export const ito: GameRules<ItoState, ItoView, ItoEvent> = {
     return [];
   },
 
-  waiting({ phase, ids, hints, ready }) {
+  waiting({ phase, ids, hints, line, ready }) {
     if (phase === "hint") return ids.filter((id) => hints[id] === undefined);
-    if (phase === "line") return ids.filter((id) => !ready.includes(id));
+    if (phase === "line") {
+      // Unplaced players first: the room acts for the first one due, and every placement
+      // clears `ready`, so bots that confirm before the rest have placed must confirm again.
+      const unready = ids.filter((id) => !ready.includes(id));
+      return [...unready.filter((id) => !line.includes(id)), ...unready.filter((id) => line.includes(id))];
+    }
     return [];
   },
 

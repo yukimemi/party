@@ -332,7 +332,7 @@ function RevealBoard({
       <ol className="line">
         {line.map((id, i) => {
           const p = playerOf(view, id);
-          const flipped = cards[i];
+          const flipped = cards.find((c) => c.who === id);
           return (
             <li
               key={id}

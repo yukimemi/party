@@ -302,6 +302,20 @@ describe("ito", () => {
     expect(viewFor(room, human.id).phase).toBe("result");
   });
 
+  it("lets ten bots settle the line in a linear number of actions", () => {
+    const { ids, state } = begin(10);
+    for (const id of ids) ito.act(state, id, company, false);
+    expect(state.phase).toBe("line");
+    let actions = 0;
+    while (state.phase === "line") {
+      // The room acts for the first player waiting() lists when everyone is due at once.
+      ito.act(state, ito.waiting(state)[0], company, false);
+      actions++;
+    }
+    // Each places once (clearing ready), then the placed ones confirm once more.
+    expect(actions).toBe(2 * ids.length - 1);
+  });
+
   it("supports mid-game takeover of a CPU seat without revealing other numbers", () => {
     const room = createRoom("5678", 0);
     const host = join(room, "token-host-000000000", "ホスト", "🦁");
