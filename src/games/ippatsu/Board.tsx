@@ -1,3 +1,4 @@
+import { awayNote } from "../../game/away.ts";
 import { memo } from "react";
 import type { PlayerView, RoomView } from "../../game/protocol.ts";
 import type { IppatsuView, SeatView } from "./rules.ts";
@@ -119,7 +120,7 @@ function Plate({
     <div className="plate" data-side={side} data-seat={seat.id} data-active={active}>
       <p className="plate-who">
         <span className="plate-face">{player?.avatar}</span>
-        <b>{offline ? "通信中…" : player?.name}</b>
+        <b>{offline ? awayNote(player) : player?.name}</b>
       </p>
       <p className="plate-score">
         <span className="wind" data-dealer={dealer}>
