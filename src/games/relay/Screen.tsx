@@ -269,6 +269,10 @@ function GuessDesk({
     return () => clearTimeout(timer);
   }, [client, deadline]);
 
+  if (step === 0) {
+    return <p className="relay-guessed">まだまっしろ。最初の線を待っています…</p>;
+  }
+
   if (guessed && !final) {
     return <p className="relay-guessed">この手番は回答済み。つぎの線を待っています…</p>;
   }
@@ -296,7 +300,7 @@ function GuessDesk({
         </button>
       </div>
       <p className="hint">
-        {final ? "ひらがな・カタカナどちらでもOK（正解で +1点）" : `この手番であと1回答えられます（今当てると +${potential}点!）`}
+        {final ? "漢字・ひらがな・カタカナどれでもOK（正解で +1点）" : `この手番であと1回答えられます（今当てると +${potential}点!）`}
       </p>
     </form>
   );

@@ -1,10 +1,8 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 import type { ServerClock } from "../net/clock.ts";
-import { inkOf, type Stroke } from "./art.ts";
+import { inkOf, REPLAY_MS, type Stroke } from "./art.ts";
 import { CANVAS, paint, pointsIn } from "./paint.ts";
 import "./style.css";
-
-const DEFAULT_REPLAY_MS = 2600;
 
 /** A drawing, optionally replayed from the shared turn time (whole or from `from`). */
 export function Art({
@@ -19,7 +17,7 @@ export function Art({
   const readStrokes = useEffectEvent(() => strokes);
   const at = replay?.at;
   const clock = replay?.clock;
-  const ms = replay?.ms ?? DEFAULT_REPLAY_MS;
+  const ms = replay?.ms ?? REPLAY_MS;
   const from = replay?.from ?? 0;
   const count = strokes.length;
   const ink = inkOf(strokes);

@@ -8,6 +8,10 @@ export const TEXT_LENGTH = 20;
 export const STROKE_REPLAY_MS = 1100;
 /** Time given for the final guess after every drawing turn is done. */
 export const FINAL_GUESS_MS = 30_000;
+/** How long a finished picture stays up before the next one, unless the guesser moves on. */
+export const REVEAL_MS = 15_000;
+/** Extra time a CPU guesser leaves everyone to look at the finished picture. */
+const REVEAL_LINGER_MS = 4000;
 /** Minimum drawing turns per picture when laps are set to auto. */
 const MIN_TURNS = 4;
 /** Recorded when the guesser runs out of time on the final guess. */
@@ -34,7 +38,8 @@ interface RelayState {
   total: number;
   drawSeconds: number;
   laps: number;
-  words: string[];
+  /** Per picture: the prompt, then the other spellings a guess may come in. */
+  words: string[][];
   picture: number;
   phase: "draw" | "final" | "reveal" | "over";
   step: number;
@@ -125,8 +130,10 @@ function addStrokes(state: RelayState, by: string, art: Stroke[]): RelayEvent[] 
   return events;
 }
 
+const wordOf = (state: RelayState) => state.words[state.picture][0];
+
 function finishPicture(state: RelayState, hit: boolean, guess: string): RelayEvent[] {
-  const word = state.words[state.picture];
+  const word = wordOf(state);
   const points = hit ? state.steps - state.step + 1 : 0;
   state.earned = points;
   state.teamPoints += points;
@@ -200,7 +207,9 @@ export const relay: GameRules<RelayState, RelayView, RelayEvent> = {
       total,
       drawSeconds: options.draw,
       laps,
-      words: shuffled(WORDS, rng).slice(0, total),
+      words: shuffled(WORDS, rng)
+        .slice(0, total)
+        .map((answers) => [...answers]),
       picture: 0,
       phase: "draw",
       step: 0,
@@ -232,9 +241,11 @@ export const relay: GameRules<RelayState, RelayView, RelayEvent> = {
           return "tooLate";
         if (id !== guesserOf(state)) return "notYourTurn";
         if (state.phase === "draw" && state.guessedStep === state.step) return "alreadyGuessed";
+        // A blank sheet says nothing yet; guessing on it would only fish for the top score.
+        if (state.step === 0) return "badMove";
         const clean = cleanText(text, TEXT_LENGTH);
         if (!clean) return "badMove";
-        const hit = sameWord(state.words[state.picture], clean);
+        const hit = state.words[state.picture].some((answer) => sameWord(answer, clean));
         state.guesses.push({ step: state.step, text: clean, hit });
         if (state.phase === "draw") {
           state.guessedStep = state.step;
@@ -273,10 +284,14 @@ export const relay: GameRules<RelayState, RelayView, RelayEvent> = {
   limit(state, id) {
     if (state.phase === "draw" && id === drawerOf(state)) return { ms: state.drawSeconds * 1000, graceMs: 2500 };
     if (state.phase === "final" && id === guesserOf(state)) return { ms: FINAL_GUESS_MS, graceMs: 2500 };
+    // Keeps a guesser who stays connected but walks away from holding up the room.
+    if (state.phase === "reveal" && id === guesserOf(state)) return { ms: REVEAL_MS, silent: true };
     return null;
   },
 
-  track: ({ phase }) => (phase === "draw" ? "battle" : "lobby"),
+  lingerMs: ({ phase }) => (phase === "reveal" ? REVEAL_LINGER_MS : 0),
+
+  track: ({ phase }) => (phase === "draw" || phase === "final" ? "battle" : "lobby"),
 
   eventMs(event) {
     switch (event.type) {
@@ -309,7 +324,7 @@ export const relay: GameRules<RelayState, RelayView, RelayEvent> = {
     const guesser = guesserOf(state);
     const drawers = drawersOf(state);
     const isDrawer = state.ids.includes(id) && id !== guesser;
-    const word = phase === "reveal" || (phase !== "over" && isDrawer) ? state.words[picture] : null;
+    const word = phase === "reveal" || (phase !== "over" && isDrawer) ? wordOf(state) : null;
     return {
       phase,
       picture,

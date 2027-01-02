@@ -4,10 +4,10 @@ import type { ServerClock } from "../../net/clock.ts";
 import type { RoomClient } from "../../net/roomClient.ts";
 import { Fuse } from "../../ui/Fuse.tsx";
 import type { ScreenProps } from "../screens.ts";
-import type { Stroke } from "../../sketch/art.ts";
+import { REPLAY_MS, type Stroke } from "../../sketch/art.ts";
 import { Art } from "../../sketch/Art.tsx";
 import { Sketch } from "../../sketch/Sketch.tsx";
-import { type DrawMove, type Page, REPLAY_MS, type Show, type Task, TEXT_LENGTH } from "./rules.ts";
+import { type DrawMove, type Page, type Show, type Task, TEXT_LENGTH } from "./rules.ts";
 import "./style.css";
 
 type Send = (move: DrawMove) => void;

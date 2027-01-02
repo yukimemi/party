@@ -1,3 +1,5 @@
+/** How long a drawing takes to redraw itself. */
+export const REPLAY_MS = 2600;
 /** Drawings are kept as strokes on a square this many units wide. */
 export const PAPER = 600;
 /** Numbers in one drawing. Keeps the largest room well inside one storage value. */

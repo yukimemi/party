@@ -3,7 +3,7 @@ import { createRoom, drop, handle, join, nextAction, type RoomState, tick, viewF
 import { type Company, defaultsOf, type Options } from "../../game/module.ts";
 import type { ClientMessage } from "../../game/protocol.ts";
 import { INK, inkOf, type Stroke } from "../../sketch/art.ts";
-import { FINAL_GUESS_MS, relay, type RelayEvent, type RelayMove, turnBudget } from "./rules.ts";
+import { FINAL_GUESS_MS, relay, type RelayEvent, type RelayMove, REVEAL_MS, turnBudget } from "./rules.ts";
 
 const company: Company = { rng: () => 0.5, now: 0, openedAt: 0, isCpu: () => false, isAway: () => false };
 const LINE: Stroke[] = [[1, 0, 10, 10, 20, 20]];
@@ -99,6 +99,8 @@ describe("validation and ink budgets", () => {
       [guesser, { t: "art", picture: 0, step: 0, art: LINE }, "notYourTurn"],
       [drawer, { t: "guess", picture: 0, step: 0, text: "パンダ" }, "notYourTurn"],
       [guesser, { t: "guess", picture: 0, step: 0, text: "   " }, "badMove"],
+      // Nothing is drawn yet: a guess on the blank sheet would only fish for the top score.
+      [guesser, { t: "guess", picture: 0, step: 0, text: view(drawer).word! }, "badMove"],
       [guesser, { t: "guess", picture: 0, step: 1, text: "パンダ" }, "tooLate"],
       [guesser, { t: "next", picture: 0 }, "tooLate"],
       [drawer, null, "badMove"],
@@ -142,10 +144,11 @@ describe("guessing, turn counter, and scoring", () => {
     const v0 = view("p0");
     const guesser = v0.guesser;
     const drawer0 = v0.drawer!;
+    move(drawer0, { t: "art", picture: 0, step: 0, art: LINE });
     const turnBefore = relay.turn(state);
 
-    // First wrong guess on step 0 is accepted as an interjection: turn stays the same.
-    expect(move(guesser, { t: "guess", picture: 0, step: 0, text: "はずれ1" })).toEqual([
+    // First wrong guess on step 1 is accepted as an interjection: turn stays the same.
+    expect(move(guesser, { t: "guess", picture: 0, step: 1, text: "はずれ1" })).toEqual([
       { type: "miss", by: guesser, text: "はずれ1" },
     ]);
     expect(relay.turn(state)).toBe(turnBefore);
@@ -153,19 +156,45 @@ describe("guessing, turn counter, and scoring", () => {
 
     // Second guess on the same step is refused without mutating state.
     const snapshot = structuredClone(state);
-    expect(relay.move(state, guesser, { t: "guess", picture: 0, step: 0, text: "はずれ2" }, company)).toBe(
+    expect(relay.move(state, guesser, { t: "guess", picture: 0, step: 1, text: "はずれ2" }, company)).toBe(
       "alreadyGuessed",
     );
     expect(state).toEqual(snapshot);
 
-    // Submitting a stroke advances step & turn and unlocks a fresh guess on step 1.
-    move(drawer0, { t: "art", picture: 0, step: 0, art: LINE });
+    // Submitting a stroke advances step & turn and unlocks a fresh guess on step 2.
+    move(view(guesser).drawer!, { t: "art", picture: 0, step: 1, art: LINE });
     expect(relay.turn(state)).toBe(turnBefore + 1);
     expect(view(guesser).guessed).toBe(false);
-    expect(move(guesser, { t: "guess", picture: 0, step: 1, text: "はずれ2" })).toEqual([
+    expect(move(guesser, { t: "guess", picture: 0, step: 2, text: "はずれ2" })).toEqual([
       { type: "miss", by: guesser, text: "はずれ2" },
     ]);
     expect(relay.turn(state)).toBe(turnBefore + 1);
+  });
+
+  it("accepts any listed spelling of the prompt, kanji or kana", () => {
+    const { state, move, view } = begin(3, { rounds: 1, laps: 0 });
+    const v0 = view("p0");
+    // Pin a prompt with several spellings; the first is what gets revealed.
+    state.words[0] = ["てるてるぼうず", "てるてる坊主"];
+    move(v0.drawer!, { t: "art", picture: 0, step: 0, art: LINE });
+    expect(move(v0.guesser, { t: "guess", picture: 0, step: 1, text: "てるてる坊主" })).toEqual([
+      { type: "reveal", word: "てるてるぼうず", hit: true, guess: "てるてる坊主", points: 4 },
+    ]);
+  });
+
+  it("keeps the battle music through the last chance and lets a finished picture time out quietly", () => {
+    const { state, move, view } = begin(2, { rounds: 2, laps: 0 });
+    const guesser = view("p0").guesser;
+    expect(relay.track(state)).toBe("battle");
+    for (let step = 0; step < 4; step++) move(view("p0").drawer!, { t: "art", picture: 0, step, art: LINE });
+    expect(view("p0").phase).toBe("final");
+    expect(relay.track(state)).toBe("battle");
+    move(guesser, { t: "guess", picture: 0, step: 4, text: "はずれ" });
+    expect(relay.track(state)).toBe("lobby");
+    // A guesser who stays connected but never taps "next" must not hold up the room.
+    expect(relay.waiting(state)).toEqual([guesser]);
+    expect(relay.limit(state, guesser)).toEqual({ ms: REVEAL_MS, silent: true });
+    expect(relay.lingerMs!(state)).toBeGreaterThan(0);
   });
 
   it("ends the picture on a correct guess, awards earlier guesses more, and ranks everyone 1st together", () => {
@@ -287,13 +316,14 @@ describe("timeouts, disconnections, and 2-player mode", () => {
     expect(v1.guesser).toBe(firstDrawer);
     expect(v1.drawers).toEqual([firstGuesser]);
     const word1 = view(firstGuesser).word!;
-    move(v1.guesser, { t: "guess", picture: 1, step: 0, text: word1 });
+    move(firstGuesser, { t: "art", picture: 1, step: 0, art: LINE });
+    move(v1.guesser, { t: "guess", picture: 1, step: 1, text: word1 });
     move(v1.guesser, { t: "next", picture: 1 });
 
-    // 1 point (final) + 5 points (step 0 of 4) = 6 points for both players, tied 1st.
+    // 1 point (final) + 4 points (step 1 of 4) = 5 points for both players, tied 1st.
     expect(relay.result(state)!.map((s) => [s.points, s.place])).toEqual([
-      [6, 1],
-      [6, 1],
+      [5, 1],
+      [5, 1],
     ]);
   });
 
@@ -325,19 +355,24 @@ describe("room integration", () => {
     const a = seat(room, "a");
     seat(room, "b");
     seat(room, "c");
-    must(room, a, { t: "settings", game: "relay", options: { rounds: 3, draw: 20, laps: 1 } }, 0);
+    must(room, a, { t: "settings", game: "relay", options: { rounds: 3, draw: 20, laps: 2 } }, 0);
     must(room, a, { t: "start" }, 0);
 
-    const startBusy = room.busyUntil;
     const vStart = viewFor(room, a);
     const table = vStart.table!;
     if (table.game !== "relay") throw new Error("expected relay");
     const guesser = table.guesser;
-    const drawer = table.drawer!;
 
-    // Drawer's initial deadline is startBusy + 20_000.
+    // The first drawer hands in a line, so the guesser has something to go on.
+    must(room, table.drawer!, { t: "move", move: { t: "art", picture: 0, step: 0, art: LINE } }, room.busyUntil + 1000);
+    const turnBusy = room.busyUntil;
+    const next = viewFor(room, a).table!;
+    if (next.game !== "relay") throw new Error("expected relay");
+    const drawer = next.drawer!;
+
+    // The second drawer's deadline is a fresh 20 seconds once the new strokes have replayed.
     const initialDeadline = viewFor(room, drawer).deadline!;
-    expect(initialDeadline).toBe(startBusy + 20_000);
+    expect(initialDeadline).toBe(turnBusy + 20_000);
 
     // Latecomer joins mid-game: marked waiting and cannot see the secret prompt.
     const late = seat(room, "late");
@@ -346,8 +381,8 @@ describe("room integration", () => {
     expect(lateView.table?.game === "relay" ? lateView.table.word : "leak").toBeNull();
 
     // Guesser misses halfway through the drawer's turn: deadline extends only by the miss show, not a full reset.
-    const guessAt = startBusy + 10_000;
-    must(room, guesser, { t: "move", move: { t: "guess", picture: 0, step: 0, text: "ちがうよ" } }, guessAt);
+    const guessAt = turnBusy + 10_000;
+    must(room, guesser, { t: "move", move: { t: "guess", picture: 0, step: 1, text: "ちがうよ" } }, guessAt);
     const afterMissDeadline = viewFor(room, drawer).deadline!;
     expect(afterMissDeadline).toBeGreaterThanOrEqual(initialDeadline);
     expect(afterMissDeadline).toBeLessThan(guessAt + 20_000);
@@ -358,6 +393,6 @@ describe("room integration", () => {
     expect(due.id).toBe(drawer);
     expect(tick(room, due.at, rng)).not.toBeNull();
     const afterPass = viewFor(room, guesser).table;
-    expect(afterPass?.game === "relay" && afterPass.step).toBe(1);
+    expect(afterPass?.game === "relay" && afterPass.step).toBe(2);
   });
 });
