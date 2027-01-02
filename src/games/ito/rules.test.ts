@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createRoom, handle, join, nextAction, tick, viewFor } from "../../../worker/room.ts";
+import { createRoom, handle, join, nextAction, type RoomState, tick, viewFor } from "../../../worker/room.ts";
 import { type Company, defaultsOf } from "../../game/module.ts";
 import type { TableOf } from "../../game/protocol.ts";
+import { sameWord } from "../../game/text.ts";
 import { hintFor, placeIndex } from "./bot.ts";
 import { reduceIto } from "./reduce.ts";
-import { HINT_LENGTH, ito, type ItoMove, TIMEOUT_HINT } from "./rules.ts";
+import { HINT_LENGTH, ito, type ItoEvent, type ItoMove, type ItoState, TIMEOUT_HINT } from "./rules.ts";
 import { THEMES } from "./themes.ts";
 
 const company: Company = { rng: Math.random, now: 0, openedAt: 0, isCpu: () => false, isAway: () => false };
@@ -75,9 +76,11 @@ describe("ito", () => {
     expectRefused("stranger", { t: "hint", text: "アリ" }, "badMove");
     expectRefused(a, { t: "hint", text: "" }, "badMove");
     expectRefused(a, { t: "hint", text: "   " }, "badMove");
-    expectRefused(a, { t: "hint", text: "50" }, "numberOnly");
-    expectRefused(a, { t: "hint", text: "５０" }, "numberOnly");
-    expectRefused(a, { t: "hint", text: " 100! " }, "numberOnly");
+    expectRefused(a, { t: "hint", text: "50" }, "digits");
+    expectRefused(a, { t: "hint", text: "５０" }, "digits");
+    expectRefused(a, { t: "hint", text: " 100! " }, "digits");
+    expectRefused(a, { t: "hint", text: "42くらい" }, "digits");
+    expectRefused(a, { t: "hint", text: "テストで５０点" }, "digits");
     expectRefused(a, { t: "place", index: 0 }, "tooLate");
     expectRefused(a, { t: "ready" }, "tooLate");
     expectRefused(a, { t: "unknown" }, "badMove");
@@ -88,7 +91,7 @@ describe("ito", () => {
     expect(state.phase).toBe("line");
 
     expectRefused(a, { t: "hint", text: "ネコ" }, "tooLate");
-    expectRefused(a, { t: "ready" }, "badMove");
+    expectRefused(a, { t: "ready" }, "unplaced");
     expectRefused(a, { t: "place", index: -1 }, "badMove");
     expectRefused(a, { t: "place", index: 1 }, "badMove");
     expectRefused(a, { t: "place", index: 0.5 }, "badMove");
@@ -227,6 +230,9 @@ describe("ito", () => {
     expect(hintFor(5, theme, [])).toBe(theme.scale[0]);
     expect(hintFor(5, theme, [theme.scale[0]])).toBe(theme.scale[1]);
     expect(hintFor(99, theme, [theme.scale[9]])).toBe(theme.scale[8]);
+    const fallback = hintFor(55, theme, theme.scale);
+    expect(fallback).toBe(`${theme.scale[5]}くらい`);
+    expect(theme.scale.some((word) => sameWord(word, fallback))).toBe(false);
 
     expect(placeIndex(50, 0)).toBe(0);
     expect(placeIndex(10, 4)).toBe(0);
@@ -318,5 +324,40 @@ describe("ito", () => {
     expect(lateView.number).toBe(29);
     expect(lateView.cards).toBeNull();
     expect(JSON.stringify(lateView)).not.toContain("83");
+  });
+});
+
+function seatIn(room: RoomState, name: string): string {
+  const player = join(room, `token-of-${name}-000000`, name, "🦁");
+  if (typeof player === "string") throw new Error(player);
+  return player.id;
+}
+
+describe("ito in the room", () => {
+  it.each([[2, 0], [1, 1], [1, 9]])("reaches the end with %i people and %i CPUs left alone", (people, bots) => {
+    const room = createRoom("1234", 0);
+    const ids = Array.from({ length: people }, (_, i) => seatIn(room, `p${i}`));
+    for (let i = 0; i < bots; i++) handle(room, ids[0], { t: "addBot" }, 0, Math.random);
+    handle(room, ids[0], { t: "settings", game: "ito" }, 0, Math.random);
+    const started = handle(room, ids[0], { t: "start" }, 0, Math.random);
+    if (typeof started === "string") throw new Error(started);
+
+    let reduced: TableOf<"ito"> | null = null;
+    let steps = 0;
+    for (let action = nextAction(room); action; action = nextAction(room)) {
+      expect(++steps).toBeLessThan(100);
+      const before = viewFor(room, ids[0]).table as TableOf<"ito">;
+      const { events } = tick(room, action.at, Math.random)!;
+      if (events.some((event) => (event as ItoEvent).type === "reveal"))
+        reduced = events.reduce((table, event) => reduceIto(table, event as ItoEvent), before);
+    }
+
+    expect(viewFor(room, ids[0]).phase).toBe("result");
+    const state = room.play!.state as ItoState;
+    expect(state.line).toHaveLength(people + bots);
+    const final = viewFor(room, ids[0]).table as TableOf<"ito">;
+    expect(reduced).not.toBeNull();
+    expect(reduced!.cards).toEqual(final.cards);
+    expect(reduced!.score).toEqual(final.score);
   });
 });

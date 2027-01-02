@@ -60,12 +60,6 @@ export type ItoMove =
   | { t: "place"; index: number }
   | { t: "ready" };
 
-/** Rejects clues that consist solely of digits (ASCII or fullwidth) and punctuation. */
-function isNumbersOnly(text: string): boolean {
-  const stripped = text.normalize("NFKC").replace(/[\s、。!?・「」〜~.,:;()（）\-+/%#]/g, "");
-  return stripped.length > 0 && /^[0-9]+$/.test(stripped);
-}
-
 function open(state: ItoState, phase: Phase) {
   state.phase = phase;
   state.ready = [];
@@ -151,7 +145,8 @@ export const ito: GameRules<ItoState, ItoView, ItoEvent> = {
         if (state.phase !== "hint" || state.hints[id] !== undefined) return "tooLate";
         const clean = cleanText(text, HINT_LENGTH);
         if (!clean) return "badMove";
-        if (isNumbersOnly(clean)) return "numberOnly";
+        // Any digit at all ("42くらい", "５０点") would just say the number.
+        if (/\d/.test(clean.normalize("NFKC"))) return "digits";
         return submitHint(state, id, clean);
       }
       case "place": {
@@ -165,7 +160,7 @@ export const ito: GameRules<ItoState, ItoView, ItoEvent> = {
       }
       case "ready": {
         if (state.phase !== "line" || state.ready.includes(id)) return "tooLate";
-        if (!state.line.includes(id)) return "badMove";
+        if (!state.line.includes(id)) return "unplaced";
         state.ready.push(id);
         return state.ready.length < state.ids.length ? [] : reveal(state);
       }

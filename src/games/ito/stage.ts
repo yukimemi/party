@@ -10,7 +10,8 @@ export const ITO_SHOUTS = "数字を配ったよ並べよう!オープン!パー
 
 export const ITO_REFUSALS: Partial<Record<string, string>> = {
   tooLate: "もう次の場面に進みました",
-  numberOnly: "数字だけはダメ! 言葉でたとえてね",
+  digits: "数字は使えないよ! 言葉だけでたとえてね",
+  unplaced: "先に自分のカードを列に置いてね",
   badMove: "その操作はできません",
 };
 
@@ -81,8 +82,10 @@ export function soundIto(audio: Audio, event: ItoEvent, at: number, position: Po
       return 1.7;
     case "flip":
       if (event.ok) {
-        bell(audio, se, 79, at, 0.45, 0.28);
-        bell(audio, se, 86, at + 0.1, 0.45, 0.65);
+        // The bigger the card, the higher the bell: a good line climbs.
+        const pitch = 60 + Math.round(event.number / 4);
+        bell(audio, se, pitch, at, 0.45, 0.28);
+        bell(audio, se, pitch + 7, at + 0.1, 0.45, 0.65);
         stab(audio, [64, 67, 71, 76], at + 0.1, 0.55, 0.7);
         return 0.9;
       }

@@ -16,7 +16,8 @@ export function hintFor(num: number, theme: Theme, used: readonly string[]): str
     if (first >= 0 && first < scale.length && !taken(scale[first])) return scale[first];
     if (second >= 0 && second < scale.length && !taken(scale[second])) return scale[second];
   }
-  return scale[band];
+  // Every step is said already: hedge rather than repeat somebody's word.
+  return `${scale[band]}くらい`;
 }
 
 /** Picks where a CPU inserts its own card using only its own number and the current line length. */
