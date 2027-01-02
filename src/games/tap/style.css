@@ -330,13 +330,42 @@
 }
 
 /* On the result screen, which wears no game's colours. */
+.recap-tap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.recap-tap ul {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.recap-tap ul li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.1rem;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.5rem 0.4rem;
+  border-radius: 14px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.recap-tap ul b {
+  max-width: 100%;
+}
+
 .recap-tap ol {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
 }
 
-.recap-tap li {
+.recap-tap ol li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0.6rem;

@@ -1,4 +1,4 @@
-import { type Company, type GameRules, type Limit, type Options, rank, type Refusal } from "../../game/module.ts";
+import { type Company, type GameRules, type Limit, type Options, rank, type Refusal, shuffled } from "../../game/module.ts";
 
 export type Kind = "mash" | "just" | "rhythm";
 
@@ -20,7 +20,7 @@ export const MAX_TAPS = 200;
 /** What the start of a round holds the stage for: its name, then 3, 2, 1. */
 export const ROUND_MS = 4500;
 /** Time past the end of a round for a phone to hand in what it pressed. */
-const GRACE_MS = 2000;
+export const GRACE_MS = 2000;
 const SHOW_MS = 5000;
 
 type Phase = "intro" | "play" | "show" | "over";
@@ -148,19 +148,27 @@ export function valueOf(round: Round, ms: readonly number[]): number | null {
 const goodness = (kind: Kind, value: number | null) =>
   value === null ? -Infinity : kind === "mash" ? value : -Math.abs(value);
 
-function draft({ rounds, kind }: Options, rng: () => number): Round[] {
-  const out: Round[] = [];
-  for (let i = 0; i < rounds; i++) {
-    const others = KINDS.filter((k) => k !== out.at(-1)?.kind);
-    const next = kind ? KINDS[kind - 1] : others[Math.floor(rng() * others.length)];
-    out.push({
-      kind: next,
-      targetMs: 3000 + Math.floor(rng() * 41) * 100,
-      beatMs: Math.round(60_000 / (80 + Math.floor(rng() * 61))),
-    });
+/**
+ * Mixed, every kind comes once in each run of three, so the first three rounds
+ * show them all; where two runs meet, the same kind never comes twice in a row.
+ */
+function kindsOf({ rounds, kind }: Options, rng: () => number): Kind[] {
+  if (kind) return Array.from({ length: rounds }, () => KINDS[kind - 1]);
+  const out: Kind[] = [];
+  while (out.length < rounds) {
+    const bag = shuffled(KINDS, rng);
+    if (bag[0] === out.at(-1)) [bag[0], bag[1]] = [bag[1], bag[0]];
+    out.push(...bag);
   }
-  return out;
+  return out.slice(0, rounds);
 }
+
+const draft = (options: Options, rng: () => number): Round[] =>
+  kindsOf(options, rng).map((kind) => ({
+    kind,
+    targetMs: 3000 + Math.floor(rng() * 41) * 100,
+    beatMs: Math.round(60_000 / (80 + Math.floor(rng() * 61))),
+  }));
 
 const round = ({ rounds, index }: TapState) => rounds[index];
 

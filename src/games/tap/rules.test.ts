@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ClientMessage, TableOf } from "../../game/protocol.ts";
-import { createRoom, handle, join, nextAction, type RoomState, tick, type Update, viewFor } from "../../../worker/room.ts";
-import { BEATS, beatsOf, COUNT_IN, MASH_MS, MAX_TAPS, type TapMove, windowOf } from "./rules.ts";
+import { createRoom, drop, handle, join, nextAction, type RoomState, tick, type Update, viewFor } from "../../../worker/room.ts";
+import { BEATS, beatsOf, COUNT_IN, GRACE_MS, MASH_MS, MAX_TAPS, type TapMove, windowOf } from "./rules.ts";
 
 const rng = Math.random;
 const KIND = { mash: 1, just: 2, rhythm: 3 } as const;
@@ -182,17 +182,57 @@ describe("tap", () => {
     expect(table().settled!.values).toEqual({ [a]: 1, [cpu]: 2 });
   });
 
-  it("never plays the same kind twice in a row when mixed", () => {
-    const { room, ids, pass, table } = begin(2, { rounds: 8 });
-    const kinds: string[] = [];
-    while (viewFor(room, ids[0]).phase === "play") if (pass()[0] === "round") kinds.push(table().round!.kind);
-    expect(kinds).toHaveLength(8);
-    for (let i = 1; i < kinds.length; i++) expect(kinds[i]).not.toBe(kinds[i - 1]);
+  it("goes on without a phone that dropped or left, and gives both seats back", () => {
+    const { room, ids: [a, b, c], seat, say, taps, pass, opens, table } = begin(3, { kind: KIND.mash, rounds: 3 });
+    pass();
+    const at = opens();
+    drop(room, b, at + 100);
+    say(c, { t: "leave" }, at + 200);
+    expect(types(taps(a, [100, 200, 300], at + MASH_MS))).toEqual([]);
+    // A CPU plays out the seat that was left; the one that dropped gets no longer than anybody.
+    expect(pass()).toEqual([]);
+    expect(nextAction(room)).toMatchObject({ id: b, at: at + MASH_MS + GRACE_MS, why: "late" });
+    expect(pass()).toEqual(["result"]);
+    const { values } = table().settled!;
+    expect(values[a]).toBe(3);
+    expect(values[b]).toBeNull();
+    expect(values[c]).toBeGreaterThanOrEqual(25);
+    // Between rounds: the dropped phone to its own seat, a newcomer to the one left behind.
+    expect(seat("n1")).toBe(b);
+    expect(seat("newcomer")).toBe(c);
+    const watcher = seat("watcher");
+    expect(pass()).toEqual(["round"]);
+    const again = opens();
+    expect(taps(watcher, [100], again + 500)).toBe("notYourTurn");
+    taps(a, [100], again + MASH_MS);
+    taps(b, [100, 200], again + MASH_MS);
+    taps(c, [100, 200, 300], again + MASH_MS);
+    expect(table().settled!.values).toEqual({ [a]: 1, [b]: 2, [c]: 3 });
+  });
+
+  it("settles a round that nobody handed in, with no winner and no points", () => {
+    const { ids: [a, b], pass, table } = begin(2, { kind: KIND.just });
+    pass();
+    expect(pass()).toEqual([]);
+    expect(pass()).toEqual(["result"]);
+    expect(table().settled).toMatchObject({ values: { [a]: null, [b]: null }, gained: { [a]: 0, [b]: 0 } });
+    expect(table().scores).toEqual({ [a]: 0, [b]: 0 });
+  });
+
+  it("shows every kind in the first three rounds, and never the same twice in a row, when mixed", () => {
+    for (let game = 0; game < 20; game++) {
+      const { room, ids, pass, table } = begin(2, { rounds: 8 });
+      const kinds: string[] = [];
+      while (viewFor(room, ids[0]).phase === "play") if (pass()[0] === "round") kinds.push(table().round!.kind);
+      expect(kinds).toHaveLength(8);
+      expect(new Set(kinds.slice(0, 3)).size).toBe(3);
+      for (let i = 1; i < kinds.length; i++) expect(kinds[i]).not.toBe(kinds[i - 1]);
+    }
   });
 
   it("plays to the end for any number of players, whatever they do", () => {
     for (let players = 1; players <= 10; players++) {
-      const { room, ids, say, taps, table, opens } = begin(players, { rounds: 3 });
+      const { room, ids, seat, say, taps, table, opens } = begin(players, { rounds: 3 });
       let now = 0;
       let last = 0;
       for (let steps = 0; viewFor(room, ids[0]).phase === "play"; steps++) {
@@ -205,6 +245,13 @@ describe("tap", () => {
           say(id, { t: "pause" }, now);
           now += rng() * 90_000;
           say(id, { t: "resume" }, now);
+        } else if (roll < 0.08 && id !== ids[0]) {
+          drop(room, id, now);
+        } else if (roll < 0.11 && room.players.find((p) => p.id === id)?.token) {
+          // Back from a drop, or never gone.
+          seat(`n${ids.indexOf(id)}`);
+        } else if (roll < 0.115 && id !== ids[0]) {
+          say(id, { t: "leave" }, now);
         } else if (action.at <= now) {
           for (const event of tick(room, now, rng)!.events) {
             expect(event.at).toBeGreaterThan(last);

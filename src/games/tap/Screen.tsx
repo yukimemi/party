@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { contextTimeAt, getAudio } from "../../audio/engine.ts";
 import { buzz } from "../../fx/director.ts";
 import type { RoomView } from "../../game/protocol.ts";
@@ -10,6 +10,7 @@ import {
   beatsOf,
   COUNT_IN,
   countMash,
+  GRACE_MS,
   JUST_HIDE_MS,
   type Kind,
   MAX_TAPS,
@@ -139,17 +140,31 @@ function Play({
   const started = elapsed >= 0;
   const live = seated && started && !final && !paused && !table.done;
 
-  // The end of the round, which a pause puts off.
+  // The end of the round, which a pause puts off. The synced clock may have
+  // moved while the timer ran, so it is asked again when the timer fires.
   useEffect(() => {
     if (paused || final) return;
-    const timer = setTimeout(() => setFinal(true), Math.max(0, startAt + windowMs - clock.now()));
+    let timer = 0;
+    const check = () => {
+      const left = startAt + windowMs - clock.now();
+      if (left <= 0) setFinal(true);
+      else timer = window.setTimeout(check, left);
+    };
+    timer = window.setTimeout(check, Math.max(0, startAt + windowMs - clock.now()));
     return () => clearTimeout(timer);
   }, [clock, startAt, windowMs, paused, final]);
 
-  // Handed in once; again only if the connection may have lost it.
-  const handIn = useEffectEvent(() => send({ t: "taps", ms: taps }));
+  // Handed in once; again only if the connection may have lost it, and only
+  // while the server still waits for it.
+  const sentRef = useRef(false);
+  const handIn = useEffectEvent(() => {
+    if (sentRef.current || clock.now() >= startAt + windowMs + GRACE_MS) return;
+    sentRef.current = true;
+    send({ t: "taps", ms: taps });
+  });
   useEffect(() => {
-    if (final && seated && online && !paused && !table.done) handIn();
+    if (!online) sentRef.current = false;
+    else if (final && seated && !paused && !table.done) handIn();
   }, [final, seated, online, paused, table.done]);
 
   // The count-in of a rhythm round, placed ahead so that every phone clicks together.
@@ -292,11 +307,40 @@ function Outcome({ view, settled }: { view: RoomView; settled: Settled }) {
   );
 }
 
+/** The best single round of each kind, over the whole game. */
+function highlights(review: Settled[]) {
+  const best = (title: string, kind: Kind, goodness: (value: number) => number) => {
+    let top: { id: string; value: number } | null = null;
+    for (const round of review)
+      if (round.kind === kind)
+        for (const [id, value] of Object.entries(round.values))
+          if (value !== null && (!top || goodness(value) > goodness(top.value))) top = { id, value };
+    return top ? [{ title, kind, ...top }] : [];
+  };
+  return [
+    ...best("🔥 最多連打", "mash", (v) => v),
+    ...best("🎯 神タイミング", "just", (v) => -Math.abs(v)),
+    ...best("🎵 リズム王", "rhythm", (v) => -v),
+  ];
+}
+
 /** Who won each round, and with what. */
 export function TapRecap({ view, table: { review } }: Pick<Props, "view" | "table">) {
   if (!review) return null;
+  const shown = highlights(review);
   return (
     <section className="recap-tap">
+      {shown.length > 0 && (
+        <ul>
+          {shown.map(({ title, kind, id, value }) => (
+            <li key={title}>
+              <small>{title}</small>
+              <b>{playerOf(view, id)?.name}</b>
+              <small>{formatValue(kind, value)}</small>
+            </li>
+          ))}
+        </ul>
+      )}
       <ol>
         {review.map(({ kind, values, places }, i) => {
           const winners = Object.keys(places).filter((id) => values[id] !== null && places[id] === 1);
