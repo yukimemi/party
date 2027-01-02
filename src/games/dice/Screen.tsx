@@ -1,3 +1,4 @@
+import { awayNote } from "../../game/away.ts";
 import { type CSSProperties, useEffect, useState } from "react";
 import type { PlayerView, RoomView } from "../../game/protocol.ts";
 import { Fuse } from "../../ui/Fuse.tsx";
@@ -113,7 +114,7 @@ function Seat({
       {place !== null ? (
         <small>{place}位</small>
       ) : !player.bot && !player.connected ? (
-        <small>通信中…</small>
+        <small>{awayNote(player)}</small>
       ) : (
         <span className="pips" role="img" aria-label={`サイコロ${dice}個`}>
           {Array.from({ length: full }, (_, i) => (

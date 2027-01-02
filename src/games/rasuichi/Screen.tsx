@@ -1,3 +1,4 @@
+import { awayNote } from "../../game/away.ts";
 import { useState } from "react";
 import type { PlayerView, RoomView } from "../../game/protocol.ts";
 import { Fuse } from "../../ui/Fuse.tsx";
@@ -196,7 +197,7 @@ function Seat({ seat, player, active }: { seat: SeatView; player: PlayerView; ac
       </span>
       <span className="seat-name">{player.name}</span>
       <span className="seat-note">
-        {place !== null ? `${place}位` : offline ? "通信中…" : points ? `${points}点` : ""}
+        {place !== null ? `${place}位` : offline ? awayNote(player) : points ? `${points}点` : ""}
       </span>
     </li>
   );

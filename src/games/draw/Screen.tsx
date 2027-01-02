@@ -1,3 +1,4 @@
+import { awayNote } from "../../game/away.ts";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { RoomView } from "../../game/protocol.ts";
 import type { ServerClock } from "../../net/clock.ts";
@@ -129,7 +130,7 @@ function Waiting({ view }: { view: RoomView }) {
             <li key={p.id} data-done={!working}>
               <span>{p.avatar}</span>
               <b>{p.name}</b>
-              <small>{!working ? "✓" : p.connected ? "作業中" : "通信中…"}</small>
+              <small>{!working ? "✓" : p.connected ? "作業中" : awayNote(p)}</small>
             </li>
           );
         })}

@@ -21,7 +21,7 @@ export function Seats({
   const mine = seated.findIndex((p) => p.id === you);
   return (
     <ul className="seats">
-      {[...seated.slice(mine + 1), ...seated.slice(0, Math.max(0, mine))].map(({ id, avatar, name, bot, connected }) => {
+      {[...seated.slice(mine + 1), ...seated.slice(0, Math.max(0, mine))].map(({ id, avatar, name, bot, connected, auto }) => {
         const { cards, out, note, target } = seats[id];
         return (
           <li key={id} className="seat" data-seat={id} data-active={waitingFor.includes(id)} data-target={target} data-out={out}>
@@ -34,7 +34,7 @@ export function Seats({
               )}
             </span>
             <span className="seat-name">{name}</span>
-            <span className="seat-note">{!bot && !connected ? "通信中…" : note}</span>
+            <span className="seat-note">{!bot && !connected ? (auto ? "CPU代行中" : "通信中…") : note}</span>
           </li>
         );
       })}
