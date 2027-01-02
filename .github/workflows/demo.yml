@@ -68,7 +68,7 @@ jobs:
           name: demo
           path: assets
       # A PAT, because pull requests opened by GITHUB_TOKEN never start CI.
-      - uses: peter-evans/create-pull-request@v8.1.4
+      - uses: peter-evans/create-pull-request@v8.1.5
         with:
           token: ${{ secrets.KATA_APPLY_TOKEN }}
           branch: automation/demo-gif
