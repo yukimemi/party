@@ -203,13 +203,14 @@ function DrawDesk({
     send({ t: "art", picture, step, art: art.current });
   };
 
-  // Time is up: hand in whatever strokes have been added so far.
+  // Time is up: hand in whatever strokes have been added so far. While events play
+  // out, the deadline shown may be one the server has already pushed back.
   const expire = useEffectEvent(handIn);
   useEffect(() => {
-    if (deadline === null) return;
+    if (deadline === null || busy) return;
     const timer = setTimeout(() => expire(), Math.max(0, deadline - client.clock.now()));
     return () => clearTimeout(timer);
-  }, [client, deadline]);
+  }, [client, deadline, busy]);
 
   return (
     <>
