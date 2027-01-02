@@ -180,6 +180,13 @@ it("refuses junk and other people's moves, and leaves the round as it was", () =
   expect(JSON.stringify(dealt.state)).toBe(playing);
 });
 
+it("lets a phone holding an older table skip events for seats it never saw", () => {
+  const { state } = blackjack.start(["a"], defaultsOf(blackjack.options), company, null);
+  const old = { game: "blackjack" as const, ...blackjack.view(state, "a") };
+  for (const event of [{ type: "bet", by: "c", amount: 10 }, { type: "hit", by: "c", card: card(5) }, { type: "double", by: "c", card: card(5) }] as const)
+    expect(reduceBlackjack(old, { ...event, at: 0 }, "a")).toBe(old);
+});
+
 it("plays by the book", () => {
   expect(choosePlay(cards(10, 6), card(5), true)).toBe("stand");
   expect(choosePlay(cards(10, 6), card(10), true)).toBe("hit");

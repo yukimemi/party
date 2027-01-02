@@ -8,10 +8,11 @@ export function reduceBlackjack(
   event: TimedEvent<"blackjack">,
   you: string,
 ): TableOf<"blackjack"> {
-  const change = (id: string, patch: (seat: SeatView) => Partial<SeatView>) => ({
-    ...table,
-    seats: { ...table.seats, [id]: { ...table.seats[id], ...patch(table.seats[id]) } },
-  });
+  // A phone that rejoined may still hold the table of an earlier round, without this seat.
+  const change = (id: string, patch: (seat: SeatView) => Partial<SeatView>) =>
+    table.seats[id]
+      ? { ...table, seats: { ...table.seats, [id]: { ...table.seats[id], ...patch(table.seats[id]) } } }
+      : table;
   switch (event.type) {
     case "bet": {
       const changed = change(event.by, (s) => ({ bet: event.amount, chips: s.chips - event.amount }));
