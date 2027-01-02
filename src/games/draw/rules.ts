@@ -1,6 +1,6 @@
 import { type GameRules, rank, type Refusal, shuffled } from "../../game/module.ts";
 import { cleanText, sameWord } from "../../game/text.ts";
-import { isArt, type Stroke } from "./art.ts";
+import { isArt, type Stroke } from "../../sketch/art.ts";
 import { WORDS } from "./words.ts";
 
 export const TEXT_LENGTH = 20;

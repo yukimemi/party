@@ -1,0 +1,325 @@
+/* Nested, so that no two games can restyle each other. */
+.room[data-game="relay"] {
+  --bg-2: #0f2f38;
+  --glow: #1b7f79;
+
+  .relay {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 0;
+    padding: 0.55rem 1rem max(0.8rem, env(safe-area-inset-bottom));
+    overflow: hidden auto;
+  }
+
+  .relay > *:not(.fuse) {
+    width: min(100%, 460px);
+    margin-inline: auto;
+  }
+
+  .relay-head {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+
+  .relay-pill,
+  .relay-score {
+    padding: 0.2rem 0.6rem;
+    border-radius: 99px;
+    background: var(--panel);
+  }
+
+  .relay-score {
+    color: var(--gold);
+  }
+
+  .relay-progress {
+    color: var(--muted);
+  }
+
+  .relay-roster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    justify-content: center;
+  }
+
+  .relay-roster li {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    max-width: 100%;
+    padding: 0.15rem 0.5rem;
+    border: 2px solid transparent;
+    border-radius: 99px;
+    background: rgb(0 0 0 / 0.28);
+    font-size: 0.78rem;
+  }
+
+  .relay-roster li[data-active="true"] {
+    border-color: var(--gold);
+    background: rgb(255 215 94 / 0.18);
+  }
+
+  .relay-roster li[data-guesser="true"] {
+    background: rgb(56 232 255 / 0.15);
+  }
+
+  .relay-roster li[data-guesser="true"][data-active="true"] {
+    border-color: var(--cyan);
+  }
+
+  .relay-roster li[data-away="true"] {
+    opacity: 0.45;
+  }
+
+  .relay-roster b {
+    max-width: 5.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .relay-roster i {
+    font-style: normal;
+  }
+
+  .brief {
+    margin-block: 0;
+    font-size: 1.1rem;
+    text-align: center;
+  }
+
+  .brief small {
+    display: block;
+  }
+
+  .brief b {
+    color: var(--gold);
+    font-size: 1.35em;
+  }
+
+  .relay-hint-miss {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .sketch .paper {
+    width: min(100%, 100dvh - 415px);
+    min-width: 185px;
+  }
+
+  .relay-board,
+  .relay-reveal {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .relay-board .paper,
+  .relay-reveal .paper {
+    width: min(100%, 380px);
+    margin-inline: auto;
+  }
+
+  .relay-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    justify-content: center;
+  }
+
+  .relay-chips li {
+    padding: 0.25rem 0.65rem;
+    border-radius: 99px;
+    background: rgb(0 0 0 / 0.35);
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .relay-chips li[data-hit="true"] {
+    background: rgb(255 215 94 / 0.22);
+    color: var(--gold);
+  }
+
+  .relay-guess {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .relay-guess .hint {
+    margin-top: 0;
+    text-align: center;
+  }
+
+  .answer {
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  .answer input {
+    flex: 1;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0 1rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgb(0 0 0 / 0.35);
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .relay-guessed {
+    padding: 0.75rem 1rem;
+    border-radius: 14px;
+    background: var(--panel);
+    color: var(--muted);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .relay-verdict {
+    padding: 0.7rem 1rem;
+    border-radius: 16px;
+    background: rgb(255 46 85 / 0.2);
+    text-align: center;
+  }
+
+  .relay-verdict[data-hit="true"] {
+    background: rgb(255 215 94 / 0.2);
+  }
+
+  .relay-verdict small {
+    display: block;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .relay-verdict[data-hit="true"] small {
+    color: var(--gold);
+  }
+
+  .relay-verdict h2 {
+    margin: 0.15rem 0 0;
+    font-family: var(--display);
+    font-size: 1.45rem;
+    font-weight: 400;
+  }
+
+  .relay-credits {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+    text-align: center;
+  }
+
+  .relay-reveal .dock {
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  @media (orientation: landscape) and (max-height: 540px) {
+    .relay > .sketch {
+      width: min(100%, 720px);
+    }
+
+    .sketch .paper {
+      width: calc(100dvh - 210px);
+    }
+
+    .relay-board .paper,
+    .relay-reveal .paper {
+      width: calc(100dvh - 210px);
+      min-width: 160px;
+    }
+  }
+}
+
+/* On the result screen, which wears no game's colours. */
+.recap-relay {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.recap-relay-summary {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.recap-relay-summary p {
+  flex: 1;
+  padding: 0.6rem 0.5rem;
+  border-radius: 16px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.recap-relay-summary small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.recap-relay-summary b {
+  color: var(--gold);
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+.recap-relay-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+}
+
+.recap-relay-head span {
+  font-weight: 800;
+}
+
+/* The standings style every list on that screen. */
+.result .recap-relay {
+  ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.65rem;
+  }
+
+  ol li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    align-items: stretch;
+    min-height: 0;
+    padding: 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+    animation: none;
+  }
+
+  ol li[data-hit="true"] {
+    border-color: rgb(255 215 94 / 0.45);
+  }
+
+  ol small {
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+}

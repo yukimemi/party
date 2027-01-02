@@ -17,20 +17,20 @@ export const inkOf = (strokes: readonly Stroke[]) => strokes.reduce((n, s) => n 
 const within = (value: unknown, limit: number) =>
   Number.isInteger(value) && (value as number) >= 0 && (value as number) < limit;
 
-export function isArt(value: unknown): value is Stroke[] {
+export function isArt(value: unknown, maxInk = INK): value is Stroke[] {
   return (
     Array.isArray(value) &&
-    value.length <= INK &&
+    value.length <= maxInk &&
     value.every(
       (stroke: unknown) =>
         Array.isArray(stroke) &&
         stroke.length >= 4 &&
-        stroke.length <= INK &&
+        stroke.length <= maxInk &&
         stroke.length % 2 === 0 &&
         within(stroke[0], COLORS.length) &&
         within(stroke[1], WIDTHS.length) &&
         stroke.every((n) => within(n, PAPER + 1)),
     ) &&
-    inkOf(value as Stroke[]) <= INK
+    inkOf(value as Stroke[]) <= maxInk
   );
 }
