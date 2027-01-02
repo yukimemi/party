@@ -3,6 +3,7 @@ import { baba, type BabaEvent, type BabaView } from "./baba/rules.ts";
 import { dice, type DiceEvent, type DiceView } from "./dice/rules.ts";
 import { draw, type DrawEvent, type DrawView } from "./draw/rules.ts";
 import { ippatsu, type IppatsuEvent, type IppatsuView } from "./ippatsu/rules.ts";
+import { ito, type ItoEvent, type ItoView } from "./ito/rules.ts";
 import { jinrou, type JinrouEvent, type JinrouView } from "./jinrou/rules.ts";
 import type { KakumeiEvent } from "./kakumei/engine.ts";
 import { kakumei, type KakumeiView } from "./kakumei/rules.ts";
@@ -15,6 +16,7 @@ export const GAMES = {
   draw,
   quiz,
   wolf,
+  ito,
   jinrou,
   dice,
   baba,
@@ -31,6 +33,7 @@ export const GAME_IDS = Object.keys(GAMES) as GameId[];
 export interface Tables {
   draw: DrawView;
   wolf: WolfView;
+  ito: ItoView;
   kakumei: KakumeiView;
   rasuichi: RasuichiView;
   ippatsu: IppatsuView;
@@ -45,6 +48,7 @@ export interface Tables {
 export interface Events {
   draw: DrawEvent;
   wolf: WolfEvent;
+  ito: ItoEvent;
   kakumei: KakumeiEvent;
   rasuichi: RasuichiEvent;
   ippatsu: IppatsuEvent;

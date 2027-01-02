@@ -21,6 +21,9 @@ import { reduceRasuichi } from "./rasuichi/reduce.ts";
 import { RasuichiScreen } from "./rasuichi/Screen.tsx";
 import { RASUICHI_SHOUTS, soundRasuichi, stageRasuichi } from "./rasuichi/stage.ts";
 import { IppatsuRecap } from "./ippatsu/Recap.tsx";
+import { reduceIto } from "./ito/reduce.ts";
+import { ItoRecap, ItoScreen } from "./ito/Screen.tsx";
+import { ITO_REFUSALS, ITO_SHOUTS, placeIto, soundIto, stageIto } from "./ito/stage.ts";
 import { IppatsuScreen } from "./ippatsu/Screen.tsx";
 import { IppatsuSettings } from "./ippatsu/Settings.tsx";
 import { IPPATSU_REFUSALS, IPPATSU_SHOUTS, reduceIppatsu, scoreIppatsu, soundIppatsu, stageIppatsu } from "./ippatsu/stage.ts";
@@ -82,6 +85,16 @@ export interface GameScreen<Id extends GameId> {
 export const SCREENS: { [Id in GameId]: GameScreen<Id> } = {
   draw: { Screen: DrawScreen, stage: stageDraw, sound: soundDraw, shouts: DRAW_SHOUTS },
   wolf: { Screen: WolfScreen, Recap: WolfRecap, stage: stageWolf, sound: soundWolf, shouts: WOLF_SHOUTS },
+  ito: {
+    Screen: ItoScreen,
+    Recap: ItoRecap,
+    stage: stageIto,
+    sound: soundIto,
+    reduce: reduceIto,
+    placeName: placeIto,
+    refusals: ITO_REFUSALS,
+    shouts: ITO_SHOUTS,
+  },
   kakumei: {
     Screen: KakumeiScreen,
     stage: stageKakumei,
